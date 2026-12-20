@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && npm --prefix studio ci && npm --prefix studio run build",
+    "build": "astro build && npm --prefix studio ci && npm --prefix studio run build && cp dist/studio/index.html dist/studio-app.html",
     "preview": "astro preview"
   },
   "keywords": [],
