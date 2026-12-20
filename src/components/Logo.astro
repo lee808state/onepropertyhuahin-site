@@ -1,14 +1,7 @@
 ---
-// Placeholder wordmark until the transparent or vector logo arrives from Lee.
-const { light = false } = Astro.props;
+// Logo supplied by Lee (20 Dec 2026): black, transparent PNG.
 ---
-<span class:list={['logo', { light }]} aria-label="One Property Hua Hin">
-  <span class="logo-one" aria-hidden="true">one</span>
-  <span class="logo-sub" aria-hidden="true">PROPERTY HUA HIN</span>
-</span>
+<img class="logo" src="/logo.png" srcset="/logo.png 360w, /logo-720.png 720w" sizes="130px" width="360" height="142" alt="One Property Hua Hin" />
 <style>
-  .logo { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1; color: var(--ink); }
-  .logo.light { color: #fff; }
-  .logo-one { font-family: var(--font-head); font-weight: 300; font-size: 2.3rem; letter-spacing: .02em; margin-top: -6px; }
-  .logo-sub { font-size: .42rem; letter-spacing: .42em; margin-top: 2px; font-weight: 600; }
+  .logo { display: block; width: 130px; height: auto; }
 </style>

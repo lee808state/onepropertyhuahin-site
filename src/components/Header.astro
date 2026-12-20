@@ -41,9 +41,8 @@ const active = (href: string) => path.startsWith(href);
   .hdr-nav a:hover, .hdr-nav a[aria-current] { color: var(--accent-dark); }
   .hdr-tools { display: flex; align-items: center; gap: 16px; font-size: .9rem; }
   .hdr-select { border: 0; background: none; font: inherit; cursor: pointer; border-radius: 6px; }
-  /* No black box after choosing a currency (Lee, 20 Dec). Keyboard users still get a light sand highlight. */
-  .hdr-select:focus { outline: none; }
-  .hdr-select:focus-visible { background: var(--sand-bg); }
+  /* No outline or highlight after choosing a currency: the box stays white (Lee, 20 Dec). */
+  .hdr-select:focus, .hdr-select:focus-visible { outline: none; background: #fff; }
   .hdr-saved { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
   .saved-count { background: var(--accent); border-radius: 999px; font-size: .7rem; padding: 0 6px; }
   .hdr-burger { display: none; background: none; border: 0; padding: 6px; }
