@@ -9,7 +9,8 @@
 :root {
   --accent: #c9a96e;          /* sand / champagne */
   --accent-dark: #a8874c;
-  --sand-bg: #f5efe4;
+  --page: #fffefa;            /* warm off-white page background, as on the old site */
+  --sand-bg: #f6f0e4;         /* cream tinted sections */
   --sand-soft: #f9f5ee;
   --ink: #141414;
   --muted: #5f5f5f;
@@ -23,7 +24,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; font-family: var(--font-body); color: var(--ink); background: #fff; font-size: 16px; line-height: 1.55; }
+body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--page); font-size: 16px; line-height: 1.55; }
 h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 400; line-height: 1.15; margin: 0 0 .5em; }
 h1 { font-size: clamp(2rem, 4vw, 3rem); }
 h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
