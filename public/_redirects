@@ -1,2 +1,4 @@
-# The Sanity editing screen is a single-page app: every /studio/ address loads its main page.
-/studio/* /studio-app 200
+# The Sanity editing screen is a single-page app: its inner addresses load its main page.
+# (Its own files under /studio/static/ are served as normal.)
+/studio/structure/* /studio-app 200
+/studio/intent/* /studio-app 200
