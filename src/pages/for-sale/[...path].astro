@@ -1,0 +1,19 @@
+---
+import HubPage from '../../components/HubPage.astro';
+import { allHubs, PAGE_SIZE } from '../../lib/content';
+
+// Every for-sale hub page, plus page 2, 3 and so on (/page/2/).
+export function getStaticPaths() {
+  const out = [];
+  for (const hub of allHubs().filter((h) => h.deal.key === 'sale')) {
+    const rest = hub.path.replace('/for-sale/', '').replace(/\/$/, '');
+    const pages = Math.max(1, Math.ceil(hub.listings.length / PAGE_SIZE));
+    for (let p = 1; p <= pages; p++) {
+      out.push({ params: { path: (rest ? rest : '') + (p > 1 ? (rest ? '/' : '') + 'page/' + p : '') || undefined }, props: { hub, page: p } });
+    }
+  }
+  return out;
+}
+const { hub, page } = Astro.props;
+---
+<HubPage hub={hub} page={page} />

@@ -1,0 +1,76 @@
+---
+import Logo from './Logo.astro';
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-cols">
+      <div>
+        <a href="/" aria-label="One Property Hua Hin home"><Logo /></a>
+        <p class="ftr-tag">Property for sale and rent in Hua Hin, Thailand.</p>
+      </div>
+      <nav aria-label="Properties">
+        <h2>Properties</h2>
+        <ul>
+          <li><a href="/for-sale/">Property for sale</a></li>
+          <li><a href="/for-rent/">Property for rent</a></li>
+          <li><a href="/developments/">New developments</a></li>
+          <li><a href="/for-sale/land/">Land for sale</a></li>
+          <li><a href="/areas/">Areas of Hua Hin</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Company">
+        <h2>Company</h2>
+        <ul>
+          <li><a href="/about-lee-phillips/">About Lee Phillips</a></li>
+          <li><a href="/why-choose-us/">Why choose us</a></li>
+          <li><a href="/sell-a-property/">Sell a property</a></li>
+          <li><a href="/faqs/">FAQs</a></li>
+          <li><a href="/guides/">Guides</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href={site.phoneHref}>{site.phone}</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li>{site.name}<br />{site.address.street}, {site.address.locality}<br />{site.address.region} {site.address.postcode}<br />{site.address.country}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ftr-bar">
+      <div class="ftr-social">
+        <a href={site.social.facebook} aria-label="Facebook" rel="noopener">f</a>
+        <a href={site.social.youtube || '#'} aria-label="YouTube (channel coming soon)">▶</a>
+        <a href={site.social.instagram || '#'} aria-label="Instagram (coming soon)">◎</a>
+        <a href={site.social.linkedin || '#'} aria-label="LinkedIn (coming soon)">in</a>
+      </div>
+      <div class="ftr-switch">
+        <span class="ftr-dbd">DBD registered logo (to supply)</span>
+        <span>฿ THB</span><span>EN</span>
+      </div>
+    </div>
+    <div class="ftr-legal">
+      <span>© {year} {site.name} · {site.legalName} · Company registration no. {site.companyNumber}</span>
+      <span><a href="/privacy-policy/">Privacy policy</a> · <a href="/terms-and-conditions/">Terms and conditions</a></span>
+    </div>
+  </div>
+</footer>
+<style>
+  .ftr { border-top: 1px solid var(--line); padding: 48px 0 24px; font-size: .88rem; margin-top: 0; }
+  .ftr-cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 32px; }
+  .ftr h2 { font-family: var(--font-body); font-size: .9rem; font-weight: 600; margin: 0 0 10px; }
+  .ftr ul { list-style: none; padding: 0; margin: 0; line-height: 1.9; }
+  .ftr a { text-decoration: none; }
+  .ftr a:hover { text-decoration: underline; }
+  .ftr-tag { color: var(--muted); margin-top: 12px; }
+  .ftr-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); gap: 16px; flex-wrap: wrap; }
+  .ftr-social { display: flex; gap: 8px; }
+  .ftr-social a { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font-size: .8rem; }
+  .ftr-switch { display: flex; gap: 10px; align-items: center; }
+  .ftr-switch span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .78rem; }
+  .ftr-legal { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: .78rem; margin-top: 16px; }
+  @media (max-width: 800px) { .ftr-cols { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .ftr-cols { grid-template-columns: 1fr; } }
+</style>

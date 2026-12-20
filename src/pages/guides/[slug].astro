@@ -1,0 +1,10 @@
+---
+import SimplePage from '../../components/SimplePage.astro';
+import { guides } from '../../data/guides';
+export function getStaticPaths() { return guides.map((g) => ({ params: { slug: g.slug }, props: { g } })); }
+const { g } = Astro.props;
+---
+<SimplePage h1={g.title} title={`${g.title} | One Property Hua Hin`} description={`${g.title}: a guide from One Property Hua Hin.`}
+  crumbs={[{ label: 'Home', href: '/' }, { label: 'Guides', href: '/guides/' }, { label: g.title }]}>
+  <p class="ph">Guide text to be moved over from the old site. The old address redirects here (see the redirect map).</p>
+</SimplePage>

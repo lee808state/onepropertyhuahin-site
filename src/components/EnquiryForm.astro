@@ -1,0 +1,39 @@
+---
+// Enquiry form (asks when and why they plan to buy, 12 Dec 2026).
+// Not connected yet: the sending service and spam protection are still to choose.
+const { refId = '', compact = false } = Astro.props;
+---
+<form class:list={['enq', { compact }]} data-enquiry>
+  <label><span>Name</span><input name="name" autocomplete="name" required placeholder="Your name" /></label>
+  <label><span>Email or phone</span><input name="contact" required placeholder="How we reach you" /></label>
+  <label><span>When are you planning to buy?</span>
+    <select name="when"><option value="">Select</option><option>Within 3 months</option><option>3 to 6 months</option><option>6 to 12 months</option><option>Later</option></select>
+  </label>
+  <label><span>Why are you buying?</span>
+    <select name="why"><option value="">Select</option><option>Holiday home</option><option>Relocation</option><option>Investment</option></select>
+  </label>
+  <label><span>Message</span><textarea name="message" rows="3">{refId ? `I am interested in ${refId}` : ''}</textarea></label>
+  <input type="hidden" name="ref" value={refId} />
+  <button class="btn btn--accent btn--square" type="submit">Send enquiry</button>
+  <p class="enq-status" role="status" hidden></p>
+</form>
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((f) =>
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const s = f.querySelector<HTMLElement>('.enq-status')!;
+      s.hidden = false;
+      s.textContent = 'Staging site: the enquiry form is not connected yet.';
+    }),
+  );
+</script>
+<style>
+  .enq { display: grid; gap: 8px; }
+  .enq label { display: block; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .enq label span { display: block; font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .enq input, .enq select, .enq textarea { border: 0; width: 100%; font: inherit; font-size: .92rem; padding: 2px 0; background: none; resize: vertical; }
+  .enq input:focus, .enq select:focus, .enq textarea:focus { outline: none; }
+  .enq label:focus-within { border-color: var(--ink); }
+  .enq .btn { width: 100%; padding: 13px; margin-top: 4px; }
+  .enq-status { font-size: .85rem; color: var(--accent-dark); margin: 0; }
+</style>

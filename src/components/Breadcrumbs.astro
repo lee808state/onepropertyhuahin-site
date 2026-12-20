@@ -1,0 +1,29 @@
+---
+import { site } from '../data/site';
+// Visible breadcrumb and BreadcrumbList schema always match (12 Dec 2026).
+interface Crumb { label: string; href?: string }
+const { items } = Astro.props as { items: Crumb[] };
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((c, i) => ({
+    '@type': 'ListItem', position: i + 1, name: c.label,
+    ...(c.href ? { item: new URL(c.href, site.url).href } : {}),
+  })),
+};
+---
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    {items.map((c, i) => (
+      <li>{c.href && i < items.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+<style>
+  .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 0; margin: 0; font-size: .82rem; }
+  .crumbs li + li::before { content: '›'; margin-right: 4px; color: var(--muted); }
+  .crumbs a { text-decoration: none; color: var(--muted); }
+  .crumbs a:hover { text-decoration: underline; }
+  .crumbs span { font-weight: 600; }
+</style>

@@ -1,0 +1,27 @@
+---
+// Neighbourhood guide page: /areas/[area]/ (13 Dec 2026). Editorial text to be written.
+import SimplePage from '../../components/SimplePage.astro';
+import ListingCard from '../../components/ListingCard.astro';
+import RelatedLinks from '../../components/RelatedLinks.astro';
+import { areas, types, areaBySlug } from '../../data/taxonomy';
+import { allListings, hubExists, sortNewest } from '../../lib/content';
+import { guides } from '../../data/guides';
+export function getStaticPaths() { return areas.map((a) => ({ params: { area: a.slug }, props: { a } })); }
+const { a } = Astro.props;
+const latest = sortNewest(allListings().filter((l) => l.area === a.slug && l.deal === 'sale')).slice(0, 3);
+const groups = [
+  { heading: `Property in ${a.name}`, links: [
+    { label: `${a.name} properties for sale`, href: `/for-sale/${a.slug}/` },
+    { label: `${a.name} properties for rent`, href: `/for-rent/${a.slug}/` },
+    ...types.filter((t) => hubExists(`/for-sale/${t.slug}/${a.slug}/`)).map((t) => ({ label: `${t.name} for sale in ${a.name}`, href: `/for-sale/${t.slug}/${a.slug}/` })),
+  ] },
+  { heading: 'Nearby areas', links: a.nearby.map((s) => ({ label: `${areaBySlug(s)!.name} area guide`, href: `/areas/${s}/` })) },
+  { heading: 'Guides', links: [{ label: guides[1].title, href: `/guides/${guides[1].slug}/` }] },
+];
+---
+<SimplePage h1={`${a.name}, Hua Hin: area guide`} title={`${a.name} Area Guide: Living and Buying Property | One Property Hua Hin`} description={`What it is like to live in ${a.name}, Hua Hin: lifestyle, landmarks, prices and property for sale.`}
+  crumbs={[{ label: 'Home', href: '/' }, { label: 'Areas', href: '/areas/' }, { label: a.name }]}>
+  <p class="ph">Area guide text goes here: lifestyle, landmarks, price overview. Design for this page is still to agree.</p>
+  {latest.length > 0 && <><h2 style="margin-top:40px">Latest properties for sale in {a.name}</h2><div class="grid-3">{latest.map((l) => <ListingCard listing={l} />)}</div></>}
+  <RelatedLinks groups={groups} />
+</SimplePage>

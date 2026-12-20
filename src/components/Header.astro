@@ -1,0 +1,59 @@
+---
+import Logo from './Logo.astro';
+import { menu } from '../data/site';
+const path = Astro.url.pathname;
+const active = (href: string) => path.startsWith(href);
+---
+<header class="hdr">
+  <div class="hdr-in">
+    <a href="/" class="hdr-logo"><Logo /></a>
+    <nav class="hdr-nav" aria-label="Main menu">
+      <ul>
+        {menu.map((m) => <li><a href={m.href} aria-current={active(m.href) ? 'page' : undefined}>{m.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="hdr-tools">
+      <label class="visually-hidden" for="currency">Currency</label>
+      <select id="currency" class="hdr-select js-currency" aria-label="Currency">
+        {['THB', 'USD', 'GBP', 'EUR', 'AUD', 'CHF', 'NOK', 'SEK', 'CNY', 'SGD'].map((c) => <option value={c}>{c === 'THB' ? '฿ THB' : c}</option>)}
+      </select>
+      <span class="hdr-lang" title="More languages later">EN</span>
+      <a href="/favorites/" class="hdr-saved"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4C11.8 6.1 13.2 5 15.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg> Saved <span class="js-saved-count saved-count" hidden></span></a>
+      <a href="/contact-us/" class="btn btn--accent hdr-cta">Free consultation</a>
+      <button class="hdr-burger js-burger" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <nav id="mobile-menu" class="mob-menu" aria-label="Mobile menu" hidden>
+    <ul>{menu.map((m) => <li><a href={m.href}>{m.label}</a></li>)}<li><a href="/favorites/">Saved properties</a></li></ul>
+    <a href="/contact-us/" class="btn btn--accent">Free consultation</a>
+  </nav>
+</header>
+
+<style>
+  .hdr { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--line); }
+  .hdr-in { max-width: 1440px; margin: 0 auto; padding: 12px 40px; display: flex; align-items: center; gap: 24px; }
+  .hdr-logo { text-decoration: none; }
+  .hdr-nav { flex: 1; display: flex; justify-content: center; }
+  .hdr-nav ul { display: flex; gap: 26px; list-style: none; margin: 0; padding: 0; }
+  .hdr-nav a { text-decoration: none; font-size: .95rem; }
+  .hdr-nav a:hover, .hdr-nav a[aria-current] { color: var(--accent-dark); }
+  .hdr-tools { display: flex; align-items: center; gap: 16px; font-size: .9rem; }
+  .hdr-select { border: 0; background: none; font: inherit; cursor: pointer; }
+  .hdr-saved { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+  .saved-count { background: var(--accent); border-radius: 999px; font-size: .7rem; padding: 0 6px; }
+  .hdr-burger { display: none; background: none; border: 0; padding: 6px; }
+  .hdr-burger span { display: block; width: 20px; height: 2px; background: var(--ink); margin: 4px 0; }
+  .mob-menu { padding: 8px 24px 24px; border-top: 1px solid var(--line); }
+  .mob-menu ul { list-style: none; padding: 0; margin: 0 0 16px; }
+  .mob-menu a:not(.btn) { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-size: 1.05rem; }
+  @media (max-width: 1180px) { .hdr-nav ul { gap: 16px; } .hdr-in { padding: 12px 24px; } }
+  @media (max-width: 1060px) {
+    .hdr-nav, .hdr-cta, .hdr-select, .hdr-lang { display: none; }
+    .hdr-burger { display: block; }
+    .hdr-tools { margin-left: auto; }
+    .hdr-saved { font-size: 0; gap: 0; }
+    .hdr-saved svg { width: 20px; height: 20px; }
+  }
+</style>

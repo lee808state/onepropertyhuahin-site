@@ -1,0 +1,4 @@
+# STAGING: block everything. Replace at launch with the live robots.txt
+# (Allow everything and point to the sitemap), per the SOP Phase 6 check.
+User-agent: *
+Disallow: /

@@ -1,0 +1,109 @@
+---
+// "All filters" pop-up, modelled on the approved Lazudi-style board I (18 Dec 2026).
+import { areas, types, features } from '../data/taxonomy';
+const prices = [1000000, 2000000, 3000000, 5000000, 7500000, 10000000, 15000000, 20000000, 30000000];
+const rents = [10000, 20000, 30000, 50000, 75000, 100000];
+---
+<dialog class="fm" id="filters" aria-labelledby="fm-title">
+  <form method="dialog" class="fm-form js-filter-form">
+    <header class="fm-head">
+      <h2 id="fm-title">All filters</h2>
+      <button type="button" class="fm-x js-fm-close" aria-label="Close filters">✕</button>
+    </header>
+    <div class="fm-scroll">
+      <div class="fm-deal" role="radiogroup" aria-label="For sale or for rent">
+        <label><input type="radio" name="deal" value="sale" checked /><span>For Sale</span></label>
+        <label><input type="radio" name="deal" value="rent" /><span>For Rent</span></label>
+      </div>
+
+      <fieldset><legend>Property type</legend>
+        <div class="fm-ticks cols-2">{types.map((t) => <label><input type="checkbox" name="type" value={t.slug} /> {t.cardLabel}</label>)}</div>
+      </fieldset>
+
+      <fieldset><legend>Area</legend>
+        <div class="fm-ticks cols-3">{areas.map((a) => <label><input type="checkbox" name="area" value={a.slug} /> {a.name}</label>)}</div>
+      </fieldset>
+
+      <fieldset><legend>Price (THB)</legend>
+        <div class="fm-range">
+          <select name="minPrice" aria-label="Minimum price"><option value="">Min</option>{prices.map((p) => <option value={p} data-sale>{p.toLocaleString('en-US')}</option>)}{rents.map((p) => <option value={p} data-rent hidden>{p.toLocaleString('en-US')} / month</option>)}</select>
+          <span>to</span>
+          <select name="maxPrice" aria-label="Maximum price"><option value="">Max</option>{prices.map((p) => <option value={p} data-sale>{p.toLocaleString('en-US')}</option>)}{rents.map((p) => <option value={p} data-rent hidden>{p.toLocaleString('en-US')} / month</option>)}</select>
+        </div>
+      </fieldset>
+
+      <fieldset class="js-rooms"><legend>Bedrooms</legend>
+        <div class="fm-strip">{['Any', 'Studio', '1', '2', '3', '4', '5+'].map((b, i) => <label><input type="radio" name="beds" value={i === 0 ? '' : b === 'Studio' ? '0' : b.replace('+', '')} checked={i === 0} /><span>{b}</span></label>)}</div>
+        <label class="fm-exact"><input type="checkbox" name="exactBeds" /> Use exact match</label>
+      </fieldset>
+
+      <fieldset class="js-rooms"><legend>Bathrooms</legend>
+        <div class="fm-strip">{['Any', '1', '2', '3', '4', '5+'].map((b, i) => <label><input type="radio" name="baths" value={i === 0 ? '' : b.replace('+', '')} checked={i === 0} /><span>{b}</span></label>)}</div>
+      </fieldset>
+
+      <fieldset><legend>Living area (sqm)</legend>
+        <div class="fm-range"><input name="minLiving" inputmode="numeric" placeholder="Min" aria-label="Minimum living area" /><span>to</span><input name="maxLiving" inputmode="numeric" placeholder="Max" aria-label="Maximum living area" /></div>
+      </fieldset>
+      <fieldset><legend>Land area (sqm)</legend>
+        <div class="fm-range"><input name="minLand" inputmode="numeric" placeholder="Min" aria-label="Minimum land area" /><span>to</span><input name="maxLand" inputmode="numeric" placeholder="Max" aria-label="Maximum land area" /></div>
+      </fieldset>
+
+      <fieldset><legend>Listing type</legend>
+        <div class="fm-ticks cols-3">
+          <label><input type="checkbox" name="listing" value="newDevelopment" /> New development</label>
+          <label><input type="checkbox" name="listing" value="resale" /> Resale</label>
+          <label><input type="checkbox" name="listing" value="reduced" /> Reduced price</label>
+          <label><input type="checkbox" name="listing" value="exclusive" /> Exclusive</label>
+          <label><input type="checkbox" name="listing" value="tour" /> Virtual tour</label>
+          <label><input type="checkbox" name="listing" value="recent" /> Built within 5 years</label>
+        </div>
+      </fieldset>
+
+      <fieldset><legend>Features</legend>
+        <div class="fm-ticks cols-3">{features.map((f) => <label><input type="checkbox" name="feature" value={f} /> {f}</label>)}</div>
+      </fieldset>
+
+      <fieldset><legend>Ownership</legend>
+        <div class="fm-ticks cols-3">
+          {['Freehold', 'Leasehold', 'Foreign quota', 'Local quota', 'Local company', 'Overseas company'].map((o) => <label><input type="checkbox" name="ownership" value={o} /> {o}</label>)}
+        </div>
+      </fieldset>
+    </div>
+    <footer class="fm-foot">
+      <button type="reset" class="btn">Clear all</button>
+      <button type="submit" class="btn btn--accent fm-apply">Apply filters</button>
+    </footer>
+  </form>
+</dialog>
+<style>
+  .fm { width: min(720px, calc(100vw - 24px)); max-height: min(86vh, 860px); padding: 0; border: 0; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .fm::backdrop { background: rgba(20,20,20,.45); }
+  .fm-form { display: flex; flex-direction: column; max-height: min(86vh, 860px); }
+  .fm-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--line); }
+  .fm-head h2 { margin: 0; font-size: 1.3rem; }
+  .fm-x { border: 0; background: none; font-size: 1.1rem; }
+  .fm-scroll { overflow-y: auto; padding: 8px 24px 16px; }
+  .fm-deal { display: grid; grid-template-columns: 1fr 1fr; background: #f3f1ed; border-radius: 12px; padding: 4px; margin: 12px 0 4px; }
+  .fm-deal input, .fm-strip input { position: absolute; opacity: 0; pointer-events: none; }
+  .fm-deal span { display: block; text-align: center; padding: 10px; border-radius: 9px; font-weight: 600; cursor: pointer; }
+  .fm-deal input:checked + span { background: var(--accent); }
+  .fm-deal input:focus-visible + span, .fm-strip input:focus-visible + span { outline: 2px solid var(--ink); }
+  fieldset { border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 18px 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 10px; float: left; width: 100%; }
+  .fm-ticks { display: grid; gap: 10px 16px; font-size: .9rem; clear: both; }
+  .fm-ticks.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .fm-ticks.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .fm-ticks input { accent-color: var(--accent-dark); width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
+  .fm-range { display: flex; align-items: center; gap: 10px; clear: both; }
+  .fm-range select, .fm-range input { flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 11px 16px; font: inherit; background: #fff; }
+  .fm-strip { display: flex; clear: both; }
+  .fm-strip label { flex: 1; position: relative; }
+  .fm-strip span { display: block; text-align: center; padding: 10px 0; border: 1px solid var(--line); margin-left: -1px; cursor: pointer; font-size: .9rem; }
+  .fm-strip label:first-child span { border-radius: 10px 0 0 10px; margin-left: 0; }
+  .fm-strip label:last-child span { border-radius: 0 10px 10px 0; }
+  .fm-strip input:checked + span { background: var(--accent); border-color: var(--accent); }
+  .fm-exact { display: block; margin-top: 10px; font-size: .88rem; }
+  .fm-foot { display: flex; justify-content: space-between; padding: 14px 24px; border-top: 1px solid var(--line); }
+  .fm-apply { min-width: 200px; }
+  @media (max-width: 560px) { .fm-ticks.cols-3 { grid-template-columns: repeat(2, 1fr); } }
+</style>

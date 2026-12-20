@@ -1,0 +1,11 @@
+---
+import SimplePage from '../../components/SimplePage.astro';
+import { areas } from '../../data/taxonomy';
+---
+<SimplePage h1="Areas of Hua Hin" title="Areas of Hua Hin: Where to Buy | One Property Hua Hin" description="Guides to the 12 main areas of Hua Hin, from the town centre to Pranburi and Sam Roi Yot, with property for sale in each.">
+  <p class="ph">Layout of this overview page is still to design. For now it lists all 12 area guides.</p>
+  <div class="grid-4 areas-list">
+    {areas.map((a) => <div class="al"><h2><a href={`/areas/${a.slug}/`}>{a.name} area guide</a></h2><p>{a.tagline}</p><a href={`/for-sale/${a.slug}/`}>{a.name} properties for sale</a></div>)}
+  </div>
+</SimplePage>
+<style>.areas-list { margin-top: 32px; } .al { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; font-size: .9rem; } .al h2 { font-size: 1.15rem; } .al p { color: var(--muted); }</style>

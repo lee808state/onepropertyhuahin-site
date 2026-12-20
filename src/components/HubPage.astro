@@ -1,0 +1,247 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import ListingCard from './ListingCard.astro';
+import Pagination from './Pagination.astro';
+import RelatedLinks from './RelatedLinks.astro';
+import FilterModal from './FilterModal.astro';
+import { allHubs, PAGE_SIZE, type Hub } from '../lib/content';
+import { areas, types, areaBySlug } from '../data/taxonomy';
+
+interface Props { hub: Hub; page: number }
+const { hub, page } = Astro.props;
+const total = Math.max(1, Math.ceil(hub.listings.length / PAGE_SIZE));
+const items = hub.listings.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+const paths = new Set(allHubs().map((h) => h.path));
+const d = hub.deal;
+const hubPath = (t?: string, a?: string) => `/${d.slug}/${t ? t + '/' : ''}${a ? a + '/' : ''}`;
+
+const crumbs = [
+  { label: 'Home', href: '/' },
+  { label: d.label, href: `/${d.slug}/` },
+  ...(hub.type ? [{ label: hub.type.name, href: hubPath(hub.type.slug) }] : []),
+  ...(hub.area ? [{ label: hub.area.name, href: hub.path }] : []),
+];
+if (page > 1) crumbs.push({ label: `Page ${page}`, href: '' });
+crumbs[crumbs.length - 1] = { label: crumbs[crumbs.length - 1].label } as any;
+
+// Property type strip with counts: a real link when that page exists.
+const typeStrip = types.map((t) => {
+  const count = hub.listings.filter((l) => l.type === t.slug).length;
+  const target = hub.area ? hubPath(t.slug, hub.area.slug) : hubPath(t.slug);
+  return { t, count, href: paths.has(target) && target !== hub.path ? target : undefined };
+}).filter((x) => x.count > 0 || !hub.area);
+
+// Related links (4 to 8 per block, descriptive anchors)
+const groups: { heading: string; links: { label: string; href: string }[] }[] = [];
+if (hub.area) {
+  const a = hub.area;
+  groups.push({
+    heading: `More in ${a.name}`,
+    links: [
+      ...types.filter((t) => t.slug !== hub.type?.slug && paths.has(hubPath(t.slug, a.slug))).map((t) => ({ label: `${t.name} ${d.verb} in ${a.name}`, href: hubPath(t.slug, a.slug) })),
+      ...(hub.type ? [{ label: `All ${a.name} properties ${d.verb}`, href: hubPath(undefined, a.slug) }] : []),
+      { label: `${a.name} area guide`, href: `/areas/${a.slug}/` },
+    ],
+  });
+  groups.push({
+    heading: 'Nearby areas',
+    links: a.nearby.map((s) => {
+      const n = areaBySlug(s)!;
+      const typed = hub.type && paths.has(hubPath(hub.type.slug, s));
+      return typed
+        ? { label: `${hub.type!.name} ${d.verb} in ${n.name}`, href: hubPath(hub.type!.slug, s) }
+        : { label: `${n.name} properties ${d.verb}`, href: hubPath(undefined, s) };
+    }),
+  });
+} else if (hub.type) {
+  const t = hub.type;
+  groups.push({
+    heading: `${t.name} by area`,
+    links: areas
+      .filter((a) => paths.has(hubPath(t.slug, a.slug)))
+      .map((a) => ({ label: `${t.name} ${d.verb} in ${a.name}`, href: hubPath(t.slug, a.slug) }))
+      .slice(0, 8),
+  });
+  groups.push({
+    heading: 'Other property types',
+    links: types.filter((x) => x.slug !== t.slug).map((x) => ({ label: `${x.name} ${d.verb} in Hua Hin`, href: hubPath(x.slug) })),
+  });
+} else {
+  groups.push({ heading: 'By property type', links: types.map((t) => ({ label: `${t.name} ${d.verb} in Hua Hin`, href: hubPath(t.slug) })) });
+  groups.push({ heading: 'By area', links: areas.slice(0, 8).map((a) => ({ label: `${a.name} properties ${d.verb}`, href: hubPath(undefined, a.slug) })) });
+}
+const title = page > 1 ? `${hub.h1}, page ${page} | One Property Hua Hin` : hub.title;
+const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: hub.area ? [hub.area.slug] : [] };
+---
+<Base title={title} description={hub.description}>
+  <div class="wrap hub">
+    <Breadcrumbs items={crumbs} />
+
+    <form class="search-row js-search-row" role="search" aria-label="Search properties">
+      <label class="sr-loc">
+        <span class="visually-hidden">Area, keyword or reference</span>
+        <input name="q" type="search" placeholder="Area, keyword or ref (e.g. OP-0101)" />
+      </label>
+      <select name="deal" aria-label="For sale or for rent"><option value="sale" selected={d.key === 'sale'}>For Sale</option><option value="rent" selected={d.key === 'rent'}>For Rent</option></select>
+      <select name="type" aria-label="Property type"><option value="">Property type</option>{types.map((t) => <option value={t.slug} selected={hub.type?.slug === t.slug}>{t.name}</option>)}</select>
+      <select name="area" aria-label="Area"><option value="">All areas</option>{areas.map((a) => <option value={a.slug} selected={hub.area?.slug === a.slug}>{a.name}</option>)}</select>
+      <select name="beds" aria-label="Bedrooms"><option value="">Beds</option>{[1, 2, 3, 4, 5].map((b) => <option value={b}>{b}+ beds</option>)}</select>
+      <button type="button" class="btn btn--dark btn--square js-open-filters">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        All filters
+      </button>
+      <button type="submit" class="btn btn--accent btn--square">Search</button>
+    </form>
+
+    <div class="hub-head">
+      <div>
+        <h1>{hub.h1}</h1>
+        <p class="hub-count"><strong class="js-count">{hub.listings.length}</strong> <span class="js-count-label">{hub.listings.length === 1 ? 'property' : 'properties'}</span> found</p>
+        {page === 1 && (
+          <p class="hub-intro">{hub.intro}{hub.area && <> <a href={`/areas/${hub.area.slug}/`}>{hub.area.name} area guide</a></>}</p>
+        )}
+      </div>
+      <div class="hub-tools">
+        <label class="visually-hidden" for="sort">Sort by</label>
+        <select id="sort" class="js-sort"><option value="newest">Sort by: Newest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option></select>
+        <div class="view-switch" role="group" aria-label="View">
+          <button type="button" aria-pressed="true" data-view="grid">Grid</button>
+          <button type="button" aria-pressed="false" data-view="list">List</button>
+          <button type="button" aria-pressed="false" data-view="map">Map</button>
+        </div>
+      </div>
+    </div>
+
+    {typeStrip.length > 0 && (
+      <nav class="type-strip" aria-label="Property types">
+        {typeStrip.map((x) => x.href
+          ? <a href={x.href}><strong>{x.t.name}</strong> ({x.count})</a>
+          : <span class:list={{ on: hub.type?.slug === x.t.slug }}><strong>{x.t.name}</strong> ({x.count})</span>)}
+      </nav>
+    )}
+
+    <div class="alerts">
+      <span class="alerts-icon" aria-hidden="true">🔔</span>
+      <div><strong>Get new listing alerts</strong><br /><span>We email you when matching properties go live</span></div>
+      <a href="/contact-us/#alerts" class="btn btn--dark btn--square">Subscribe to alerts</a>
+    </div>
+
+    <div class="map-ph photo-ph js-map" data-label="MAP WITH PINS FOR THESE RESULTS (map provider to decide)" hidden></div>
+    <div class="grid-3 results js-results" data-criteria={JSON.stringify(criteria)}>
+      {items.map((l) => <ListingCard listing={l} />)}
+      {items.length === 0 && <p class="no-results">No properties here yet. New listings are added every week; <a href="/contact-us/">tell us what you are looking for</a>.</p>}
+    </div>
+    <div class="js-pager"><Pagination base={hub.path} current={page} total={total} /></div>
+
+    <RelatedLinks groups={groups} />
+  </div>
+  <FilterModal />
+</Base>
+
+<script>
+  import { loadListings, matches, readForm, writeForm, syncFormMode, render, type Criteria } from '../scripts/filters';
+  const grid = document.querySelector<HTMLElement>('.js-results')!;
+  const row = document.querySelector<HTMLFormElement>('.js-search-row')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#filters')!;
+  const form = dialog.querySelector<HTMLFormElement>('.js-filter-form')!;
+  const sortSel = document.querySelector<HTMLSelectElement>('.js-sort')!;
+  const preset: Partial<Criteria> = JSON.parse(grid.dataset.criteria!);
+  writeForm(form, preset);
+  let filtered = false;
+
+  async function run(c: Criteria) {
+    const all = await loadListings();
+    const hits = all.filter((l) => matches(l, c));
+    render(grid, hits, sortSel.value);
+    document.querySelector('.js-count')!.textContent = String(hits.length);
+    document.querySelector('.js-count-label')!.textContent = hits.length === 1 ? 'property' : 'properties';
+    document.querySelector<HTMLElement>('.js-pager')!.hidden = true;
+    filtered = true;
+  }
+  function fromRow(): Criteria {
+    const fd = new FormData(row);
+    const type = String(fd.get('type') || ''), area = String(fd.get('area') || ''), beds = String(fd.get('beds') || '');
+    writeForm(form, { deal: String(fd.get('deal')), types: type ? [type] : [], areas: area ? [area] : [], beds: beds ? Number(beds) : undefined });
+    return readForm(form, { q: String(fd.get('q') || '').trim() });
+  }
+  row.addEventListener('submit', (e) => { e.preventDefault(); run(fromRow()); });
+  document.querySelector('.js-open-filters')!.addEventListener('click', () => { fromRow(); dialog.showModal(); });
+  dialog.querySelector('.js-fm-close')!.addEventListener('click', () => dialog.close());
+  form.addEventListener('change', () => syncFormMode(form));
+  form.addEventListener('reset', () => setTimeout(() => syncFormMode(form)));
+  form.addEventListener('submit', () => {
+    const c = readForm(form, { q: String(new FormData(row).get('q') || '').trim() });
+    // keep the simple row in step with the pop-up
+    (row.elements.namedItem('deal') as HTMLSelectElement).value = c.deal;
+    (row.elements.namedItem('type') as HTMLSelectElement).value = c.types.length === 1 ? c.types[0] : '';
+    (row.elements.namedItem('area') as HTMLSelectElement).value = c.areas.length === 1 ? c.areas[0] : '';
+    run(c);
+  });
+  sortSel.addEventListener('change', async () => {
+    if (!filtered) {
+      // sort the current hub's full list, not only this page
+      await run(readForm(form, { q: '' }));
+    } else run(readForm(form, { q: String(new FormData(row).get('q') || '').trim() }));
+  });
+  // A search started on the homepage arrives here without changing the address.
+  const handoff = sessionStorage.getItem('oph-search');
+  if (handoff) {
+    sessionStorage.removeItem('oph-search');
+    const c = JSON.parse(handoff);
+    writeForm(form, c);
+    (row.elements.namedItem('q') as HTMLInputElement).value = c.q || '';
+    if (c.types?.length === 1) (row.elements.namedItem('type') as HTMLSelectElement).value = c.types[0];
+    if (c.areas?.length === 1) (row.elements.namedItem('area') as HTMLSelectElement).value = c.areas[0];
+    run(readForm(form, { q: c.q || '' }));
+  }
+  // Grid, list and map views
+  document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      grid.classList.toggle('is-list', b.dataset.view === 'list');
+      document.querySelector<HTMLElement>('.js-map')!.hidden = b.dataset.view !== 'map';
+    }),
+  );
+</script>
+
+<style>
+  .hub { padding-top: 24px; padding-bottom: 24px; }
+  .search-row { display: flex; gap: 10px; margin: 16px 0 28px; flex-wrap: wrap; }
+  .search-row select, .sr-loc input { border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; font: inherit; background: #fff; }
+  .sr-loc { flex: 1 1 280px; }
+  .sr-loc input { width: 100%; border-radius: 999px; padding-left: 20px; }
+  .hub-head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
+  .hub-head h1 { margin-bottom: 4px; }
+  .hub-count { margin: 0 0 8px; }
+  .hub-intro { max-width: 900px; font-size: 1.02rem; }
+  .hub-intro a { font-weight: 600; text-underline-offset: 3px; }
+  .hub-tools { display: flex; gap: 12px; flex-shrink: 0; }
+  .hub-tools select { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font: inherit; background: #fff; }
+  .view-switch { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .view-switch button { border: 0; background: #fff; padding: 10px 16px; font-size: .9rem; }
+  .view-switch button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+  .type-strip { display: flex; gap: 40px; background: #f5f3ef; border-radius: 12px; padding: 16px 26px; margin: 24px 0 16px; flex-wrap: wrap; color: var(--muted); }
+  .type-strip a, .type-strip span { text-decoration: none; }
+  .type-strip strong { color: var(--ink); font-weight: 600; }
+  .type-strip a:hover strong { text-decoration: underline; }
+  .alerts { display: flex; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 14px 22px; margin-bottom: 22px; font-size: .9rem; }
+  .alerts span { color: var(--muted); }
+  .alerts-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--sand-bg); display: grid; place-items: center; }
+  .alerts .btn { margin-left: auto; }
+  .map-ph { height: 480px; border-radius: var(--radius); margin-bottom: 20px; }
+  .results.is-list { grid-template-columns: 1fr; }
+  .results.is-list :global(.card) { flex-direction: row; }
+  .results.is-list :global(.card-photo) { width: 40%; aspect-ratio: auto; min-height: 200px; }
+  :global(.no-results) { grid-column: 1 / -1; padding: 40px; text-align: center; background: var(--sand-soft); border-radius: var(--radius); }
+  @media (max-width: 900px) { .hub-head { flex-direction: column; } }
+  @media (max-width: 640px) {
+    .search-row select { flex: 1 1 45%; }
+    .search-row .btn { flex: 1; }
+    .type-strip { gap: 18px; }
+    .alerts { flex-wrap: wrap; }
+    .alerts .btn { margin-left: 0; width: 100%; }
+    .results.is-list :global(.card) { flex-direction: column; }
+    .results.is-list :global(.card-photo) { width: 100%; }
+  }
+</style>

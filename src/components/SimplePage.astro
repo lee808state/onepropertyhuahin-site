@@ -1,0 +1,18 @@
+---
+// Placeholder layout for pages whose design is not done yet (About, Contact, etc.).
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+const { title, h1, description, noindex = false, crumbs } = Astro.props;
+---
+<Base title={title} description={description} noindex={noindex}>
+  <div class="wrap sp">
+    <Breadcrumbs items={crumbs ?? [{ label: 'Home', href: '/' }, { label: h1 }]} />
+    <h1>{h1}</h1>
+    <slot />
+  </div>
+</Base>
+<style>
+  .sp { padding: 24px 24px 64px; min-height: 50vh; }
+  .sp h1 { margin-top: 20px; }
+  .sp :global(.ph) { background: var(--sand-soft); border: 1px dashed var(--accent); border-radius: var(--radius); padding: 24px; color: var(--muted); max-width: 820px; }
+</style>

@@ -1,0 +1,20 @@
+---
+// Numbered pages with real links, so every page can be crawled (19 Dec 2026).
+const { base, current, total } = Astro.props as { base: string; current: number; total: number };
+const href = (n: number) => (n === 1 ? base : `${base}page/${n}/`);
+---
+{total > 1 && (
+  <nav class="pager" aria-label="Pages">
+    {current > 1 && <a href={href(current - 1)} rel="prev">← Previous page</a>}
+    {Array.from({ length: total }, (_, i) => i + 1).map((n) =>
+      n === current ? <span class="on" aria-current="page">{n}</span> : <a href={href(n)}>{n}</a>,
+    )}
+    {current < total && <a href={href(current + 1)} rel="next">Next page →</a>}
+  </nav>
+)}
+<style>
+  .pager { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 32px 0 8px; font-weight: 600; font-size: .92rem; }
+  .pager a, .pager span { min-width: 40px; height: 40px; display: grid; place-items: center; padding: 0 10px; border-radius: 999px; text-decoration: none; }
+  .pager .on { background: var(--ink); color: #fff; }
+  .pager a:hover { background: var(--sand-bg); }
+</style>

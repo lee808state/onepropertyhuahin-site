@@ -1,0 +1,29 @@
+---
+import SimplePage from '../components/SimplePage.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { site } from '../data/site';
+---
+<SimplePage h1="Contact One Property Hua Hin" title="Contact Us | One Property Hua Hin" description="Call, WhatsApp, LINE or email One Property Hua Hin. We reply within 24 hours.">
+  <div class="contact">
+    <div>
+      <p>We reply within 24 hours.</p>
+      <ul>
+        <li>Phone and WhatsApp: <a href={site.phoneHref}>{site.phone}</a></li>
+        <li>Email: <a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><a href={site.whatsapp} rel="noopener">Message us on WhatsApp</a> · <a href={site.line} rel="noopener">Message us on LINE</a></li>
+        <li>{site.name}, {site.address.street}, {site.address.locality}, {site.address.region} {site.address.postcode}, {site.address.country}</li>
+      </ul>
+      <h2 id="alerts">New listing alerts</h2>
+      <p class="ph">Sign-up for listing alerts goes here once an email service is chosen.</p>
+      <h2 id="newsletter">Monthly newsletter</h2>
+      <p class="ph">Newsletter sign-up goes here once an email service is chosen.</p>
+    </div>
+    <EnquiryForm />
+  </div>
+</SimplePage>
+<style>
+  .contact { display: grid; grid-template-columns: 1fr 400px; gap: 48px; }
+  .contact ul { line-height: 2; padding-left: 18px; }
+  .contact h2 { margin-top: 32px; font-size: 1.4rem; }
+  @media (max-width: 860px) { .contact { grid-template-columns: 1fr; } }
+</style>

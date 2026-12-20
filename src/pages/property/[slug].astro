@@ -1,0 +1,243 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ListingCard from '../../components/ListingCard.astro';
+import RelatedLinks from '../../components/RelatedLinks.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import { allListings, listingUrl, listingBreadcrumb, hubExists, perSqm, raiNganWah, dealOf, type Listing } from '../../lib/content';
+import { areaBySlug, typeBySlug } from '../../data/taxonomy';
+import { site } from '../../data/site';
+
+// Flat, permanent listing URL: /property/[slug]-[ref-id]/ (12 Dec 2026)
+export function getStaticPaths() {
+  return allListings().map((l) => ({ params: { slug: `${l.slug}-${l.ref.toLowerCase()}` }, props: { l } }));
+}
+const { l } = Astro.props as { l: Listing };
+const area = areaBySlug(l.area)!;
+const type = typeBySlug(l.type)!;
+const deal = dealOf(l.deal);
+const all = allListings().filter((x) => x.ref !== l.ref && x.deal === l.deal);
+const sameArea = all.filter((x) => x.area === l.area).slice(0, 3);
+const similar = all.filter((x) => x.type === l.type && (area.nearby as readonly string[]).includes(x.area)).slice(0, 3);
+const typeArea = `/${deal.slug}/${type.slug}/${area.slug}/`;
+const psm = perSqm(l);
+const badge = l.status === 'under-offer' ? 'Under offer' : l.status === 'reserved' ? 'Reserved' : l.badges[0];
+const isLand = l.type === 'land';
+const facts = [
+  !isLand && { v: l.beds, k: 'Bedrooms' },
+  !isLand && { v: l.baths, k: 'Bathrooms' },
+  l.living && { v: `${l.living} sqm`, k: 'Living area' },
+  l.land && { v: `${l.land.toLocaleString('en-US')} sqm${l.land >= 400 ? ` (${raiNganWah(l.land)})` : ''}`, k: 'Land area' },
+  l.floors && { v: l.floors, k: 'Floors' },
+  l.parking && { v: l.parking, k: 'Parking' },
+].filter(Boolean) as { v: string | number; k: string }[];
+const details = [
+  ['Property type', type.singular], ['Title deed', l.titleDeed], ['Ownership', l.ownership],
+  ['Furnished', l.furnished], ['Year built', l.yearBuilt], ['Listed', new Date(l.listed).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })],
+].filter(([, v]) => v);
+const paras = l.description.split('\n\n');
+const metaTitle = `${l.title} | ${l.ref} | One Property Hua Hin`;
+const metaDesc = `${l.title}: ${isLand ? '' : `${l.beds} bedrooms, ${l.baths} bathrooms, `}${isLand ? l.land + ' sqm land' : l.living + ' sqm'}. ${deal.label} at ฿${l.price.toLocaleString('en-US')}${l.deal === 'rent' ? ' a month' : ''}. Ref ${l.ref}.`;
+const groups = [
+  {
+    heading: `More in ${area.name}`,
+    links: [
+      ...(hubExists(typeArea) ? [{ label: `${type.name} ${deal.verb} in ${area.name}`, href: typeArea }] : []),
+      { label: `All ${area.name} properties ${deal.verb}`, href: `/${deal.slug}/${area.slug}/` },
+      { label: `${area.name} area guide`, href: `/areas/${area.slug}/` },
+    ],
+  },
+  {
+    heading: 'Nearby areas',
+    links: area.nearby.map((s) => ({ label: `${areaBySlug(s)!.name} properties ${deal.verb}`, href: `/${deal.slug}/${s}/` })),
+  },
+  { heading: `${type.name} in Hua Hin`, links: [{ label: `${type.name} ${deal.verb} in Hua Hin`, href: `/${deal.slug}/${type.slug}/` }] },
+];
+---
+<Base title={metaTitle} description={metaDesc}>
+  <div class="wrap lp">
+    <div class="lp-top">
+      <a href={`/${deal.slug}/${area.slug}/`} class="lp-back">← Back to {area.name} properties</a>
+      <Breadcrumbs items={listingBreadcrumb(l)} />
+      <div class="lp-actions">
+        <button type="button" class="js-share">Share</button>
+        <button type="button" data-save={l.ref} aria-pressed="false">♡ Save</button>
+      </div>
+    </div>
+
+    <div class="lp-cols">
+      <div class="lp-main">
+        <div class="gallery">
+          <div class="g-main photo-ph" data-label="MAIN PHOTO">
+            <div class="g-btns"><span class="badge">{l.photos} photos</span><a class="badge" href="#location">Map</a><span class="badge">Video</span></div>
+          </div>
+          <div class="g-side photo-ph" data-label="PHOTO 2"></div>
+          <div class="g-side photo-ph" data-label="PHOTO 3"><span class="badge g-all">View all photos</span></div>
+        </div>
+
+        <div class="lp-head">
+          <div>
+            {badge && <span class="badge badge--dark">{badge}</span>}
+            <h1>{l.title}</h1>
+            <p class="lp-sub">{area.name}, Hua Hin · Ref {l.ref}</p>
+          </div>
+          <div class="lp-price">
+            <p class="lp-amount"><span data-thb={l.price} data-suffix={l.deal === 'rent' ? ' / month' : ''}>฿ {l.price.toLocaleString('en-US')}</span></p>
+            {l.previousPrice && <p class="lp-was">Was <s data-thb={l.previousPrice}>฿ {l.previousPrice.toLocaleString('en-US')}</s></p>}
+            {psm && <span class="chip">{psm}</span>}
+            <p class="lp-alt" data-thb-alt={l.price}></p>
+          </div>
+        </div>
+
+        <ul class="facts">{facts.map((f) => <li><strong>{f.v}</strong><span>{f.k}</span></li>)}</ul>
+
+        <section class="lp-sec">
+          <h2>About this property</h2>
+          <div class="desc js-desc">{paras.map((p) => <p>{p}</p>)}</div>
+          <button type="button" class="text-link link-btn js-more">Show more</button>
+        </section>
+
+        {l.features.length > 0 && (
+          <section class="lp-sec">
+            <h2>Features</h2>
+            <ul class="pills">{l.features.map((f) => <li>{f}</li>)}</ul>
+          </section>
+        )}
+
+        <section class="lp-sec">
+          <h2>Details</h2>
+          <dl class="details">{details.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </section>
+
+        <section class="lp-sec" id="location">
+          <h2>Location</h2>
+          <p class="addr"><span>{area.name}, Hua Hin, Prachuap Khiri Khan</span></p>
+          <div class="map photo-ph" data-label="MAP WITH APPROXIMATE PIN (map provider to decide)"></div>
+          <p class="nearby">Nearby: {l.nearby.map((n) => `${n.place} ${n.minutes} min`).join(' · ')}</p>
+        </section>
+      </div>
+
+      <aside class="lp-side">
+        <div class="agent">
+          <div class="agent-who">
+            <div class="agent-photo photo-ph" data-label=""></div>
+            <div><strong>Lee Phillips</strong><br /><span>One Property Hua Hin · replies within 24 hours</span></div>
+          </div>
+          <div class="agent-btns">
+            <a class="btn btn--square wa" href={site.whatsapp + encodeURIComponent(` (${l.ref})`)} rel="noopener">WhatsApp</a>
+            <a class="btn btn--square line" href={site.line} rel="noopener">LINE</a>
+            <a class="btn btn--square btn--outline" href={site.phoneHref}>Call</a>
+            <a class="btn btn--square btn--outline" href={`mailto:${site.email}?subject=${encodeURIComponent(`Enquiry about ${l.ref}`)}`}>Email</a>
+          </div>
+          <p class="eyebrow agent-or">Or send an enquiry</p>
+          <EnquiryForm refId={l.ref} />
+          <div class="agent-foot"><button type="button" data-save={l.ref} aria-pressed="false">♡ Save</button><button type="button" class="js-share">Share</button><button type="button" onclick="window.print()">Print</button></div>
+        </div>
+      </aside>
+    </div>
+
+    {sameArea.length > 0 && (
+      <section class="lp-more">
+        <div class="section-head"><h2>More properties in {area.name}</h2><a class="text-link" href={`/${deal.slug}/${area.slug}/`}>All {area.name} properties {deal.verb}</a></div>
+        <div class="grid-3 swipe">{sameArea.map((x) => <ListingCard listing={x} showTags={false} showPerSqm={false} />)}</div>
+      </section>
+    )}
+    {similar.length > 0 && (
+      <section class="lp-more">
+        <div class="section-head"><div><h2>Similar properties nearby</h2><p class="note">Similar {type.plural} in nearby areas.</p></div></div>
+        <div class="grid-3 swipe">{similar.map((x) => <ListingCard listing={x} showTags={false} showPerSqm={false} />)}</div>
+      </section>
+    )}
+
+    <RelatedLinks groups={groups} />
+
+    <div class="sell-cta">
+      <div><h2>Thinking of selling or renting out your property?</h2><p>Talk to a local independent agent since 2009.</p></div>
+      <a href="/sell-a-property/" class="btn btn--accent">Sell your property with us</a>
+    </div>
+    <p class="note disclaimer">Prices and details are subject to change. Please confirm the latest information with us before making a decision.</p>
+  </div>
+</Base>
+
+<script>
+  document.querySelectorAll('.js-share').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      if (navigator.share) navigator.share(data).catch(() => {});
+      else { await navigator.clipboard.writeText(location.href); (b as HTMLElement).textContent = 'Link copied'; }
+    }),
+  );
+  const desc = document.querySelector<HTMLElement>('.js-desc');
+  const more = document.querySelector<HTMLButtonElement>('.js-more');
+  if (desc && more) {
+    if (desc.scrollHeight <= desc.clientHeight + 4) more.hidden = true;
+    more.addEventListener('click', () => { desc.classList.toggle('open'); more.textContent = desc.classList.contains('open') ? 'Show less' : 'Show more'; });
+  }
+</script>
+
+<style>
+  .lp { padding-top: 20px; }
+  .lp-top { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; flex-wrap: wrap; }
+  .lp-back { font-weight: 600; font-size: .85rem; text-decoration: none; }
+  .lp-actions { margin-left: auto; display: flex; gap: 16px; }
+  .lp-actions button, .agent-foot button, .link-btn { background: none; border: 0; padding: 0; font-size: .88rem; }
+  [data-save].is-saved { color: var(--accent-dark); font-weight: 600; }
+  .lp-cols { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 32px; align-items: start; }
+  .gallery { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; height: 410px; }
+  .gallery > div { border-radius: var(--radius); }
+  .g-main { grid-row: 1 / 3; }
+  .g-btns { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; }
+  .g-btns a { text-decoration: none; }
+  .g-all { position: absolute; right: 12px; bottom: 12px; }
+  .lp-head { display: flex; justify-content: space-between; gap: 24px; margin: 24px 0 20px; }
+  .lp-head h1 { margin: 10px 0 6px; }
+  .lp-sub { color: var(--muted); font-size: .9rem; margin: 0; }
+  .lp-price { text-align: right; flex-shrink: 0; }
+  .lp-amount { font-family: var(--font-head); font-size: 2rem; margin: 0 0 4px; }
+  .lp-was { margin: 0; font-size: .85rem; color: var(--muted); }
+  .lp-alt { font-size: .8rem; color: var(--muted); margin: 6px 0 0; }
+  .facts { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+  .facts li { background: var(--sand-bg); border-radius: 10px; padding: 14px; }
+  .facts strong { display: block; font-weight: 600; }
+  .facts span { font-size: .78rem; color: var(--muted); }
+  .lp-sec { margin-top: 36px; }
+  .lp-sec h2 { font-size: 1.5rem; }
+  .desc { max-height: 5.2em; overflow: hidden; }
+  .desc.open { max-height: none; }
+  .desc p { margin: 0 0 1em; }
+  .pills { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pills li { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: .88rem; }
+  .details { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin: 0; }
+  .details div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 10px 0; font-size: .92rem; }
+  .details dt { color: var(--muted); }
+  .details dd { margin: 0; font-weight: 600; }
+  .addr { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 0 0 10px; }
+  .map { height: 300px; border-radius: var(--radius); }
+  .nearby { font-size: .85rem; color: var(--muted); }
+  .lp-side { position: sticky; top: 90px; }
+  .agent { border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: 0 6px 24px rgba(0,0,0,.05); }
+  .agent-who { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; font-size: .9rem; }
+  .agent-who span { color: var(--muted); font-size: .8rem; }
+  .agent-photo { width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0; }
+  .agent-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wa { background: #1f6f4a; color: #fff; }
+  .line { background: #06a33a; color: #fff; }
+  .agent-or { margin: 18px 0 8px; color: var(--muted); }
+  .agent-foot { display: flex; justify-content: space-between; margin-top: 14px; }
+  .lp-more { margin-top: 56px; }
+  .sell-cta { display: flex; justify-content: space-between; align-items: center; gap: 20px; border: 1px solid var(--line); border-radius: 18px; padding: 28px 32px; flex-wrap: wrap; }
+  .sell-cta h2 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sell-cta p { margin: 0; color: var(--muted); }
+  .disclaimer { margin: 20px 0 40px; }
+  @media (max-width: 980px) {
+    .lp-cols { grid-template-columns: 1fr; }
+    .lp-side { position: static; }
+  }
+  @media (max-width: 640px) {
+    .gallery { height: 260px; grid-template-columns: 1fr; }
+    .g-side { display: none; }
+    .lp-head { flex-direction: column; }
+    .lp-price { text-align: left; }
+    .details { grid-template-columns: 1fr; }
+  }
+</style>

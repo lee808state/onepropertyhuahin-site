@@ -1,0 +1,8 @@
+---
+import SimplePage from '../../components/SimplePage.astro';
+import { guides } from '../../data/guides';
+---
+<SimplePage h1="Hua Hin property guides" title="Hua Hin Property Guides | One Property Hua Hin" description="Practical guides to buying, owning and living in Hua Hin property, from areas and costs to freehold and leasehold.">
+  <ul class="gl">{guides.map((g) => <li><span class="eyebrow">{g.topic}</span><a href={`/guides/${g.slug}/`}>{g.title}</a></li>)}</ul>
+</SimplePage>
+<style>.gl { list-style: none; padding: 0; max-width: 760px; } .gl li { border-bottom: 1px solid var(--line); padding: 14px 0; } .gl a { display: block; font-size: 1.1rem; }</style>

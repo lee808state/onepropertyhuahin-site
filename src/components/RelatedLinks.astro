@@ -1,0 +1,22 @@
+---
+// Short related-links block (4 to 8 links, descriptive anchor text, 19 Dec 2026).
+interface Group { heading: string; links: { label: string; href: string }[] }
+const { groups } = Astro.props as { groups: Group[] };
+const shown = groups.filter((g) => g.links.length);
+---
+{shown.length > 0 && (
+  <aside class="related panel-sand" aria-label="Related pages">
+    {shown.map((g) => (
+      <div>
+        <h2>{g.heading}</h2>
+        <ul>{g.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      </div>
+    ))}
+  </aside>
+)}
+<style>
+  .related { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin: 48px 0; }
+  .related h2 { font-size: 1.05rem; font-family: var(--font-body); font-weight: 600; margin: 0 0 6px; }
+  .related ul { list-style: none; padding: 0; margin: 0; line-height: 1.8; font-size: .92rem; }
+  .related a { text-underline-offset: 3px; }
+</style>

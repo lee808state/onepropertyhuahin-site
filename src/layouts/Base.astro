@@ -1,0 +1,49 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ContactPanel from '../components/ContactPanel.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  image?: string;
+  schema?: object[];
+}
+const { title, description, noindex = false, ogType = 'website', image, schema = [] } = Astro.props;
+// Self-referencing canonical on every page, paginated pages included (SOP Phase 5).
+const canonical = new URL(Astro.url.pathname, site.url).href;
+// Staging is never indexable. Set PUBLIC_STAGING=false only on the live site at launch.
+const staging = import.meta.env.PUBLIC_STAGING !== 'false';
+const robots = staging || noindex ? 'noindex, nofollow' : 'index, follow';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={robots} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={new URL(image, site.url).href} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  </head>
+  <body>
+    <a class="skip visually-hidden" href="#main">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <ContactPanel />
+    <script>import "../scripts/site.ts";</script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+---
+// Saved properties, kept in this browser only (no login). Noindex, keeps its live URL.
+import SimplePage from '../components/SimplePage.astro';
+---
+<SimplePage h1="Saved properties" title="Saved Properties | One Property Hua Hin" description="Properties you have saved on this device." noindex>
+  <p class="saved-note">Saved on this device only. Tap the heart on any property to add it here.</p>
+  <div class="grid-3 js-saved-grid"></div>
+</SimplePage>
+<script>
+  import { loadListings, cardHtml } from '../scripts/filters';
+  import { getSaved, applyCurrency, refreshSaved } from '../scripts/site';
+  async function draw() {
+    const saved = getSaved();
+    const all = await loadListings();
+    const items = all.filter((l) => saved.includes(l.ref));
+    const grid = document.querySelector<HTMLElement>('.js-saved-grid')!;
+    grid.innerHTML = items.length ? items.map(cardHtml).join('') : '<p class="no-results">You have not saved any properties yet. <a href="/for-sale/">Browse property for sale in Hua Hin</a>.</p>';
+    applyCurrency(); refreshSaved();
+  }
+  draw();
+</script>
