@@ -47,7 +47,7 @@ const year = new Date().getFullYear();
         <a href={site.social.linkedin || '#'} aria-label="LinkedIn (coming soon)">in</a>
       </div>
       <div class="ftr-switch">
-        <span class="ftr-dbd">DBD registered logo (to supply)</span>
+        <img class="ftr-dbd" src="/images/dbd-registered-logo.webp" width="186" height="120" alt="Registered with the Department of Business Development (DBD), Thailand" loading="lazy" decoding="async" />
         <span>฿ THB</span><span>EN</span>
       </div>
     </div>
@@ -69,6 +69,7 @@ const year = new Date().getFullYear();
   .ftr-social { display: flex; gap: 8px; }
   .ftr-social a { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font-size: .8rem; }
   .ftr-switch { display: flex; gap: 10px; align-items: center; }
+  .ftr-dbd { display: block; width: auto; height: 44px; margin-right: 6px; }
   .ftr-switch span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .78rem; }
   .ftr-legal { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: .78rem; margin-top: 16px; }
   @media (max-width: 800px) { .ftr-cols { grid-template-columns: 1fr 1fr; } }
