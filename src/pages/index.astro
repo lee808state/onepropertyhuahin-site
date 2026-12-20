@@ -114,7 +114,7 @@ const schema = {
 
   <section class="section">
     <div class="wrap about">
-      <div class="about-photo photo-ph" data-label="PORTRAIT OF LEE (from Lee's photo)"></div>
+      <img class="about-photo" src="/images/lee-phillips-founder-one-property-hua-hin-800.webp" srcset="/images/lee-phillips-founder-one-property-hua-hin-800.webp 800w, /images/lee-phillips-founder-one-property-hua-hin.webp 1122w" sizes="(max-width: 860px) 100vw, 520px" width="800" height="800" alt="Lee Phillips, founder of One Property Hua Hin" loading="lazy" decoding="async" />
       <div>
         <p class="eyebrow">One Property Hua Hin</p>
         <h2>Independent, local, since 2009</h2>
@@ -236,7 +236,7 @@ const schema = {
   .dev-banner h2 { font-size: 1.6rem; margin: 0 0 4px; }
   .dev-banner p { margin: 0; font-size: .9rem; color: var(--muted); }
   .about { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-  .about-photo { aspect-ratio: 4 / 3; border-radius: 8px; }
+  .about-photo { display: block; width: 100%; max-width: 520px; height: auto; justify-self: center; border-radius: 8px; }
   .review { background: #fff; border-radius: var(--radius); padding: 24px; margin: 0; font-size: .88rem; }
   .stars { letter-spacing: 3px; margin-bottom: 10px; }
   .review blockquote { margin: 0 0 14px; }
