@@ -7,7 +7,7 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <div class="ftr-cols">
       <div>
-        <a href="/" aria-label="One Property Hua Hin home"><Logo /></a>
+        <a class="ftr-logo" href="/" aria-label="One Property Hua Hin home"><Logo /></a>
         <p class="ftr-tag">Property for sale and rent in Hua Hin, Thailand.</p>
       </div>
       <nav aria-label="Properties">
@@ -72,8 +72,9 @@ const year = new Date().getFullYear();
   .ftr a:hover { text-decoration: underline; }
   .ftr-tag { color: var(--muted); margin-top: 12px; }
   .ftr-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); gap: 16px; flex-wrap: wrap; }
-  .ftr-social { display: flex; gap: 8px; }
-  .ftr-social a { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font-size: .8rem; }
+  .ftr-logo :global(.logo) { width: 160px; }
+  .ftr-social { display: flex; gap: 10px; }
+  .ftr-social a { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font-size: .95rem; }
   .ftr-switch { display: flex; gap: 10px; align-items: center; }
   .ftr-dbd { display: block; width: auto; height: 44px; margin-right: 6px; }
   .ftr-select { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: .78rem; background: #fff; color: inherit; cursor: pointer; }

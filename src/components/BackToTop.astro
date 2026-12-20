@@ -1,13 +1,12 @@
 ---
-// Back-to-top button (Lee, 20 Dec 2026): shows after scrolling, sits above the contact button.
+// Back-to-top button (Lee, 20 Dec 2026): shows after scrolling. Sits in the contact button's column so both share one centre line.
 ---
 <button class="btt js-btt" type="button" aria-label="Back to top of page" hidden>
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
 </button>
 <style>
-  .btt { position: fixed; right: 30px; bottom: 92px; z-index: 59; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; cursor: pointer; }
+  .btt { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.12); display: grid; place-items: center; cursor: pointer; }
   .btt[hidden] { display: none; }
-  @media (max-width: 520px) { .btt { right: 22px; bottom: 84px; } }
 </style>
 <script>
   const btn = document.querySelector<HTMLButtonElement>('.js-btt')!;
