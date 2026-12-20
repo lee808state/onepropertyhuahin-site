@@ -1,19 +1,20 @@
 export type AreaSlug = string;
 
 // The 12 starting areas (Lee, 13 Dec 2026). Intro text is placeholder.
+// image = file name in /images/areas/ (WebP, 3:2); alt text from Lee (20 Dec 2026).
 export const areas = [
-  { slug: 'hua-hin-center', name: 'Hua Hin Center', tagline: 'Town, beach and night market', nearby: ['nong-kae', 'north-hua-hin', 'hin-lek-fai'] },
-  { slug: 'nong-kae', name: 'Nong Kae', tagline: 'Quiet beach south of town', nearby: ['khao-takiab', 'hua-hin-center', 'hin-lek-fai'] },
-  { slug: 'khao-takiab', name: 'Khao Takiab', tagline: 'Beachfront condos', nearby: ['nong-kae', 'khao-tao', 'thap-tai'] },
-  { slug: 'khao-tao', name: 'Khao Tao', tagline: 'Fishing village and lake', nearby: ['khao-takiab', 'pranburi', 'thap-tai'] },
-  { slug: 'north-hua-hin', name: 'North Hua Hin', tagline: 'Between town and Cha-Am', nearby: ['hua-hin-center', 'cha-am', 'hin-lek-fai'] },
-  { slug: 'hin-lek-fai', name: 'Hin Lek Fai', tagline: 'Villas and hillside views', nearby: ['black-mountain', 'thap-tai', 'hua-hin-center'] },
-  { slug: 'black-mountain', name: 'Black Mountain', tagline: 'Golf and pool villas', nearby: ['hin-lek-fai', 'wang-pong', 'thap-tai'] },
-  { slug: 'thap-tai', name: 'Thap Tai', tagline: 'Space and new villa projects', nearby: ['hin-lek-fai', 'black-mountain', 'wang-pong'] },
-  { slug: 'wang-pong', name: 'Wang Pong', tagline: 'Rural plots and pool villas', nearby: ['thap-tai', 'black-mountain', 'pranburi'] },
-  { slug: 'cha-am', name: 'Cha-Am', tagline: 'Quiet beach town to the north', nearby: ['north-hua-hin', 'hua-hin-center'] },
-  { slug: 'pranburi', name: 'Pranburi', tagline: 'Land and coastal living', nearby: ['khao-tao', 'sam-roi-yot', 'wang-pong'] },
-  { slug: 'sam-roi-yot', name: 'Sam Roi Yot', tagline: 'National park coastline', nearby: ['pranburi'] },
+  { slug: 'hua-hin-center', name: 'Hua Hin Center', tagline: 'Town, beach and night market', image: 'hua-hin-railway-station-sign', alt: 'Hua Hin railway station sign in front of the royal waiting pavilion', nearby: ['nong-kae', 'north-hua-hin', 'hin-lek-fai'] },
+  { slug: 'nong-kae', name: 'Nong Kae', tagline: 'Quiet beach south of town', image: 'nong-kae-water-park-resort-tower', alt: 'Water park slides and resort tower in Nong Kae, Hua Hin', nearby: ['khao-takiab', 'hua-hin-center', 'hin-lek-fai'] },
+  { slug: 'khao-takiab', name: 'Khao Takiab', tagline: 'Beachfront condos', image: 'khao-takiab-hill-aerial-hua-hin', alt: 'Aerial view of Khao Takiab hill and the beach at the south end of Hua Hin', nearby: ['nong-kae', 'khao-tao', 'thap-tai'] },
+  { slug: 'khao-tao', name: 'Khao Tao', tagline: 'Fishing village and lake', image: 'khao-tao-lake-pavilion-sunset', alt: 'Pavilion reflected in Khao Tao lake at sunset', nearby: ['khao-takiab', 'pranburi', 'thap-tai'] },
+  { slug: 'north-hua-hin', name: 'North Hua Hin', tagline: 'Between town and Cha-Am', image: 'north-hua-hin-bor-fai-temple', alt: 'Thai temple hall with red roof and gold detail in Bor Fai, north Hua Hin', nearby: ['hua-hin-center', 'cha-am', 'hin-lek-fai'] },
+  { slug: 'hin-lek-fai', name: 'Hin Lek Fai', tagline: 'Villas and hillside views', image: 'hin-lek-fai-viewpoint-hua-hin', alt: 'Viewing deck at Hin Lek Fai viewpoint looking over Hua Hin town', nearby: ['black-mountain', 'thap-tai', 'hua-hin-center'] },
+  { slug: 'black-mountain', name: 'Black Mountain', tagline: 'Golf and pool villas', image: 'black-mountain-golf-course-hua-hin', alt: 'Golf course with a lake and green hills at Black Mountain, Hua Hin', nearby: ['hin-lek-fai', 'wang-pong', 'thap-tai'] },
+  { slug: 'thap-tai', name: 'Thap Tai', tagline: 'Space and new villa projects', image: 'thap-tai-night-market-lake', alt: 'Lit-up night market beside a lake at dusk in Thap Tai', nearby: ['hin-lek-fai', 'black-mountain', 'wang-pong'] },
+  { slug: 'wang-pong', name: 'Wang Pong', tagline: 'Rural plots and pool villas', image: 'wang-pong-river-fishing-boats-aerial', alt: 'River winding through mangroves and fishing boats near Wang Pong', nearby: ['thap-tai', 'black-mountain', 'pranburi'] },
+  { slug: 'cha-am', name: 'Cha-Am', tagline: 'Quiet beach town to the north', image: 'cha-am-beach-umbrellas-swimmers', alt: 'Cha-Am beach with parasols and people swimming in the sea', nearby: ['north-hua-hin', 'hua-hin-center'] },
+  { slug: 'pranburi', name: 'Pranburi', tagline: 'Land and coastal living', image: 'pranburi-kitesurfer-beach', alt: 'Kitesurfer riding waves off the Pranburi coast', nearby: ['khao-tao', 'sam-roi-yot', 'wang-pong'] },
+  { slug: 'sam-roi-yot', name: 'Sam Roi Yot', tagline: 'National park coastline', image: 'sam-roi-yot-phraya-nakhon-cave-pavilion', alt: 'Royal pavilion inside Phraya Nakhon cave, Sam Roi Yot', nearby: ['pranburi'] },
 ] as const;
 
 // Homepage area tiles (Lee, 19 Dec 2026).
