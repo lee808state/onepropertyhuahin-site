@@ -21,12 +21,16 @@ export const areas = [
 export const homepageAreas = ['hua-hin-center', 'khao-takiab', 'hin-lek-fai', 'black-mountain', 'cha-am', 'pranburi'];
 
 // Property types and their URL slugs (redirect map, 19 Dec 2026).
+// image = file name in /images/types/ (WebP, 3:2); alt text from Lee (20 Dec 2026).
 export const types = [
-  { slug: 'villas', name: 'Villas', singular: 'Villa', plural: 'villas', cardLabel: 'House or villa' },
-  { slug: 'condos', name: 'Condos', singular: 'Condo', plural: 'condos', cardLabel: 'Condo or apartment' },
-  { slug: 'townhouses', name: 'Townhouses', singular: 'Townhouse', plural: 'townhouses', cardLabel: 'Townhouse' },
-  { slug: 'land', name: 'Land', singular: 'Land plot', plural: 'plots of land', cardLabel: 'Land' },
+  { slug: 'villas', name: 'Villas', singular: 'Villa', plural: 'villas', cardLabel: 'House or villa', image: 'pool-villa-hua-hin', alt: 'Pool villa with covered terrace and tropical garden in Hua Hin' },
+  { slug: 'condos', name: 'Condos', singular: 'Condo', plural: 'condos', cardLabel: 'Condo or apartment', image: 'condo-pool-and-sea-view-hua-hin', alt: 'Condo pool and sea view in Hua Hin' },
+  { slug: 'townhouses', name: 'Townhouses', singular: 'Townhouse', plural: 'townhouses', cardLabel: 'Townhouse', image: 'townhouses-with-communal-pool-hua-hin', alt: 'Townhouses overlooking a communal swimming pool in Hua Hin' },
+  { slug: 'land', name: 'Land', singular: 'Land plot', plural: 'plots of land', cardLabel: 'Land', image: 'land-plot-for-sale-hua-hin', alt: 'Land plot with trees and hills in the distance near Hua Hin' },
 ] as const;
+
+// Homepage type tile for new developments (photo and alt text from Lee, 20 Dec 2026).
+export const developmentsTile = { image: 'new-development-modern-pool-villa-hua-hin', alt: 'Modern pool villa at dusk in a new development in Hua Hin' };
 
 export const deals = [
   { slug: 'for-sale', key: 'sale', label: 'For Sale', verb: 'for sale' },
