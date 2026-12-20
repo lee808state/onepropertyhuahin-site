@@ -31,6 +31,8 @@ h3 { font-size: 1.2rem; }
 a { color: inherit; }
 img { max-width: 100%; display: block; }
 button { font: inherit; cursor: pointer; }
+/* No black focus lines when a box, button or link is clicked, site-wide (Lee, 20 Dec 2026). */
+:focus, :focus-visible { outline: none; }
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
 .eyebrow { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-dark); font-weight: 600; margin: 0 0 .6em; }
 .section { padding: 64px 0; }
