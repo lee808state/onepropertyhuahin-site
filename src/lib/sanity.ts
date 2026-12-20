@@ -19,7 +19,8 @@ const QUERY = `*[_type == "listing" && status in ["available", "reserved", "unde
   price, previousPrice, bedrooms, bathrooms, livingArea, landArea, floors, parking, yearBuilt,
   titleDeed, holdType, ownershipStructure, furnished, features, featured, newDevelopment, exclusive,
   "listed": coalesce(listedDate, _createdAt), "description": pt::text(description),
-  nearby[]{place, minutes}, "photos": count(photos), videoUrl
+  nearby[]{place, minutes}, "photos": count(photos), videoUrl,
+  "gallery": photos[0...3]{"url": asset->url, "alt": coalesce(alt, ^.title + ", " + ^.area->name)}
 }`;
 
 export async function fetchSanityListings(): Promise<Listing[] | null> {
@@ -58,6 +59,7 @@ export async function fetchSanityListings(): Promise<Listing[] | null> {
       description: r.description ?? '',
       nearby: r.nearby ?? [],
       photos: r.photos ?? 0,
+      gallery: (r.gallery ?? []).filter((g: any) => g.url),
     }));
   } catch (e) {
     console.warn('[sanity] could not read listings, using sample listings:', (e as Error).message);

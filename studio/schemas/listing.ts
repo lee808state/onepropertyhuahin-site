@@ -68,7 +68,7 @@ export const listing = defineType({
     ], preview: { select: { title: 'place', subtitle: 'minutes' } } }] }),
 
     defineField({ name: 'description', type: 'array', group: 'media', of: [{ type: 'block' }], description: 'Two or three paragraphs in natural language.', validation: (r) => r.required() }),
-    defineField({ name: 'photos', type: 'array', group: 'media', of: [{ type: 'image', options: { hotspot: true }, fields: [{ name: 'alt', title: 'Describe the photo (alt text)', type: 'string', validation: (r: any) => r.required() }] }], options: { layout: 'grid' }, description: 'At least 5. The first photo is the main photo.', validation: (r) => r.required().min(5) }),
+    defineField({ name: 'photos', type: 'array', group: 'media', of: [{ type: 'image', options: { hotspot: true }, fields: [{ name: 'alt', title: 'Describe the photo (alt text)', type: 'string', description: 'Plain words, no keyword lists, e.g. "Pool villa in Hin Lek Fai, living room with garden view". Left empty, the listing title and area are used.' }] }], options: { layout: 'grid' }, description: 'At least 5. The first photo is the main photo.', validation: (r) => r.required().min(5) }),
     defineField({ name: 'floorPlan', title: 'Floor plan', type: 'image', group: 'media' }),
     defineField({ name: 'videoUrl', title: 'Video or virtual tour link', type: 'url', group: 'media' }),
     defineField({ name: 'agent', type: 'reference', to: [{ type: 'agent' }], group: 'media' }),

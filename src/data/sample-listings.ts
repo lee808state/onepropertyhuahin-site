@@ -29,7 +29,8 @@ export interface Listing {
   listed: string;         // ISO date
   description: string;
   nearby: { place: string; minutes: number }[];
-  photos: number;         // number of photos (placeholders for now)
+  photos: number;         // number of photos
+  gallery?: { url: string; alt: string }[]; // first photos, from Sanity
 }
 
 const villaNames = ['Pool Villa', 'Villa with Pool', 'Pool Villa, Mountain View', 'Villa, Garden', 'Modern Pool Villa', 'Family Villa'];

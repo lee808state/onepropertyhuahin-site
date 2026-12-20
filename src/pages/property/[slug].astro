@@ -36,6 +36,8 @@ const details = [
   ['Furnished', l.furnished], ['Year built', l.yearBuilt], ['Listed', new Date(l.listed).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })],
 ].filter(([, v]) => v);
 const paras = l.description.split('\n\n');
+// First three photos from Sanity; alt falls back to title plus area (alt text rules, 20 Dec 2026).
+const g = [0, 1, 2].map((i) => l.gallery?.[i] && { src: `${l.gallery[i].url}?w=${i ? 600 : 1200}&auto=format`, alt: l.gallery[i].alt });
 const metaTitle = `${l.title} | ${l.ref} | One Property Hua Hin`;
 const metaDesc = `${l.title}: ${isLand ? '' : `${l.beds} bedrooms, ${l.baths} bathrooms, `}${isLand ? l.land + ' sqm land' : l.living + ' sqm'}. ${deal.label} at ฿${l.price.toLocaleString('en-US')}${l.deal === 'rent' ? ' a month' : ''}. Ref ${l.ref}.`;
 const groups = [
@@ -69,10 +71,11 @@ const groups = [
       <div class="lp-main">
         <div class="gallery">
           <div class="g-main photo-ph" data-label="MAIN PHOTO">
+            {g[0] && <img src={g[0].src} alt={g[0].alt} />}
             <div class="g-btns"><span class="badge">{l.photos} photos</span><a class="badge" href="#location">Map</a><span class="badge">Video</span></div>
           </div>
-          <div class="g-side photo-ph" data-label="PHOTO 2"></div>
-          <div class="g-side photo-ph" data-label="PHOTO 3"><span class="badge g-all">View all photos</span></div>
+          <div class="g-side photo-ph" data-label="PHOTO 2">{g[1] && <img src={g[1].src} alt={g[1].alt} loading="lazy" />}</div>
+          <div class="g-side photo-ph" data-label="PHOTO 3">{g[2] && <img src={g[2].src} alt={g[2].alt} loading="lazy" />}<span class="badge g-all">View all photos</span></div>
         </div>
 
         <div class="lp-head">
@@ -186,6 +189,7 @@ const groups = [
   .gallery { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; height: 410px; }
   .gallery > div { border-radius: var(--radius); }
   .g-main { grid-row: 1 / 3; }
+  .gallery img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .g-btns { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; }
   .g-btns a { text-decoration: none; }
   .g-all { position: absolute; right: 12px; bottom: 12px; }

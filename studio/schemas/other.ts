@@ -8,7 +8,7 @@ export const area = defineType({
     defineField({ name: 'tagline', type: 'string', description: 'Short line on the area tile, e.g. "Villas and hillside views".' }),
     defineField({ name: 'intro', title: 'Short intro for listing pages', type: 'text', rows: 3, description: 'About 60 words, for "Properties for sale in [area]".' }),
     defineField({ name: 'guide', title: 'Area guide text', type: 'array', of: [{ type: 'block' }, { type: 'image' }] }),
-    defineField({ name: 'heroImage', type: 'image', options: { hotspot: true } }),
+    defineField({ name: 'heroImage', type: 'image', options: { hotspot: true }, fields: [{ name: 'alt', type: 'string', title: 'Alt text', description: 'Names the area, e.g. "Hin Lek Fai area, Hua Hin".' }] }),
     defineField({ name: 'nearbyAreas', type: 'array', of: [{ type: 'reference', to: [{ type: 'area' }] }] }),
     defineField({ name: 'location', title: 'Map position', type: 'geopoint' }),
     defineField({ name: 'seo', type: 'seo' }),
