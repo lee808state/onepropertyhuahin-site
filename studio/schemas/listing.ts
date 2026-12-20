@@ -6,6 +6,9 @@ const features = [
 ];
 const isRent = ({ document }: any) => document?.deal !== 'rent';
 const isLand = ({ document }: any) => document?.propertyType === 'land';
+// Living and land area must be filled in for villas and townhouses (Lee, 20 Dec 2026).
+const requiredForHouses = (r: any) => r.custom((v: number | undefined, ctx: any) =>
+  ['villas', 'townhouses'].includes(ctx.document?.propertyType) && !v ? 'Required for villas and townhouses' : true);
 
 // Listing fields from the decisions log (11 to 19 Dec 2026).
 // The "Private" group is stored here but the website never asks for it.
@@ -43,8 +46,8 @@ export const listing = defineType({
     defineField({ name: 'priceNote', title: 'Price note', type: 'string', group: 'basics', options: { list: ['Negotiable', 'From price', 'Price on request'] } }),
     defineField({ name: 'listedDate', title: 'Date listed', type: 'date', group: 'basics', initialValue: () => new Date().toISOString().slice(0, 10) }),
 
-    defineField({ name: 'livingArea', title: 'Living area (sqm)', type: 'number', group: 'details', hidden: isLand }),
-    defineField({ name: 'landArea', title: 'Land area (sqm)', type: 'number', group: 'details', description: 'Rai, ngan and wah are worked out automatically (1 rai = 1,600 sqm).' }),
+    defineField({ name: 'livingArea', title: 'Living area (sqm)', type: 'number', group: 'details', hidden: isLand, validation: requiredForHouses }),
+    defineField({ name: 'landArea', title: 'Land area (sqm)', type: 'number', group: 'details', description: 'Rai, ngan and wah are worked out automatically (1 rai = 1,600 sqm).', validation: requiredForHouses }),
     defineField({ name: 'bedrooms', type: 'number', group: 'details', description: '0 for a studio.', hidden: isLand }),
     defineField({ name: 'bathrooms', type: 'number', group: 'details', hidden: isLand }),
     defineField({ name: 'floors', type: 'number', group: 'details', hidden: isLand }),

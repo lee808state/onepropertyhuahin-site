@@ -34,6 +34,22 @@ document.querySelectorAll<HTMLSelectElement>('.js-currency').forEach((s) =>
   }),
 );
 
+// --- Area unit: square metres by default, square feet on request ---
+export function applyUnits() {
+  const unit = localStorage.getItem('oph-unit') || 'sqm';
+  document.querySelectorAll<HTMLElement>('[data-sqm]').forEach((el) => {
+    const sqm = Number(el.dataset.sqm);
+    el.textContent = unit === 'sqft' ? `${Math.round(sqm * 10.7639).toLocaleString('en-US')} sqft` : `${sqm.toLocaleString('en-US')} sqm`;
+  });
+  document.querySelectorAll<HTMLSelectElement>('.js-unit').forEach((s) => (s.value = unit));
+}
+document.querySelectorAll<HTMLSelectElement>('.js-unit').forEach((s) =>
+  s.addEventListener('change', () => {
+    localStorage.setItem('oph-unit', s.value);
+    applyUnits();
+  }),
+);
+
 // --- Saved favourites ---
 export function getSaved(): string[] {
   try { return JSON.parse(localStorage.getItem('oph-saved') || '[]'); } catch { return []; }
@@ -78,4 +94,5 @@ toggler('.js-burger');
 toggler('.js-cp');
 
 applyCurrency();
+applyUnits();
 refreshSaved();

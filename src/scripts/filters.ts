@@ -1,12 +1,13 @@
 // In-page search and filters. Filters never change the web address (12 Dec 2026):
 // results are redrawn on the page from the public listings feed.
-import { applyCurrency, refreshSaved } from './site';
+import { applyCurrency, applyUnits, refreshSaved } from './site';
+import { factsHtml } from '../lib/card-facts';
 
 type L = {
   ref: string; url: string; title: string; deal: string; status: string; type: string; area: string; areaName: string;
   price: number; previousPrice: number | null; beds: number | null; baths: number | null; living: number | null;
   land: number | null; yearBuilt: number | null; ownership: string | null; features: string[]; badges: string[];
-  newDevelopment: boolean; exclusive: boolean; tour: boolean; listed: string; perSqm: string; size: string;
+  newDevelopment: boolean; exclusive: boolean; tour: boolean; listed: string; perSqm: string;
 };
 export type Criteria = {
   deal: string; q: string; types: string[]; areas: string[]; minPrice?: number; maxPrice?: number;
@@ -63,7 +64,7 @@ export function cardHtml(l: L) {
   <button class="card-save" data-save="${l.ref}" aria-pressed="false" aria-label="Save ${esc(l.title)}"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4C11.8 6.1 13.2 5 15.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21z" fill="currentColor" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
   <div class="card-body"><p class="card-price"><span data-thb="${l.price}" data-suffix="${suffix}"></span>${l.perSqm ? `<span class="chip">${l.perSqm}</span>` : ''}</p>
   <h3 class="card-title"><a href="${l.url}">${esc(l.title)}</a></h3><p class="card-meta">${esc(l.areaName)} · ${l.ref}</p>
-  <p class="card-facts">${l.type === 'land' ? 'Land' : `${l.beds} bed · ${l.baths} bath`}<span>${l.size}</span></p>
+  ${factsHtml(l)}
   ${l.features.length ? `<p class="card-tags">${l.features.slice(0, 3).map((f) => `<span class="tag">${esc(f)}</span>`).join('')}</p>` : ''}</div></article>`;
 }
 
@@ -119,5 +120,6 @@ export function render(grid: HTMLElement, items: L[], sort: string) {
     ? sorted.map(cardHtml).join('')
     : '<p class="no-results">No properties match these filters yet. Try fewer filters, or tell us what you are looking for and we will search for you.</p>';
   applyCurrency();
+  applyUnits();
   refreshSaved();
 }

@@ -51,6 +51,9 @@ const year = new Date().getFullYear();
         <select class="ftr-select js-currency" aria-label="Currency">
           {currencies.map((c) => <option value={c}>{c === 'THB' ? '฿ THB' : c}</option>)}
         </select>
+        <select class="ftr-select js-unit" aria-label="Area unit">
+          <option value="sqm">sqm</option><option value="sqft">sqft</option>
+        </select>
         <span title="More languages later">EN</span>
       </div>
     </div>

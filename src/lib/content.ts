@@ -98,17 +98,8 @@ export function perSqm(l: Listing) {
   const v = l.price / size;
   return '฿ ' + (v >= 1000 ? Math.round(v / 1000) + 'K' : (Math.round(v * 10) / 10).toString()) + ' per sqm';
 }
-// Land shown in sqm, with rai, ngan and wah in brackets for land plots (11 Dec 2026).
-export function raiNganWah(sqm: number) {
-  const rai = Math.floor(sqm / 1600);
-  const ngan = Math.floor((sqm % 1600) / 400);
-  const wah = Math.round((sqm % 400) / 4);
-  return [rai && `${rai} rai`, ngan && `${ngan} ngan`, wah && `${wah} wah`].filter(Boolean).join(' ');
-}
-export function sizeLine(l: Listing) {
-  if (l.type === 'land') return `${l.land!.toLocaleString('en-US')} sqm (${raiNganWah(l.land!)})`;
-  return `${l.living} sqm`;
-}
+export { raiNganWah } from './units';
+import { raiNganWah } from './units';
 
 // Public fields only, used by the in-page filters and the Saved page.
 export function publicListingData(l: Listing) {
@@ -117,6 +108,6 @@ export function publicListingData(l: Listing) {
     area: l.area, areaName: areaBySlug(l.area)!.name, price: l.price, previousPrice: l.previousPrice ?? null,
     beds: l.beds ?? null, baths: l.baths ?? null, living: l.living ?? null, land: l.land ?? null,
     yearBuilt: l.yearBuilt ?? null, ownership: l.ownership ?? null, features: l.features, badges: l.badges,
-    newDevelopment: l.newDevelopment, exclusive: false, tour: false, listed: l.listed, perSqm: perSqm(l), size: sizeLine(l),
+    newDevelopment: l.newDevelopment, exclusive: false, tour: false, listed: l.listed, perSqm: perSqm(l),
   };
 }
