@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { menu } from '../data/site';
+import { menu, currencies } from '../data/site';
 const path = Astro.url.pathname;
 const active = (href: string) => path.startsWith(href);
 ---
@@ -15,7 +15,7 @@ const active = (href: string) => path.startsWith(href);
     <div class="hdr-tools">
       <label class="visually-hidden" for="currency">Currency</label>
       <select id="currency" class="hdr-select js-currency" aria-label="Currency">
-        {['THB', 'USD', 'GBP', 'EUR', 'AUD', 'CHF', 'NOK', 'SEK', 'CNY', 'SGD'].map((c) => <option value={c}>{c === 'THB' ? '฿ THB' : c}</option>)}
+        {currencies.map((c) => <option value={c}>{c === 'THB' ? '฿ THB' : c}</option>)}
       </select>
       <span class="hdr-lang" title="More languages later">EN</span>
       <a href="/favorites/" class="hdr-saved"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4C11.8 6.1 13.2 5 15.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg> Saved <span class="js-saved-count saved-count" hidden></span></a>

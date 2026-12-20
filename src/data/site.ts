@@ -35,3 +35,6 @@ export const menu = [
   { label: 'About', href: '/about-us/' },
   { label: 'Contact', href: '/contact-us/' },
 ];
+
+// Currencies in the header and footer pickers (prices are stored in THB).
+export const currencies = ['THB', 'USD', 'GBP', 'EUR', 'AUD', 'CHF', 'NOK', 'SEK', 'CNY', 'SGD'];
