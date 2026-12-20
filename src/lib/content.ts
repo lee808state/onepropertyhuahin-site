@@ -1,7 +1,8 @@
 // One place where pages get their content. Today it reads the sample data;
 // when Sanity is connected these functions will run Sanity queries that ask
 // only for public fields (never owner or commission fields).
-import { listings, type Listing } from '../data/sample-listings';
+import { listings as sampleListings, type Listing } from '../data/sample-listings';
+import { fetchSanityListings } from './sanity';
 import { areas, types, deals, areaBySlug, typeBySlug } from '../data/taxonomy';
 
 export type { Listing };
@@ -9,6 +10,10 @@ export const PAGE_SIZE = 24;
 // A type-plus-area hub only exists with at least 5 active listings (13 Dec 2026).
 export const HUB_MIN_LISTINGS = 5;
 
+// Real listings from Sanity once at least one is published; sample listings until then.
+const fromSanity = await fetchSanityListings();
+const listings: Listing[] = fromSanity ?? sampleListings;
+export const usingSampleListings = !fromSanity;
 export const allListings = () => listings;
 export const listingUrl = (l: Listing) => `/property/${l.slug}-${l.ref.toLowerCase()}/`;
 export const dealOf = (key: 'sale' | 'rent') => deals.find((d) => d.key === key)!;

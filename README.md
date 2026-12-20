@@ -13,3 +13,11 @@ Plain-language notes.
 - Type-plus-area pages (for example /for-sale/villas/hin-lek-fai/) only exist with 5 or more listings.
 
 To run on a computer: npm install, then npm run dev. To build the site: npm run build (output in dist/).
+
+## Sanity (content)
+- Project bj36w7zc, dataset production. The editing screen (Studio) is built into the site at /studio/.
+- The site reads listings from Sanity at build time. Until at least one listing is published, it shows the sample listings.
+- If the dataset is private, a read-only token goes in the Cloudflare build settings as SANITY_READ_TOKEN.
+  It is used only during the build and never reaches the browser.
+- The listing query names each public field it needs. Owner, commission, source, partner reference and notes are never asked for.
+- At launch, robots.txt should also block /studio/.
