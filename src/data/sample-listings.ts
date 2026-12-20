@@ -118,9 +118,7 @@ for (const [area, type, count, deal] of plan) {
   }
 }
 // Four hand-picked featured listings for the homepage (Featured tick box in Sanity).
-for (const r of ['OP-0101', 'OP-0119', 'OP-0109', 'OP-0128']) {
-  const l = list.find((x) => x.ref === r && x.deal === 'sale');
-  if (l) l.featured = true;
-}
+const sale = list.filter((x) => x.deal === 'sale');
+for (const i of [0, 9, 15, 2]) if (sale[i]) sale[i].featured = true;
 
 export const listings = list;

@@ -32,7 +32,7 @@ const schema = {
 >
   <section class="hero">
     <div class="wrap">
-      <p class="eyebrow hero-eyebrow">Hua Hin real estate</p>
+      <p class="eyebrow hero-eyebrow">Hua Hin real estate · Since 2009</p>
       <h1>Hua Hin Property for Sale<span>Independent Real Estate Agent Since 2009</span></h1>
       <form class="hs js-home-search" role="search" aria-label="Search properties">
         <div class="hs-top">
@@ -193,11 +193,11 @@ const schema = {
 </script>
 
 <style>
-  .center { text-align: center; margin-bottom: 32px; }
+  .center { text-align: center; margin-bottom: 36px; font-size: clamp(1.6rem, 2.8vw, 2.3rem); }
   .section--tight { padding-top: 32px; }
-  .hero { background: linear-gradient(180deg, #3b3631, var(--hero)); color: #fff; padding: 56px 0 48px; }
+  .hero { background: linear-gradient(180deg, #3b3631, var(--hero)); color: #fff; padding: 64px 0 40px; }
   .hero-eyebrow { color: #e8dcc4; }
-  .hero h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); max-width: 760px; margin-bottom: 72px; }
+  .hero h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); max-width: 760px; margin-bottom: 136px; }
   .hero h1 span { display: block; font-size: .42em; margin-top: 14px; color: #e8dcc4; letter-spacing: .02em; }
   .hs { background: #fff; color: var(--ink); border-radius: 16px; padding: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
   .hs-top { display: flex; gap: 10px; }
@@ -215,9 +215,10 @@ const schema = {
   .hs-more { background: none; border: 0; color: var(--accent-dark); font-weight: 600; text-decoration: underline; font-size: .85rem; }
   .hs-mobile { display: none; }
   .why { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
-  .why-tile { background: #fff; border-top: 2px solid var(--accent); border-radius: 4px; padding: 22px 18px; box-shadow: 0 1px 0 var(--line); }
-  .why-tile h3 { margin: 14px 0 10px; font-size: 1.15rem; }
-  .why-tile p { font-size: .83rem; color: var(--muted); margin: 0; }
+  .why-tile { background: #fff; border-top: 2px solid var(--accent); border-radius: 4px; padding: 24px 22px 28px; box-shadow: 0 0 0 1px var(--line); }
+  .why-tile h3 { margin: 18px 0 12px; font-size: 1.4rem; }
+  .why-tile p { font-size: .9rem; color: var(--muted); margin: 0; line-height: 1.65; }
+  .why-tile :global(svg) { width: 36px; height: 36px; }
   .area-tile { display: flex; flex-direction: column; justify-content: flex-end; height: 220px; border-radius: var(--radius); padding: 18px 20px; text-decoration: none; color: #fff; }
   .area-tile::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(0,0,0,.65)); }
   .area-name, .area-tag { position: relative; z-index: 1; }
