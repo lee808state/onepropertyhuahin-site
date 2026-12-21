@@ -90,8 +90,11 @@ button { font: inherit; cursor: pointer; }
 .card-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; padding: 0; margin: 0 0 6px; font-size: .85rem; color: var(--ink); }
 .card-facts li { display: flex; align-items: center; gap: 6px; }
 .card-facts svg { flex: none; }
-.card-contact { display: flex; gap: 8px; margin-top: auto; padding-top: 14px; position: relative; z-index: 2; }
-.card-contact a { width: 40px; height: 40px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center; color: var(--ink); }
+.card-contact { display: flex; justify-content: space-between; margin-top: auto; padding-top: 14px; position: relative; z-index: 2; }
+.card-contact a { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; }
 .card-contact a:hover { background: var(--sand-bg); }
+.cc-call, .cc-email { color: var(--accent-dark); }
+.cc-wa { color: #25d366; }
+.cc-line { color: #06c755; }
 .copy-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: .85rem; max-width: calc(100vw - 32px); }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }

@@ -1,6 +1,7 @@
 // Contact buttons on property cards (Lee, 21 Dec 2026): call, email, WhatsApp and LINE,
 // each with a ready-written enquiry about that property. Icons: Lucide (phone, mail) and
-// Simple Icons (WhatsApp, LINE brand marks), decorative only.
+// Simple Icons (WhatsApp, LINE brand marks), decorative only. Call and email in the site's
+// sand colour, WhatsApp and LINE in their brand greens.
 import { site } from '../data/site';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
@@ -23,9 +24,9 @@ export function contactHtml(l: { title: string; ref: string; url: string }) {
   const mail = `mailto:${site.email}?subject=${encodeURIComponent(`Enquiry: ${l.title} (${l.ref})`)}&body=${encodeURIComponent(msg)}`;
   const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
   return `<div class="card-contact">`
-    + `<a href="${site.phoneHref}" aria-label="Call us about ${t}">${ICON.call}</a>`
-    + `<a href="${esc(mail)}" aria-label="Email us about ${t}">${ICON.email}</a>`
-    + `<a href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp us about ${t}">${ICON.whatsapp}</a>`
-    + `<a href="${site.line}" target="_blank" rel="noopener" data-copy="${esc(msg)}" aria-label="LINE us about ${t} (the message is copied for you to paste)">${ICON.line}</a>`
+    + `<a class="cc-call" href="${site.phoneHref}" aria-label="Call us about ${t}">${ICON.call}</a>`
+    + `<a class="cc-email" href="${esc(mail)}" aria-label="Email us about ${t}">${ICON.email}</a>`
+    + `<a class="cc-wa" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp us about ${t}">${ICON.whatsapp}</a>`
+    + `<a class="cc-line" href="${site.line}" target="_blank" rel="noopener" data-copy="${esc(msg)}" aria-label="LINE us about ${t} (the message is copied for you to paste)">${ICON.line}</a>`
     + `</div>`;
 }
