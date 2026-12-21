@@ -17,6 +17,7 @@ const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me.
     <a class="btn btn--outline btn--square lc-line" href={site.line} target="_blank" rel="noopener" data-copy={msg} aria-label="LINE (the message is copied for you to paste)"><Fragment set:html={ICON.line} />LINE</a>
   </div>
   <p class="lc-ref">Please quote ref {ref} when calling</p>
+  <p class="lc-by">Listed by <img src="/logo.svg" width="360" height="142" alt="One Property Hua Hin" /></p>
 </div>
 
 <dialog class="lc-dlg lc-dlg--call" id="lc-call" aria-labelledby="lc-call-t">
@@ -67,6 +68,8 @@ const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me.
 
 <style>
   .lc { border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px 18px; box-shadow: 0 6px 24px rgba(0,0,0,.05); background: #fff; }
+  .lc-by { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); }
+  .lc-by img { width: 64px; height: auto; }
   .lc-title { text-align: center; font-size: 1.5rem; margin: 0 0 18px; }
   .lc-btns { display: grid; gap: 10px; }
   .lc-btns .btn { width: 100%; padding: 13px; gap: 10px; font-size: .95rem; }
