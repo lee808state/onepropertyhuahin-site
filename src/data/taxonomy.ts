@@ -45,3 +45,7 @@ export const features = [
 
 export const areaBySlug = (s: string) => areas.find((a) => a.slug === s);
 export const typeBySlug = (s: string) => types.find((t) => t.slug === s);
+
+// Price steps for search fields and filters: sale prices in THB, rents per month.
+export const priceSteps = [1000000, 2000000, 3000000, 5000000, 7500000, 10000000, 15000000, 20000000, 30000000];
+export const rentSteps = [10000, 20000, 30000, 50000, 75000, 100000];

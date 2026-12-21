@@ -1,8 +1,6 @@
 ---
 // "All filters" pop-up, modelled on the approved Lazudi-style board I (18 Dec 2026).
-import { areas, types, features } from '../data/taxonomy';
-const prices = [1000000, 2000000, 3000000, 5000000, 7500000, 10000000, 15000000, 20000000, 30000000];
-const rents = [10000, 20000, 30000, 50000, 75000, 100000];
+import { areas, types, features, priceSteps as prices, rentSteps as rents } from '../data/taxonomy';
 ---
 <dialog class="fm" id="filters" aria-labelledby="fm-title">
   <form method="dialog" class="fm-form js-filter-form">

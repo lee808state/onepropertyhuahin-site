@@ -1,0 +1,76 @@
+---
+// Property search card, shared by the homepage hero and the category pages (Lee, 21 Dec 2026),
+// so both have the same tabs, fields and buttons.
+import { areas, types, priceSteps, rentSteps } from '../data/taxonomy';
+interface Props { class?: string; deal?: 'sale' | 'rent'; type?: string; area?: string; flat?: boolean }
+const { class: cls = '', deal = 'sale', type = '', area = '', flat = false } = Astro.props;
+const rent = deal === 'rent';
+const priceOptions = [
+  ...priceSteps.map((p) => ({ v: p, t: `฿ ${p.toLocaleString('en-US')}`, sale: true })),
+  ...rentSteps.map((p) => ({ v: p, t: `฿ ${p.toLocaleString('en-US')} / month`, sale: false })),
+];
+---
+<form class:list={['hs', 'js-hs', cls, { 'hs--flat': flat }]} role="search" aria-label="Search properties">
+  <div class="hs-top">
+    <div class="hs-deal" role="radiogroup" aria-label="Buy or rent">
+      <label><input type="radio" name="deal" value="sale" checked={!rent} /><span>Buy</span></label>
+      <label><input type="radio" name="deal" value="rent" checked={rent} /><span>Rent</span></label>
+    </div>
+    <label class="hs-q"><span class="visually-hidden">Keyword, area, ID or title</span><input type="search" name="q" placeholder="Search by keyword, area, ID or title" /></label>
+    <button class="btn btn--accent btn--square hs-go" type="submit">Search</button>
+  </div>
+  <div class="hs-fields">
+    <label><span>Property type</span><select name="type"><option value="">All types</option>{types.map((t) => <option value={t.slug} selected={t.slug === type}>{t.name}</option>)}</select></label>
+    <label><span>Area</span><select name="area"><option value="">All areas</option>{areas.map((a) => <option value={a.slug} selected={a.slug === area}>{a.name}</option>)}</select></label>
+    {['minPrice', 'maxPrice'].map((name) => (
+      <label><span>{name === 'minPrice' ? 'Min price' : 'Max price'}</span><select name={name}><option value="">Any</option>{priceOptions.map((o) => <option value={o.v} data-sale={o.sale ? '' : undefined} data-rent={o.sale ? undefined : ''} hidden={o.sale === rent}>{o.t}</option>)}</select></label>
+    ))}
+    <label><span>Bedrooms</span><select name="beds"><option value="">Any</option>{[1, 2, 3, 4, 5].map((b) => <option value={b}>{b}+</option>)}</select></label>
+    <button type="button" class="hs-more js-open-filters">More filters</button>
+  </div>
+  <div class="hs-mobile"><button class="btn btn--accent btn--square" type="submit">Search</button></div>
+</form>
+
+<script>
+  // Buy/Rent switches the price lists between sale prices and monthly rents.
+  document.querySelectorAll<HTMLFormElement>('.js-hs').forEach((f) =>
+    f.addEventListener('change', (e) => {
+      if ((e.target as HTMLInputElement).name !== 'deal') return;
+      const rent = new FormData(f).get('deal') === 'rent';
+      f.querySelectorAll<HTMLSelectElement>('select[name$="Price"]').forEach((s) => {
+        s.querySelectorAll<HTMLOptionElement>('option[data-sale]').forEach((o) => (o.hidden = rent));
+        s.querySelectorAll<HTMLOptionElement>('option[data-rent]').forEach((o) => (o.hidden = !rent));
+        s.value = '';
+      });
+    }),
+  );
+</script>
+
+<style>
+  .hs { background: #fff; color: var(--ink); border-radius: 16px; padding: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .hs--flat { border: 1px solid var(--line); box-shadow: 0 4px 18px rgba(0,0,0,.07); }
+  .hs-top { display: flex; gap: 10px; }
+  .hs-deal { display: flex; background: #f3f1ed; border-radius: 10px; padding: 4px; }
+  .hs-deal input { position: absolute; opacity: 0; }
+  .hs-deal span { display: block; padding: 9px 20px; border-radius: 8px; font-weight: 600; font-size: .9rem; cursor: pointer; }
+  .hs-deal input:checked + span { background: var(--accent); }
+  .hs-q { flex: 1; }
+  .hs-q input { width: 100%; height: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; font: inherit; }
+  .hs-fields { display: grid; grid-template-columns: repeat(5, 1fr) auto; gap: 10px; margin-top: 12px; align-items: center; }
+  .hs-fields label { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; }
+  .hs-fields label span { display: block; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .hs-fields select { border: 0; width: 100%; font: inherit; font-size: .9rem; background: none; padding: 0; }
+  .hs-more { background: none; border: 0; color: var(--accent-dark); font-weight: 600; text-decoration: underline; font-size: .85rem; }
+  .hs-mobile { display: none; }
+  @media (max-width: 860px) { .hs-fields { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) {
+    .hs-top { flex-direction: column; }
+    .hs-deal span { flex: 1; text-align: center; }
+    .hs-deal label { flex: 1; }
+    .hs-q input { padding: 12px 14px; }
+    .hs-go { display: none; }
+    .hs-fields { margin-top: 10px; }
+    .hs-fields select { padding: 2px 0; }
+    .hs-mobile { display: grid; margin-top: 12px; }
+  }
+</style>

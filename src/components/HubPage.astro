@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import ListingCard from './ListingCard.astro';
+import SearchBox from './SearchBox.astro';
 import Pagination from './Pagination.astro';
 import RelatedLinks from './RelatedLinks.astro';
 import FilterModal from './FilterModal.astro';
@@ -78,21 +79,7 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
   <div class="wrap hub">
     <Breadcrumbs items={crumbs} />
 
-    <form class="search-row js-search-row" role="search" aria-label="Search properties">
-      <label class="sr-loc">
-        <span class="visually-hidden">Area, keyword or reference</span>
-        <input name="q" type="search" placeholder="Area, keyword or ref (e.g. OP-0101)" />
-      </label>
-      <select name="deal" aria-label="For sale or for rent"><option value="sale" selected={d.key === 'sale'}>For Sale</option><option value="rent" selected={d.key === 'rent'}>For Rent</option></select>
-      <select name="type" aria-label="Property type"><option value="">Property type</option>{types.map((t) => <option value={t.slug} selected={hub.type?.slug === t.slug}>{t.name}</option>)}</select>
-      <select name="area" aria-label="Area"><option value="">All areas</option>{areas.map((a) => <option value={a.slug} selected={hub.area?.slug === a.slug}>{a.name}</option>)}</select>
-      <select name="beds" aria-label="Bedrooms"><option value="">Beds</option>{[1, 2, 3, 4, 5].map((b) => <option value={b}>{b}+ beds</option>)}</select>
-      <button type="button" class="btn btn--dark btn--square js-open-filters">
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-        All filters
-      </button>
-      <button type="submit" class="btn btn--accent btn--square">Search</button>
-    </form>
+    <div class="hub-search"><SearchBox class="js-search-row" flat deal={d.key} type={hub.type?.slug} area={hub.area?.slug} /></div>
 
     <div class="hub-head">
       <div>
@@ -161,9 +148,20 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
   }
   function fromRow(): Criteria {
     const fd = new FormData(row);
-    const type = String(fd.get('type') || ''), area = String(fd.get('area') || ''), beds = String(fd.get('beds') || '');
-    writeForm(form, { deal: String(fd.get('deal')), types: type ? [type] : [], areas: area ? [area] : [], beds: beds ? Number(beds) : undefined });
-    return readForm(form, { q: String(fd.get('q') || '').trim() });
+    const s = (k: string) => String(fd.get(k) || '');
+    const n = (k: string) => (s(k) ? Number(s(k)) : undefined);
+    writeForm(form, { deal: s('deal'), types: s('type') ? [s('type')] : [], areas: s('area') ? [s('area')] : [], minPrice: n('minPrice'), maxPrice: n('maxPrice'), beds: n('beds') });
+    return readForm(form, { q: s('q').trim() });
+  }
+  // Keep the search card in step with the pop-up or a homepage search.
+  function toRow(c: Partial<Criteria>) {
+    const set = (k: string, v: string) => ((row.elements.namedItem(k) as HTMLInputElement | RadioNodeList).value = v);
+    if (c.deal) set('deal', c.deal);
+    set('type', c.types?.length === 1 ? c.types[0] : '');
+    set('area', c.areas?.length === 1 ? c.areas[0] : '');
+    set('minPrice', c.minPrice ? String(c.minPrice) : '');
+    set('maxPrice', c.maxPrice ? String(c.maxPrice) : '');
+    set('beds', c.beds ? String(c.beds) : '');
   }
   row.addEventListener('submit', (e) => { e.preventDefault(); run(fromRow()); });
   document.querySelector('.js-open-filters')!.addEventListener('click', () => { fromRow(); dialog.showModal(); });
@@ -172,10 +170,7 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
   form.addEventListener('reset', () => setTimeout(() => syncFormMode(form)));
   form.addEventListener('submit', () => {
     const c = readForm(form, { q: String(new FormData(row).get('q') || '').trim() });
-    // keep the simple row in step with the pop-up
-    (row.elements.namedItem('deal') as HTMLSelectElement).value = c.deal;
-    (row.elements.namedItem('type') as HTMLSelectElement).value = c.types.length === 1 ? c.types[0] : '';
-    (row.elements.namedItem('area') as HTMLSelectElement).value = c.areas.length === 1 ? c.areas[0] : '';
+    toRow(c);
     run(c);
   });
   sortSel.addEventListener('change', async () => {
@@ -191,8 +186,7 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
     const c = JSON.parse(handoff);
     writeForm(form, c);
     (row.elements.namedItem('q') as HTMLInputElement).value = c.q || '';
-    if (c.types?.length === 1) (row.elements.namedItem('type') as HTMLSelectElement).value = c.types[0];
-    if (c.areas?.length === 1) (row.elements.namedItem('area') as HTMLSelectElement).value = c.areas[0];
+    toRow(c);
     run(readForm(form, { q: c.q || '' }));
   }
   // Grid, list and map views
@@ -207,10 +201,7 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
 
 <style>
   .hub { padding-top: 24px; padding-bottom: 24px; }
-  .search-row { display: flex; gap: 10px; margin: 16px 0 28px; flex-wrap: wrap; }
-  .search-row select, .sr-loc input { border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; font: inherit; background: #fff; }
-  .sr-loc { flex: 1 1 280px; }
-  .sr-loc input { width: 100%; border-radius: 999px; padding-left: 20px; }
+  .hub-search { margin: 16px 0 28px; }
   .hub-head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
   .hub-head h1 { margin-bottom: 4px; }
   .hub-count { margin: 0 0 8px; }
@@ -236,8 +227,6 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
   :global(.no-results) { grid-column: 1 / -1; padding: 40px; text-align: center; background: var(--sand-soft); border-radius: var(--radius); }
   @media (max-width: 900px) { .hub-head { flex-direction: column; } }
   @media (max-width: 640px) {
-    .search-row select { flex: 1 1 45%; }
-    .search-row .btn { flex: 1; }
     .type-strip { gap: 18px; }
     .alerts { flex-wrap: wrap; }
     .alerts .btn { margin-left: 0; width: 100%; }
