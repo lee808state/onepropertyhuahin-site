@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ListingCard from '../../components/ListingCard.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
+import { icon as factIcon } from '../../lib/card-facts';
 import { allListings, listingUrl, listingBreadcrumb, hubExists, perSqm, raiNganWah, dealOf, type Listing } from '../../lib/content';
 import { areaBySlug, typeBySlug } from '../../data/taxonomy';
 import { site } from '../../data/site';
@@ -25,13 +26,13 @@ const psm = perSqm(l);
 const badge = l.status === 'under-offer' ? 'Under offer' : l.status === 'reserved' ? 'Reserved' : l.badges[0];
 const isLand = l.type === 'land';
 const facts = [
-  !isLand && { v: l.beds, k: 'Bedrooms' },
-  !isLand && { v: l.baths, k: 'Bathrooms' },
-  l.living && { sqm: l.living, k: 'Living area' },
-  l.land && { sqm: l.land, extra: l.land >= 400 ? ` (${raiNganWah(l.land)})` : '', k: 'Land area' },
-  l.floors && { v: l.floors, k: 'Floors' },
-  l.parking && { v: l.parking, k: 'Parking' },
-].filter(Boolean) as { v?: string | number; sqm?: number; extra?: string; k: string }[];
+  !isLand && { i: 'bed', v: l.beds, k: 'Bedrooms' },
+  !isLand && { i: 'bath', v: l.baths, k: 'Bathrooms' },
+  l.living && { i: 'living', sqm: l.living, k: 'Living area' },
+  l.land && { i: 'land', sqm: l.land, extra: l.land >= 400 ? ` (${raiNganWah(l.land)})` : '', k: 'Land area' },
+  l.floors && { i: 'floors', v: l.floors, k: 'Floors' },
+  l.parking && { i: 'parking', v: l.parking, k: 'Parking' },
+].filter(Boolean) as { i: string; v?: string | number; sqm?: number; extra?: string; k: string }[];
 const details = [
   ['Property type', type.singular], ['Title deed', l.titleDeed], ['Ownership', l.ownership],
   ['Furnished', l.furnished], ['Year built', l.yearBuilt], ['Listed', new Date(l.listed).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })],
@@ -89,11 +90,10 @@ const groups = [
             <p class="lp-amount"><span data-thb={l.price} data-suffix={l.deal === 'rent' ? ' / month' : ''}>฿ {l.price.toLocaleString('en-US')}</span></p>
             {l.previousPrice && <p class="lp-was">Was <s data-thb={l.previousPrice}>฿ {l.previousPrice.toLocaleString('en-US')}</s></p>}
             {psm && <span class="chip">{psm}</span>}
-            <p class="lp-alt" data-thb-alt={l.price}></p>
           </div>
         </div>
 
-        <ul class="facts">{facts.map((f) => <li><strong>{f.sqm ? <><span data-sqm={f.sqm}>{f.sqm.toLocaleString('en-US')} sqm</span>{f.extra}</> : f.v}</strong><span>{f.k}</span></li>)}</ul>
+        <ul class="facts">{facts.map((f) => <li><Fragment set:html={factIcon(f.i, 22)} /><strong>{f.sqm ? <><span data-sqm={f.sqm}>{f.sqm.toLocaleString('en-US')} sqm</span>{f.extra}</> : f.v}</strong><span>{f.k}</span></li>)}</ul>
 
         <section class="lp-sec">
           <h2>About this property</h2>
@@ -197,9 +197,9 @@ const groups = [
   .lp-price { text-align: right; flex-shrink: 0; }
   .lp-amount { font-family: var(--font-head); font-size: 2rem; margin: 0 0 4px; }
   .lp-was { margin: 0; font-size: .85rem; color: var(--muted); }
-  .lp-alt { font-size: .8rem; color: var(--muted); margin: 6px 0 0; }
   .facts { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
   .facts li { background: var(--sand-bg); border-radius: 10px; padding: 14px; }
+  .facts :global(svg) { display: block; color: var(--accent-dark); margin-bottom: 8px; }
   .facts strong { display: block; font-weight: 600; }
   .facts li > span { font-size: .78rem; color: var(--muted); }
   .lp-sec { margin-top: 36px; }

@@ -20,11 +20,6 @@ export function applyCurrency() {
   document.querySelectorAll<HTMLElement>('[data-thb]').forEach((el) => {
     el.textContent = formatPrice(Number(el.dataset.thb), cur) + (el.dataset.suffix ?? '');
   });
-  document.querySelectorAll<HTMLElement>('[data-thb-alt]').forEach((el) => {
-    // Under the THB price on listing pages: "About £190,000"
-    const v = Number(el.dataset.thbAlt);
-    el.textContent = cur === 'THB' ? `About ${formatPrice(v, 'GBP')} · ${formatPrice(v, 'USD')}` : `${formatPrice(v, 'THB')}`;
-  });
   document.querySelectorAll<HTMLSelectElement>('.js-currency').forEach((s) => (s.value = cur));
 }
 document.querySelectorAll<HTMLSelectElement>('.js-currency').forEach((s) =>
