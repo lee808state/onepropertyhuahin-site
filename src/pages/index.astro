@@ -1,4 +1,5 @@
 ---
+import SwipeHint from '../components/SwipeHint.astro';
 import Base from '../layouts/Base.astro';
 import ListingCard from '../components/ListingCard.astro';
 import FilterModal from '../components/FilterModal.astro';
@@ -76,6 +77,7 @@ const schema = {
           <div class="why-tile"><Icon name={w.icon} /><h3>{w.title}</h3><p>{w.text}</p></div>
         ))}
       </div>
+      <SwipeHint />
     </div>
   </section>
 
@@ -87,6 +89,7 @@ const schema = {
           <AreaTile area={a} />
         ))}
       </div>
+      <SwipeHint />
     </div>
   </section>
 
@@ -96,6 +99,7 @@ const schema = {
         <div class="arrows"><button type="button" class="js-prev" aria-label="Previous properties">←</button><button type="button" class="js-next" aria-label="Next properties">→</button></div>
       </div>
       <div class="carousel js-carousel">{featured.map((l) => <ListingCard listing={l} showTags={false} showPerSqm={false} />)}</div>
+      <SwipeHint />
     </div>
   </section>
 
@@ -110,6 +114,7 @@ const schema = {
           </div>
         ))}
       </div>
+      <SwipeHint />
       <div class="dev-banner panel-sand">
         <div><h2>New developments in Hua Hin</h2><p>New condo and villa projects, with prices and completion dates.</p></div>
         <a class="btn btn--accent" href="/developments/">New developments in Hua Hin</a>
@@ -137,6 +142,7 @@ const schema = {
           <figure class="review"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>{r.text}</blockquote><figcaption>{r.name} · Google review</figcaption></figure>
         ))}
       </div>
+      <SwipeHint />
     </div>
   </section>
 
@@ -151,6 +157,7 @@ const schema = {
           </article>
         ))}
       </div>
+      <SwipeHint />
     </div>
   </section>
 
@@ -277,9 +284,9 @@ const schema = {
     .hs-mobile { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .why { grid-template-columns: none; }
     .why-tile { box-shadow: 0 2px 10px rgba(0,0,0,.07); }
-    .types { grid-template-columns: none; gap: 12px; }
+    .types { grid-template-columns: none; gap: 32px; }
     .type-photo { height: 180px; }
-    .carousel { grid-auto-columns: 84vw; gap: 12px; margin: 0 -16px 10px; padding: 0 8vw; scroll-padding-inline: 8vw; }
+    .carousel { grid-auto-columns: 100%; gap: 32px; margin: 0 -16px; padding: 0 16px; scroll-padding-inline: 16px; }
     .carousel > :global(*) { scroll-snap-align: center; }
     .dev-banner { flex-direction: column; align-items: stretch; padding: 24px; }
     .cta { padding: 28px 22px; }

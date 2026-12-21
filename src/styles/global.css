@@ -63,10 +63,10 @@ button { font: inherit; cursor: pointer; }
   .grid-3.center-last > * { flex: 0 0 calc((100% - 20px) / 2); }
 }
 @media (max-width: 640px) { .grid-3, .grid-4 { grid-template-columns: 1fr; } .section { padding: 44px 0; } .wrap { padding: 0 16px; } }
-/* Horizontal swipe rows on phones (mobile mockup, board F). The card in view sits centred,
-   with a slice of its neighbours showing on both sides (Lee, 21 Dec 2026). */
+/* Horizontal swipe rows on phones (mobile mockup, board F). One card at a time, the same
+   width as the page text, centred, with a "Swipe for more" hint below (Lee, 21 Dec 2026). */
 @media (max-width: 640px) {
-  .swipe { display: grid; grid-auto-flow: column; grid-auto-columns: 84vw; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 12px; margin: 0 -16px; padding: 0 8vw 6px; scroll-padding-inline: 8vw; }
+  .swipe { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 32px; margin: 0 -16px; padding: 0 16px 6px; scroll-padding-inline: 16px; }
   .swipe > * { scroll-snap-align: center; }
 }
 .note { font-size: .78rem; color: var(--muted); }
