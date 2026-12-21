@@ -142,13 +142,13 @@ const groups = [
     {sameArea.length > 0 && (
       <section class="lp-more">
         <div class="section-head"><h2>More properties in {area.name}</h2><a class="text-link" href={`/${deal.slug}/${area.slug}/`}>All {area.name} properties {deal.verb}</a></div>
-        <div class="grid-3 swipe">{sameArea.map((x) => <ListingCard listing={x} showTags={false} showPerSqm={false} />)}</div>
+        <div class="grid-3 swipe center-last">{sameArea.map((x) => <ListingCard listing={x} showTags={false} showPerSqm={false} />)}</div>
       </section>
     )}
     {similar.length > 0 && (
       <section class="lp-more">
         <div class="section-head"><div><h2>Similar properties nearby</h2><p class="note">Similar {type.plural} in nearby areas.</p></div></div>
-        <div class="grid-3 swipe">{similar.map((x) => <ListingCard listing={x} showTags={false} showPerSqm={false} />)}</div>
+        <div class="grid-3 swipe center-last">{similar.map((x) => <ListingCard listing={x} showTags={false} showPerSqm={false} />)}</div>
       </section>
     )}
 

@@ -57,6 +57,11 @@ button { font: inherit; cursor: pointer; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 @media (max-width: 960px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+/* Tablet: two per row; on .center-last rows a single leftover card sits centred (Lee, 21 Dec 2026). */
+@media (min-width: 641px) and (max-width: 960px) {
+  .grid-3.center-last { display: flex; flex-wrap: wrap; justify-content: center; }
+  .grid-3.center-last > * { flex: 0 0 calc((100% - 20px) / 2); }
+}
 @media (max-width: 640px) { .grid-3, .grid-4 { grid-template-columns: 1fr; } .section { padding: 44px 0; } .wrap { padding: 0 16px; } }
 /* Horizontal swipe rows on phones (mobile mockup, board F). The card in view sits centred,
    with a slice of its neighbours showing on both sides (Lee, 21 Dec 2026). */

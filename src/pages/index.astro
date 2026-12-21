@@ -132,7 +132,7 @@ const schema = {
   <section class="section section--sand">
     <div class="wrap">
       <h2>What clients say</h2>
-      <div class="grid-3 swipe">
+      <div class="grid-3 swipe center-last">
         {reviews.map((r) => (
           <figure class="review"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>{r.text}</blockquote><figcaption>{r.name} · Google review</figcaption></figure>
         ))}
@@ -143,7 +143,7 @@ const schema = {
   <section class="section">
     <div class="wrap">
       <div class="section-head"><h2>Hua Hin property guides</h2><a class="text-link" href="/guides/">All Hua Hin property guides</a></div>
-      <div class="grid-3 swipe">
+      <div class="grid-3 swipe center-last">
         {homeGuides.map((g) => (
           <article class="guide-card">
             <img class="guide-photo" src={`/images/guides/${g.image}.webp`} width="640" height="427" alt={g.alt} loading="lazy" decoding="async" />
@@ -257,7 +257,12 @@ const schema = {
   .cta p { margin: 0; font-size: .9rem; }
   .cta-btns .btn svg { flex: none; }
   .cta-btns { display: flex; gap: 10px; flex-wrap: wrap; }
-  @media (max-width: 1080px) { .why { grid-template-columns: repeat(3, 1fr); } .types { grid-template-columns: repeat(3, 1fr); } .carousel { grid-auto-columns: calc((100% - 20px) / 2); } }
+  /* Tablet: three per row, with a short last row centred (Lee, 21 Dec 2026). */
+  @media (min-width: 641px) and (max-width: 1080px) {
+    .why, .types { display: flex; flex-wrap: wrap; justify-content: center; }
+    .why > *, .types > * { flex: 0 0 calc((100% - 32px) / 3); }
+  }
+  @media (max-width: 1080px) { .carousel { grid-auto-columns: calc((100% - 20px) / 2); } }
   @media (max-width: 860px) { .hs-fields { grid-template-columns: repeat(2, 1fr); } .about { grid-template-columns: 1fr; } }
   @media (max-width: 640px) {
     .hero { padding: 36px 0 24px; }
