@@ -4,7 +4,6 @@ import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ListingCard from '../../components/ListingCard.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
-import EnquiryForm from '../../components/EnquiryForm.astro';
 import { allListings, listingUrl, listingBreadcrumb, hubExists, perSqm, raiNganWah, dealOf, type Listing } from '../../lib/content';
 import { areaBySlug, typeBySlug } from '../../data/taxonomy';
 import { site } from '../../data/site';
@@ -123,18 +122,12 @@ const groups = [
 
       <aside class="lp-side">
         <div class="agent">
-          <div class="agent-who">
-            <div class="agent-photo photo-ph" data-label=""></div>
-            <div><strong>Lee Phillips</strong><br /><span>One Property Hua Hin · replies within 24 hours</span></div>
-          </div>
           <div class="agent-btns">
             <a class="btn btn--square wa" href={site.whatsapp + encodeURIComponent(` (${l.ref})`)} rel="noopener">WhatsApp</a>
             <a class="btn btn--square line" href={site.line} rel="noopener">LINE</a>
             <a class="btn btn--square btn--outline" href={site.phoneHref}>Call</a>
             <a class="btn btn--square btn--outline" href={`mailto:${site.email}?subject=${encodeURIComponent(`Enquiry about ${l.ref}`)}`}>Email</a>
           </div>
-          <p class="eyebrow agent-or">Or send an enquiry</p>
-          <EnquiryForm refId={l.ref} />
           <div class="agent-foot"><button type="button" data-save={l.ref} aria-pressed="false">♡ Save</button><button type="button" class="js-share">Share</button><button type="button" onclick="window.print()">Print</button></div>
         </div>
       </aside>
@@ -223,13 +216,9 @@ const groups = [
   .nearby { font-size: .85rem; color: var(--muted); }
   .lp-side { position: sticky; top: 90px; }
   .agent { border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: 0 6px 24px rgba(0,0,0,.05); }
-  .agent-who { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; font-size: .9rem; }
-  .agent-who span { color: var(--muted); font-size: .8rem; }
-  .agent-photo { width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0; }
   .agent-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .wa { background: #1f6f4a; color: #fff; }
   .line { background: #06a33a; color: #fff; }
-  .agent-or { margin: 18px 0 8px; color: var(--muted); }
   .agent-foot { display: flex; justify-content: space-between; margin-top: 14px; }
   .lp-more { margin-top: 56px; }
   .sell-cta { display: flex; justify-content: space-between; align-items: center; gap: 20px; border: 1px solid var(--line); border-radius: 18px; padding: 28px 32px; flex-wrap: wrap; }
