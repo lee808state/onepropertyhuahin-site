@@ -145,6 +145,7 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
     document.querySelector('.js-count-label')!.textContent = hits.length === 1 ? 'property' : 'properties';
     document.querySelector<HTMLElement>('.js-pager')!.hidden = true;
     filtered = true;
+    sessionStorage.setItem('oph-results', JSON.stringify({ path: location.pathname, c }));
   }
   function fromRow(): Criteria {
     const fd = new FormData(row);
@@ -180,7 +181,18 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
     } else run(readForm(form, { q: String(new FormData(row).get('q') || '').trim() }));
   });
   // A search started on the homepage arrives here without changing the address.
+  // "Back to search results" on a listing page (or the browser's back button) brings the same search back.
+  const last = JSON.parse(sessionStorage.getItem('oph-results') || 'null');
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const returning = sessionStorage.getItem('oph-return') || nav?.type === 'back_forward';
+  sessionStorage.removeItem('oph-return');
   const handoff = sessionStorage.getItem('oph-search');
+  if (!handoff && returning && last?.path === location.pathname && last.c) {
+    writeForm(form, last.c);
+    (row.elements.namedItem('q') as HTMLInputElement).value = last.c.q || '';
+    toRow(last.c);
+    run(last.c);
+  } else if (!handoff) sessionStorage.setItem('oph-results', JSON.stringify({ path: location.pathname }));
   if (handoff) {
     sessionStorage.removeItem('oph-search');
     const c = JSON.parse(handoff);

@@ -60,13 +60,13 @@ const groups = [
 <Base title={metaTitle} description={metaDesc}>
   <div class="wrap lp">
     <div class="lp-top">
-      <a href={`/${deal.slug}/${area.slug}/`} class="lp-back">← Back to {area.name} properties</a>
       <Breadcrumbs items={listingBreadcrumb(l)} />
       <div class="lp-actions">
         <button type="button" class="js-share">Share</button>
         <button type="button" data-save={l.ref} aria-pressed="false">♡ Save</button>
       </div>
     </div>
+    <a href={`/${deal.slug}/${area.slug}/`} class="lp-back js-back">← Back to search results</a>
 
     <div class="lp-cols">
       <div class="lp-main">
@@ -160,6 +160,13 @@ const groups = [
       else { await navigator.clipboard.writeText(location.href); (b as HTMLElement).textContent = 'Link copied'; }
     }),
   );
+  // Back to search results: the last results page visited (filters included), else this listing's area page.
+  const back = document.querySelector<HTMLAnchorElement>('.js-back');
+  const last = JSON.parse(sessionStorage.getItem('oph-results') || 'null');
+  if (back && last?.path) {
+    back.href = last.path;
+    back.addEventListener('click', () => sessionStorage.setItem('oph-return', '1'));
+  }
   const desc = document.querySelector<HTMLElement>('.js-desc');
   const more = document.querySelector<HTMLButtonElement>('.js-more');
   if (desc && more) {
@@ -171,7 +178,8 @@ const groups = [
 <style>
   .lp { padding-top: 20px; }
   .lp-top { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; flex-wrap: wrap; }
-  .lp-back { font-weight: 600; font-size: .85rem; text-decoration: none; }
+  .lp-back { display: inline-block; margin: -4px 0 16px; font-weight: 600; font-size: .88rem; text-decoration: none; }
+  .lp-back:hover { text-decoration: underline; }
   .lp-actions { margin-left: auto; display: flex; gap: 16px; }
   .lp-actions button, .agent-foot button, .link-btn { background: none; border: 0; padding: 0; font-size: .88rem; }
   [data-save].is-saved { color: var(--accent-dark); font-weight: 600; }
