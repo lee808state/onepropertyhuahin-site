@@ -1,0 +1,108 @@
+---
+// Listing page contact panel (Lee, 21 Dec 2026): four buttons. Call and Email open pop-ups
+// (call: the number; email: a short message form beside the property's details).
+import { site } from '../data/site';
+import { ICON, enquiryText, whatsappHref } from '../lib/card-contact';
+interface Props { title: string; ref: string; url: string; price: number; rent: boolean; typeName: string; areaName: string; photo?: { src: string; alt: string } }
+const { title, ref, url, price, rent, typeName, areaName, photo } = Astro.props;
+const msg = enquiryText({ title, ref, url });
+const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me. Thank you.`;
+---
+<div class="lc">
+  <h2 class="lc-title">Enquire now</h2>
+  <div class="lc-btns">
+    <button type="button" class="btn btn--accent btn--square" data-open="lc-email"><Fragment set:html={ICON.email} />Email</button>
+    <button type="button" class="btn btn--dark btn--square" data-open="lc-call"><Fragment set:html={ICON.call} />Call</button>
+    <a class="btn btn--outline btn--square lc-wa" href={whatsappHref(msg)} target="_blank" rel="noopener"><Fragment set:html={ICON.whatsapp} />WhatsApp</a>
+    <a class="btn btn--outline btn--square lc-line" href={site.line} target="_blank" rel="noopener" data-copy={msg} aria-label="LINE (the message is copied for you to paste)"><Fragment set:html={ICON.line} />LINE</a>
+  </div>
+  <p class="lc-ref">Please quote ref {ref} when calling</p>
+</div>
+
+<dialog class="lc-dlg lc-dlg--call" id="lc-call" aria-labelledby="lc-call-t">
+  <button type="button" class="lc-x" data-close aria-label="Close">✕</button>
+  <span class="lc-big" aria-hidden="true"><Fragment set:html={ICON.call} /></span>
+  <p class="eyebrow" id="lc-call-t">Call us</p>
+  <a class="lc-num" href={site.phoneHref}>{site.phone}</a>
+  <p class="lc-note">Please quote ref {ref}</p>
+</dialog>
+
+<dialog class="lc-dlg lc-dlg--email" id="lc-email" aria-labelledby="lc-email-t">
+  <button type="button" class="lc-x" data-close aria-label="Close">✕</button>
+  <form class="lc-form js-lc-form">
+    <h2 id="lc-email-t">Message us</h2>
+    <label>Name <span aria-hidden="true">*</span><input name="name" autocomplete="name" required placeholder="e.g. Sarah" /></label>
+    <label>Phone number <span aria-hidden="true">*</span><input name="phone" type="tel" autocomplete="tel" required placeholder="+66 81 234 5678" /></label>
+    <label>Email <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" required placeholder="sarah@example.com" /></label>
+    <label>Your message<textarea name="message" rows="4">{formMsg}</textarea></label>
+    <input type="hidden" name="ref" value={ref} />
+    <button class="btn btn--accent btn--square" type="submit">Send message</button>
+    <p class="lc-status" role="status" hidden></p>
+    <p class="lc-legal">By sending this form you agree to our <a href="/terms-and-conditions/">terms and conditions</a> and <a href="/privacy-policy/">privacy policy</a>.</p>
+  </form>
+  <div class="lc-prop">
+    <div class="lc-photo photo-ph" data-label="PHOTO">{photo && <img src={photo.src} alt={photo.alt} />}</div>
+    <div class="lc-price"><span data-thb={price} data-suffix={rent ? ' / month' : ''}>฿ {price.toLocaleString('en-US')}{rent ? ' / month' : ''}</span><small>{rent ? 'Monthly rent' : 'Asking price'}</small></div>
+    <div class="lc-info"><span>{typeName}</span><strong>{title}</strong><small>{areaName}, Hua Hin</small></div>
+  </div>
+</dialog>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) =>
+    b.addEventListener('click', () => document.querySelector<HTMLDialogElement>(`#${b.dataset.open}`)!.showModal()),
+  );
+  document.querySelectorAll<HTMLDialogElement>('.lc-dlg').forEach((d) => {
+    d.querySelector('[data-close]')!.addEventListener('click', () => d.close());
+    // A click on the dimmed background closes the pop-up.
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  });
+  const form = document.querySelector<HTMLFormElement>('.js-lc-form')!;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const s = form.querySelector<HTMLElement>('.lc-status')!;
+    s.hidden = false;
+    s.textContent = 'Staging site: the message form is not connected yet.';
+  });
+</script>
+
+<style>
+  .lc { border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px 18px; box-shadow: 0 6px 24px rgba(0,0,0,.05); background: #fff; }
+  .lc-title { text-align: center; font-size: 1.5rem; margin: 0 0 18px; }
+  .lc-btns { display: grid; gap: 10px; }
+  .lc-btns .btn { width: 100%; padding: 13px; gap: 10px; font-size: .95rem; }
+  .lc-wa :global(svg) { color: #25d366; }
+  .lc-line :global(svg) { color: #06c755; }
+  .lc-ref { text-align: center; font-size: .82rem; color: var(--muted); margin: 14px 0 0; }
+  .lc-dlg { border: 0; border-radius: 16px; padding: 0; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .lc-dlg::backdrop { background: rgba(20,20,20,.45); }
+  .lc-x { position: absolute; top: 14px; right: 14px; border: 0; background: none; font-size: 1.1rem; color: var(--muted); cursor: pointer; }
+  .lc-dlg--call { width: min(440px, calc(100vw - 32px)); padding: 36px 24px 28px; text-align: center; }
+  .lc-big { display: inline-block; color: var(--accent-dark); }
+  .lc-big :global(svg) { width: 44px; height: 44px; }
+  .lc-dlg--call .eyebrow { margin: 10px 0 6px; }
+  .lc-num { font-family: var(--font-head); font-size: 1.8rem; text-decoration: none; }
+  .lc-note { margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
+  .lc-dlg--email { width: min(960px, calc(100vw - 32px)); }
+  .lc-dlg--email[open] { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; padding: 36px 40px; }
+  .lc-form { display: grid; gap: 12px; align-content: start; }
+  .lc-form h2 { margin: 0 0 4px; }
+  .lc-form label { display: block; font-size: .9rem; font-weight: 500; }
+  .lc-form input, .lc-form textarea { display: block; width: 100%; margin-top: 6px; }
+  .lc-form label span { color: var(--accent-dark); }
+  .lc-form input, .lc-form textarea { border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px; font: inherit; font-weight: 400; resize: vertical; }
+  .lc-form .btn { width: 100%; padding: 13px; }
+  .lc-status { margin: 0; font-size: .85rem; color: var(--accent-dark); }
+  .lc-legal { margin: 0; font-size: .78rem; color: var(--muted); }
+  .lc-legal a { color: inherit; }
+  .lc-prop { border-radius: 14px; overflow: hidden; background: var(--sand-bg); align-self: start; margin-top: 44px; }
+  .lc-photo { aspect-ratio: 4 / 3; }
+  .lc-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .lc-price { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .lc-price span { display: block; font-family: var(--font-head); font-size: 1.4rem; }
+  .lc-price small, .lc-info small { color: var(--muted); font-size: .8rem; }
+  .lc-info { display: grid; gap: 4px; padding: 14px 18px 18px; font-size: .9rem; }
+  @media (max-width: 760px) {
+    .lc-dlg--email[open] { grid-template-columns: 1fr; padding: 32px 20px 24px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+    .lc-prop { display: none; }
+  }
+</style>

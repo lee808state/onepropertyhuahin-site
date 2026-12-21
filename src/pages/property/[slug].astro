@@ -1,5 +1,6 @@
 ---
 import SwipeHint from '../../components/SwipeHint.astro';
+import ListingContact from '../../components/ListingContact.astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ListingCard from '../../components/ListingCard.astro';
@@ -121,15 +122,8 @@ const groups = [
       </div>
 
       <aside class="lp-side">
-        <div class="agent">
-          <div class="agent-btns">
-            <a class="btn btn--square wa" href={site.whatsapp + encodeURIComponent(` (${l.ref})`)} rel="noopener">WhatsApp</a>
-            <a class="btn btn--square line" href={site.line} rel="noopener">LINE</a>
-            <a class="btn btn--square btn--outline" href={site.phoneHref}>Call</a>
-            <a class="btn btn--square btn--outline" href={`mailto:${site.email}?subject=${encodeURIComponent(`Enquiry about ${l.ref}`)}`}>Email</a>
-          </div>
-          <div class="agent-foot"><button type="button" data-save={l.ref} aria-pressed="false">♡ Save</button><button type="button" class="js-share">Share</button><button type="button" onclick="window.print()">Print</button></div>
-        </div>
+        <ListingContact title={l.title} ref={l.ref} url={listingUrl(l)} price={l.price} rent={l.deal === 'rent'} typeName={type.singular} areaName={area.name} photo={g[0] || undefined} />
+        <div class="agent-foot"><button type="button" data-save={l.ref} aria-pressed="false">♡ Save</button><button type="button" class="js-share">Share</button><button type="button" onclick="window.print()">Print</button></div>
       </aside>
     </div>
 
@@ -215,10 +209,6 @@ const groups = [
   .map { height: 300px; border-radius: var(--radius); }
   .nearby { font-size: .85rem; color: var(--muted); }
   .lp-side { position: sticky; top: 90px; }
-  .agent { border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: 0 6px 24px rgba(0,0,0,.05); }
-  .agent-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .wa { background: #1f6f4a; color: #fff; }
-  .line { background: #06a33a; color: #fff; }
   .agent-foot { display: flex; justify-content: space-between; margin-top: 14px; }
   .lp-more { margin-top: 56px; }
   .sell-cta { display: flex; justify-content: space-between; align-items: center; gap: 20px; border: 1px solid var(--line); border-radius: 18px; padding: 28px 32px; flex-wrap: wrap; }
