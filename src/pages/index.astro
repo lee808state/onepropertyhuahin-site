@@ -64,7 +64,7 @@ const schema = {
           <label><span>Bedrooms</span><select name="beds"><option value="">Any</option>{[1, 2, 3, 4, 5].map((b) => <option value={b}>{b}+</option>)}</select></label>
           <button type="button" class="hs-more js-open-filters">More filters</button>
         </div>
-        <div class="hs-mobile"><button class="btn btn--accent btn--square" type="submit">Search</button><button type="button" class="btn btn--outline btn--square js-open-filters">Filters</button></div>
+        <div class="hs-mobile"><button class="btn btn--accent btn--square" type="submit">Search</button></div>
       </form>
     </div>
   </section>
@@ -280,8 +280,10 @@ const schema = {
     .hs-deal span { flex: 1; text-align: center; }
     .hs-deal label { flex: 1; }
     .hs-q input { padding: 12px 14px; }
-    .hs-go, .hs-fields { display: none; }
-    .hs-mobile { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .hs-go { display: none; }
+    .hs-fields { margin-top: 10px; }
+    .hs-fields select { padding: 2px 0; }
+    .hs-mobile { display: grid; margin-top: 12px; }
     .why { grid-template-columns: none; }
     .why-tile { box-shadow: 0 2px 10px rgba(0,0,0,.07); }
     .types { grid-template-columns: none; gap: 32px; }
