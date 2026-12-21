@@ -228,6 +228,9 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
   @media (max-width: 900px) { .hub-head { flex-direction: column; } }
   @media (max-width: 640px) {
     .type-strip { gap: 18px; }
+    .hub-tools { width: 100%; }
+    .hub-tools select { flex: 1; min-width: 0; }
+    .view-switch button { padding: 10px 12px; }
     .alerts { flex-wrap: wrap; }
     .alerts .btn { margin-left: 0; width: 100%; }
     .results.is-list :global(.card) { flex-direction: column; }
