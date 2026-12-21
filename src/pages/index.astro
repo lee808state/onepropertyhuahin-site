@@ -275,7 +275,8 @@ const schema = {
     .types { grid-template-columns: repeat(2, 1fr); }
     .type-photo { display: none; }
     .type-tile { background: var(--sand-bg); border: 0; }
-    .carousel { grid-auto-columns: 86%; }
+    .carousel { grid-auto-columns: 84vw; gap: 12px; margin: 0 -16px 10px; padding: 0 8vw; scroll-padding-inline: 8vw; }
+    .carousel > :global(*) { scroll-snap-align: center; }
     .dev-banner { flex-direction: column; align-items: stretch; padding: 24px; }
     .cta { padding: 28px 22px; }
     .cta-btns { width: 100%; } .cta-btns .btn:first-child { width: 100%; } .cta-btns .btn:not(:first-child) { flex: 1; }

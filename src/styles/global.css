@@ -58,10 +58,11 @@ button { font: inherit; cursor: pointer; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 @media (max-width: 960px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .grid-3, .grid-4 { grid-template-columns: 1fr; } .section { padding: 44px 0; } .wrap { padding: 0 16px; } }
-/* Horizontal swipe rows on phones (mobile mockup, board F) */
+/* Horizontal swipe rows on phones (mobile mockup, board F). The card in view sits centred,
+   with a slice of its neighbours showing on both sides (Lee, 21 Dec 2026). */
 @media (max-width: 640px) {
-  .swipe { display: grid; grid-auto-flow: column; grid-auto-columns: 82%; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 6px; }
-  .swipe > * { scroll-snap-align: start; }
+  .swipe { display: grid; grid-auto-flow: column; grid-auto-columns: 84vw; grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 12px; margin: 0 -16px; padding: 0 8vw 6px; scroll-padding-inline: 8vw; }
+  .swipe > * { scroll-snap-align: center; }
 }
 .note { font-size: .78rem; color: var(--muted); }
 .panel-sand { background: var(--sand-bg); border-radius: 18px; padding: 32px 40px; }
