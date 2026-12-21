@@ -63,7 +63,7 @@ export function cardHtml(l: L) {
   return `<article class="card"><div class="card-photo photo-ph" data-label="PHOTO">${badge ? `<span class="badge card-badge">${esc(badge)}</span>` : ''}
   <button class="card-save" data-save="${l.ref}" aria-pressed="false" aria-label="Save ${esc(l.title)}"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4C11.8 6.1 13.2 5 15.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21z" fill="currentColor" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
   <div class="card-body"><p class="card-price"><span data-thb="${l.price}" data-suffix="${suffix}"></span>${l.perSqm ? `<span class="chip">${l.perSqm}</span>` : ''}</p>
-  <h3 class="card-title"><a href="${l.url}">${esc(l.title)}</a></h3><p class="card-meta">${esc(l.areaName)} · ${l.ref}</p>
+  <h3 class="card-title"><a href="${l.url}">${esc(l.title)}</a></h3><p class="card-meta">${esc(l.areaName)}</p>
   ${factsHtml(l)}
   ${l.features.length ? `<p class="card-tags">${l.features.slice(0, 3).map((f) => `<span class="tag">${esc(f)}</span>`).join('')}</p>` : ''}</div></article>`;
 }

@@ -18,7 +18,7 @@ const psm = showPerSqm ? perSqm(l) : '';
   <div class="card-body">
     <p class="card-price"><span data-thb={l.price} data-suffix={l.deal === 'rent' ? ' / month' : ''}>฿ {l.price.toLocaleString('en-US')}{l.deal === 'rent' ? ' / month' : ''}</span>{psm && <span class="chip">{psm}</span>}</p>
     <h3 class="card-title"><a href={listingUrl(l)}>{l.title}</a></h3>
-    <p class="card-meta">{area.name} · {l.ref}</p>
+    <p class="card-meta">{area.name}</p>
     <Fragment set:html={factsHtml(l)} />
     {showTags && l.features.length > 0 && <p class="card-tags">{l.features.slice(0, 3).map((f) => <span class="tag">{f}</span>)}</p>}
   </div>
