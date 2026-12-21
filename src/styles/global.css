@@ -79,7 +79,7 @@ button { font: inherit; cursor: pointer; }
 .card-save svg path { stroke: var(--ink); }
 .card-save.is-saved { color: var(--accent); }
 .card-save.is-saved svg path { stroke: var(--accent-dark); }
-.card-body { padding: 16px 18px 18px; }
+.card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
 .card-price { font-size: 1.45rem; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--font-head); }
 .card-price .chip { font-family: var(--font-body); }
 .card-title { font-family: var(--font-body); font-size: .98rem; font-weight: 500; margin: 0; }
@@ -90,4 +90,8 @@ button { font: inherit; cursor: pointer; }
 .card-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; padding: 0; margin: 0 0 6px; font-size: .85rem; color: var(--ink); }
 .card-facts li { display: flex; align-items: center; gap: 6px; }
 .card-facts svg { flex: none; }
+.card-contact { display: flex; gap: 8px; margin-top: auto; padding-top: 14px; position: relative; z-index: 2; }
+.card-contact a { width: 40px; height: 40px; border: 1px solid var(--ink); border-radius: 50%; display: grid; place-items: center; color: var(--ink); }
+.card-contact a:hover { background: var(--sand-bg); }
+.copy-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: .85rem; max-width: calc(100vw - 32px); }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }

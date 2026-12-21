@@ -50,6 +50,19 @@ document.querySelectorAll<HTMLSelectElement>('.js-unit').forEach((s) =>
   }),
 );
 
+// --- LINE enquiry: LINE links can't carry a message to a personal account, so the
+// ready-written enquiry is copied for the visitor to paste (21 Dec 2026). ---
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-copy]');
+  if (!a || !navigator.clipboard) return;
+  navigator.clipboard.writeText(a.dataset.copy!).then(() => {
+    const t = Object.assign(document.createElement('p'), { className: 'copy-toast', textContent: 'Enquiry copied. Paste it into the LINE chat.' });
+    t.setAttribute('role', 'status');
+    document.body.append(t);
+    setTimeout(() => t.remove(), 4000);
+  }, () => {});
+});
+
 // --- Saved favourites ---
 export function getSaved(): string[] {
   try { return JSON.parse(localStorage.getItem('oph-saved') || '[]'); } catch { return []; }

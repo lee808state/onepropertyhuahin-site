@@ -2,6 +2,7 @@
 // results are redrawn on the page from the public listings feed.
 import { applyCurrency, applyUnits, refreshSaved } from './site';
 import { factsHtml } from '../lib/card-facts';
+import { contactHtml } from '../lib/card-contact';
 
 type L = {
   ref: string; url: string; title: string; deal: string; status: string; type: string; area: string; areaName: string;
@@ -65,7 +66,8 @@ export function cardHtml(l: L) {
   <div class="card-body"><p class="card-price"><span data-thb="${l.price}" data-suffix="${suffix}"></span>${l.perSqm ? `<span class="chip">${l.perSqm}</span>` : ''}</p>
   <h3 class="card-title"><a href="${l.url}">${esc(l.title)}</a></h3><p class="card-meta">${esc(l.areaName)}</p>
   ${factsHtml(l)}
-  ${l.features.length ? `<p class="card-tags">${l.features.slice(0, 3).map((f) => `<span class="tag">${esc(f)}</span>`).join('')}</p>` : ''}</div></article>`;
+  ${l.features.length ? `<p class="card-tags">${l.features.slice(0, 3).map((f) => `<span class="tag">${esc(f)}</span>`).join('')}</p>` : ''}
+  ${contactHtml(l)}</div></article>`;
 }
 
 export function readForm(form: HTMLFormElement, extra: Partial<Criteria> = {}): Criteria {
