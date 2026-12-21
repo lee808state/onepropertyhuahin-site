@@ -46,7 +46,6 @@ button { font: inherit; cursor: pointer; }
 .btn--accent:hover { background: var(--accent-dark); }
 .btn--dark { background: var(--ink); color: #fff; }
 .btn--outline { border-color: var(--ink); }
-.btn--outline-light { border-color: #fff; color: #fff; }
 .btn--square { border-radius: 10px; }
 .photo-ph { background: var(--photo); position: relative; overflow: hidden; }
 .photo-ph::before { content: attr(data-label); position: absolute; top: 12px; left: 14px; font-size: .68rem; letter-spacing: .14em; color: #8a857c; }
