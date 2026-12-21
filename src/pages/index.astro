@@ -11,6 +11,16 @@ import { site } from '../data/site';
 
 const featured = allListings().filter((l) => l.featured);
 const tiles = homepageAreas.map((s) => areaBySlug(s)!);
+// Homepage type tiles in Lee's order (21 Dec 2026): villas, condos, new developments, land, townhouses.
+const typeTile = (slug: string) => {
+  const t = types.find((x) => x.slug === slug)!;
+  return { name: t.name, image: t.image, alt: t.alt, buy: `/for-sale/${t.slug}/`, rent: `/for-rent/${t.slug}/`, sr: t.plural, rentSr: t.plural };
+};
+const typeTiles = [
+  typeTile('villas'), typeTile('condos'),
+  { name: 'New developments', ...developmentsTile, buy: '/developments/', rent: '/for-rent/', sr: 'new developments', rentSr: 'property' },
+  typeTile('land'), typeTile('townhouses'),
+];
 const homeGuides = guides.filter((g) => g.homepage).slice(0, 3);
 const prices = [2000000, 3000000, 5000000, 7500000, 10000000, 15000000, 20000000];
 const schema = {
@@ -93,16 +103,12 @@ const schema = {
     <div class="wrap">
       <h2>Find by property type</h2>
       <div class="types">
-        {types.map((t) => (
+        {typeTiles.map((t) => (
           <div class="type-tile">
             <img class="type-photo" src={`/images/types/${t.image}.webp`} width="640" height="427" alt={t.alt} loading="lazy" decoding="async" />
-            <div class="type-row"><strong>{t.name}</strong><span><a href={`/for-sale/${t.slug}/`}>Buy<span class="visually-hidden"> {t.plural}</span></a> · <a href={`/for-rent/${t.slug}/`}>Rent<span class="visually-hidden"> {t.plural}</span></a></span></div>
+            <div class="type-row"><strong>{t.name}</strong><span><a href={t.buy}>Buy<span class="visually-hidden"> {t.sr}</span></a> · <a href={t.rent}>Rent<span class="visually-hidden"> {t.rentSr}</span></a></span></div>
           </div>
         ))}
-        <div class="type-tile">
-          <img class="type-photo" src={`/images/types/${developmentsTile.image}.webp`} width="640" height="427" alt={developmentsTile.alt} loading="lazy" decoding="async" />
-          <div class="type-row"><strong>New developments</strong><span><a href="/developments/">Buy<span class="visually-hidden"> new developments</span></a> · <a href="/for-rent/">Rent<span class="visually-hidden"> property</span></a></span></div>
-        </div>
       </div>
       <div class="dev-banner panel-sand">
         <div><h2>New developments in Hua Hin</h2><p>New condo and villa projects, with prices and completion dates.</p></div>
