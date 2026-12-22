@@ -1,0 +1,26 @@
+---
+// Row of icon tiles: five across on desktop, three then two centred on tablets, one at a time on phones.
+import Icon from './Icon.astro';
+import SwipeHint from './SwipeHint.astro';
+interface Props { items: { icon: string; title: string; text: string }[] }
+const { items } = Astro.props;
+---
+<div class="why swipe">
+  {items.map((w) => <div class="why-tile"><Icon name={w.icon} /><h3>{w.title}</h3><p>{w.text}</p></div>)}
+</div>
+<SwipeHint />
+<style>
+  .why { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .why-tile { background: #fff; border-top: 2px solid var(--accent); border-radius: 14px; padding: 28px 22px 30px; text-align: center; box-shadow: 0 4px 18px rgba(0,0,0,.07); }
+  .why-tile :global(svg) { display: block; margin: 0 auto; }
+  .why-tile h3 { margin: 18px 0 12px; font-family: var(--font-body); font-weight: 400; font-size: 1.3rem; letter-spacing: -.01em; }
+  .why-tile p { font-size: .9rem; color: #3d3d3d; margin: 0; line-height: 1.65; }
+  @media (min-width: 641px) and (max-width: 1080px) {
+    .why { display: flex; flex-wrap: wrap; justify-content: center; }
+    .why > * { flex: 0 0 calc((100% - 32px) / 3); }
+  }
+  @media (max-width: 640px) {
+    .why { grid-template-columns: none; }
+    .why-tile { box-shadow: 0 2px 10px rgba(0,0,0,.07); }
+  }
+</style>

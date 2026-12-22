@@ -1,6 +1,77 @@
 ---
-import SimplePage from '../components/SimplePage.astro';
+// About page (Lee, 22 Dec 2026): wording from the previous site's page, in the new design.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import WhyTiles from '../components/WhyTiles.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { agentSchema } from '../data/site';
+import { areaBySlug } from '../data/taxonomy';
+
+const photo = areaBySlug('khao-takiab')!;
+const reasons = [
+  { icon: 'pin', title: 'Years of Local Experience', text: 'Our team has in-depth knowledge of Hua Hin and surrounding areas. We understand local pricing, legal procedures, and investment trends.' },
+  { icon: 'chat', title: 'Multilingual Team', text: 'We speak English, Thai, German, and French, making communication easy for clients from around the world.' },
+  { icon: 'people', title: 'Full-Service Support', text: 'We handle buying and selling. From the first viewing to legal transfer, we’re with you throughout the entire process.' },
+  { icon: 'shield', title: 'Honest, Independent Advice', text: 'We are not tied to any developer. Our recommendations are always based on your best interests.' },
+  { icon: 'home', title: 'Diverse Property Selection', text: 'From luxury homes and beachfront condos to budget-friendly townhouses and land plots, we offer something for every buyer or investor.' },
+];
 ---
-<SimplePage h1="About One Property Hua Hin" title="About Us | One Property Hua Hin" description="An independent real estate agency in Hua Hin since 2009.">
-  <p class="ph">Page structure only. The design and wording for this page come next; the current text from the live site will be moved over.</p>
-</SimplePage>
+<Base
+  title="About Us | Independent Real Estate Agent in Hua Hin"
+  description="Meet the team at One Property Hua Hin. Independent real estate agents helping buyers and sellers of villas, condos and land in Hua Hin since 2009."
+  schema={[agentSchema]}
+>
+  <div class="wrap ab-top">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'About us' }]} />
+    <div class="ab-split">
+      <div>
+        <p class="eyebrow">Independent since 2009</p>
+        <h1>About One Property Hua Hin</h1>
+        <p>One Property Hua Hin is one of the most experienced and trusted independent real estate agencies in Hua Hin, Thailand. We specialise in helping buyers, sellers, and investors navigate the local property market with confidence.</p>
+        <p>Whether you’re looking for a luxury pool villa, a beachfront condo, land to build on, or a new development, our team is here to guide you every step of the way.</p>
+        <div class="ab-btns"><a class="btn btn--accent" href="/for-sale/">Property for sale in Hua Hin</a><a class="btn btn--outline" href="/contact-us/">Contact us</a></div>
+      </div>
+      <img class="ab-photo" src={`/images/areas/${photo.image}-960.webp`} alt={photo.alt} width="960" height="640" fetchpriority="high" decoding="async" />
+    </div>
+  </div>
+
+  <section class="section section--sand">
+    <div class="wrap">
+      <h2 class="ab-center">Why clients choose us</h2>
+      <WhyTiles items={reasons} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap ab-team">
+      <img class="ab-lee" src="/images/lee-phillips-founder-one-property-hua-hin-800.webp" width="800" height="800" alt="Lee Phillips, founder of One Property Hua Hin" loading="lazy" decoding="async" />
+      <div>
+        <p class="eyebrow">The people behind One Property</p>
+        <h2>Our team</h2>
+        <p>Led by Managing Director <strong>Lee Phillips</strong>, our experienced and approachable staff are passionate about helping clients find the right property in Hua Hin.</p>
+        <p>Each member of our team is professional, responsive, and committed to delivering excellent service, whether you’re buying your dream home or selling your property.</p>
+        <a class="btn btn--dark" href="/about-lee-phillips/">About Lee Phillips</a>
+      </div>
+    </div>
+  </section>
+
+  <ContactCta heading="Get in touch" text="No matter what type of property you’re looking for, or what language you speak, we’re here to help." />
+</Base>
+
+<style>
+  .ab-top { padding-top: 24px; padding-bottom: 64px; }
+  .ab-split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-top: 28px; }
+  .ab-photo { width: 100%; height: 420px; object-fit: cover; border-radius: 18px; }
+  .ab-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .ab-center { text-align: center; margin-bottom: 36px; }
+  .ab-team { display: grid; grid-template-columns: 380px 1fr; gap: 56px; align-items: center; }
+  .ab-team > div { max-width: 680px; }
+  .ab-lee { width: 100%; height: auto; border-radius: 18px; }
+  .ab-team .btn { margin-top: 8px; }
+  @media (max-width: 860px) {
+    .ab-split, .ab-team { grid-template-columns: 1fr; gap: 28px; }
+    .ab-photo { height: 280px; }
+    .ab-lee { max-width: 420px; margin: 0 auto; }
+  }
+  @media (max-width: 640px) { .ab-top { padding-bottom: 44px; } .ab-photo { height: 230px; } }
+</style>

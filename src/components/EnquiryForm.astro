@@ -1,37 +1,49 @@
 ---
-// Enquiry form (asks when and why they plan to buy, 12 Dec 2026).
-// Not connected yet: the sending service and spam protection are still to choose.
-const { refId = '', compact = false } = Astro.props;
+// The one enquiry form behind the listing pop-up, Contact and Sell pages. Extra fields go in the default slot,
+// a heading in the "top" slot. Not connected yet: the email service and the captcha (which goes just above
+// the button on every form, Lee 21 Dec 2026) are still to choose.
+interface Props { message?: string; placeholder?: string; rows?: number; button?: string; columns?: boolean; refId?: string }
+const { message = '', placeholder, rows = 4, button = 'Send message', columns = false, refId } = Astro.props;
 ---
-<form class:list={['enq', { compact }]} data-enquiry>
-  <label><span>Name</span><input name="name" autocomplete="name" required placeholder="Your name" /></label>
-  <label><span>Email or phone</span><input name="contact" required placeholder="How we reach you" /></label>
-  <label><span>When are you planning to buy?</span>
-    <select name="when"><option value="">Select</option><option>Within 3 months</option><option>3 to 6 months</option><option>6 to 12 months</option><option>Later</option></select>
-  </label>
-  <label><span>Why are you buying?</span>
-    <select name="why"><option value="">Select</option><option>Holiday home</option><option>Relocation</option><option>Investment</option></select>
-  </label>
-  <label><span>Message</span><textarea name="message" rows="3">{refId ? `I am interested in ${refId}` : ''}</textarea></label>
-  <input type="hidden" name="ref" value={refId} />
-  <button class="btn btn--accent btn--square" type="submit">Send enquiry</button>
-  <p class="enq-status" role="status" hidden></p>
+<form class:list={['enq', { 'enq--cols': columns }]}>
+  <slot name="top" />
+  <label>Name <span aria-hidden="true">*</span><input name="name" autocomplete="name" required placeholder="e.g. Sarah" /></label>
+  <label>Phone number <span aria-hidden="true">*</span><input name="phone" type="tel" autocomplete="tel" required placeholder="+66 81 234 5678" /></label>
+  <label>Email <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" required placeholder="sarah@example.com" /></label>
+  <slot />
+  <label class="enq-wide">Your message<textarea name="message" rows={rows} placeholder={placeholder}>{message}</textarea></label>
+  {refId && <input type="hidden" name="ref" value={refId} />}
+  <button class="btn btn--accent btn--square enq-wide" type="submit">{button}</button>
+  <p class="enq-status enq-wide" role="status" hidden></p>
+  <p class="enq-legal enq-wide">By sending this form you agree to our <a href="/terms-and-conditions/">terms and conditions</a> and <a href="/privacy-policy/">privacy policy</a>.</p>
 </form>
 <script>
-  document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((f) =>
+  document.querySelectorAll<HTMLFormElement>('.enq').forEach((f) =>
     f.addEventListener('submit', (e) => {
       e.preventDefault();
       const s = f.querySelector<HTMLElement>('.enq-status')!;
       s.hidden = false;
-      s.textContent = 'Staging site: the enquiry form is not connected yet.';
+      s.textContent = 'Staging site: the message form is not connected yet.';
     }),
   );
 </script>
-<style>
-  .enq { display: grid; gap: 8px; }
-  .enq label { display: block; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
-  .enq label span { display: block; font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-  .enq input, .enq select, .enq textarea { border: 0; width: 100%; font: inherit; font-size: .92rem; padding: 2px 0; background: none; resize: vertical; }
-  .enq .btn { width: 100%; padding: 13px; margin-top: 4px; }
-  .enq-status { font-size: .85rem; color: var(--accent-dark); margin: 0; }
+<style is:global>
+  .enq { display: grid; gap: 12px; align-content: start; }
+  .enq h2 { margin: 0 0 4px; }
+  .enq label { display: block; font-size: .9rem; font-weight: 500; }
+  .enq label span { color: var(--accent-dark); }
+  .enq input, .enq select, .enq textarea { display: block; width: 100%; margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px; font: inherit; font-weight: 400; color: inherit; background: #fff; }
+  .enq select { height: 46px; padding-right: 36px; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f5f5f' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 16px; }
+  .enq textarea { resize: vertical; }
+  .enq .btn { width: 100%; padding: 13px; }
+  .enq-status { margin: 0; font-size: .85rem; color: var(--accent-dark); }
+  .enq-legal { margin: 0; font-size: .78rem; color: var(--muted); }
+  .enq-legal a { color: inherit; }
+  @media (min-width: 561px) {
+    .enq--cols { grid-template-columns: 1fr 1fr; gap: 16px; }
+    .enq--cols > h2, .enq--cols .enq-wide { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    .enq input, .enq select, .enq textarea { font-size: 1rem; } /* under 16px, iPhones zoom in when a field is tapped */
+  }
 </style>

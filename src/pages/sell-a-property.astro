@@ -1,6 +1,105 @@
 ---
-import SimplePage from '../components/SimplePage.astro';
+// Sell page (Lee, 22 Dec 2026): wording from the previous site's page, in the new design.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import WhyTiles from '../components/WhyTiles.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { types } from '../data/taxonomy';
+
+const reasons = [
+  { icon: 'pin', title: 'Local Market Experts', text: 'With many years of experience in the Hua Hin real estate market, we understand what sells, how to price it, and how to present it.' },
+  { icon: 'people', title: 'International Buyer Network', text: 'We regularly work with both Thai and foreign buyers. Our multilingual team speaks English, Thai, German, and French, ensuring clear communication and a wider reach.' },
+  { icon: 'home', title: 'High-Quality Listings', text: 'We create professional listings with clear, accurate descriptions and high-resolution photos that help your property stand out.' },
+  { icon: 'chat', title: 'Wide Marketing Reach', text: 'Your property will be featured on our website and major Thai and international portals. We also promote through social media, email campaigns, and our private buyer database.' },
+  { icon: 'shield', title: 'No Upfront Costs', text: 'There are no hidden fees or upfront charges. We work on a fair commission-only basis: if your property doesn’t sell, you pay nothing.' },
+];
+const sellText: Record<string, [string, string]> = {
+  villas: ['Private villas and pool homes', 'From modern developments to custom-built homes, including hillside and beachfront locations.'],
+  condos: ['Condominiums', 'Studio to penthouse units in popular projects, ideal for investment, holiday use, or full-time living.'],
+  townhouses: ['Townhouses and semi-detached homes', 'Located in both Thai and expat areas, often appealing to investors or buyers looking for low-maintenance options.'],
+  land: ['Land', 'Build-ready plots in desirable locations, including hillside, central, and coastal land, suitable for private or development use.'],
+};
+const steps = [
+  ['Initial contact', 'Share basic details about your property (type, location, photos, ownership, and asking price).'],
+  ['Property evaluation', 'We’ll review your property and provide pricing feedback based on market conditions and comparable listings.'],
+  ['Listing creation', 'Our team will visit your property (if needed), take professional photos, and create a polished online listing.'],
+  ['Marketing and viewings', 'We handle enquiries, arrange viewings, and communicate clearly with all parties involved.'],
+  ['Negotiation and closing', 'We manage the offer process, liaise with legal professionals, and guide you through to completion.'],
+];
 ---
-<SimplePage h1="Sell or rent out your property in Hua Hin" title="Sell a Property in Hua Hin | One Property Hua Hin" description="List your Hua Hin property with a local independent agent since 2009.">
-  <p class="ph">Page structure only. The design and wording for this page come next; the current text from the live site will be moved over.</p>
-</SimplePage>
+<Base
+  title="Sell a Property in Hua Hin | Free Valuation & Expert Advice"
+  description="Looking to sell a property in Hua Hin? Get a free valuation and expert advice from a trusted independent agent since 2009. Villas, condos, townhouses and land."
+>
+  <div class="wrap sl-top">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Sell a property' }]} />
+    <div class="sl-split">
+      <div>
+        <p class="eyebrow">Sell a property</p>
+        <h1>Sell your property with One Property Hua Hin</h1>
+        <p><strong>Thinking about selling your property in Hua Hin?</strong> We make the process simple, professional, and stress-free, whether you’re selling a condo, villa, land plot, or townhouse.</p>
+        <p>At One Property Hua Hin, we’re known for honest advice, effective marketing, and results-driven service. We’ll help you reach serious buyers and achieve the best possible sale price.</p>
+      </div>
+      <div class="sl-form">
+        <EnquiryForm columns button="Send my property details" placeholder="Location, size, asking price and anything else we should know">
+          <h2 slot="top">Tell us about your property</h2>
+          <label>Property type
+            <select name="type">{types.map((t) => <option>{t.cardLabel}</option>)}</select>
+          </label>
+        </EnquiryForm>
+      </div>
+    </div>
+  </div>
+
+  <section class="section section--sand">
+    <div class="wrap">
+      <h2 class="sl-center">Why list with us?</h2>
+      <WhyTiles items={reasons} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>What we sell</h2>
+      <p class="sl-lead">We handle a wide range of property types across Hua Hin, Cha-Am, and Pranburi, including:</p>
+      <div class="grid-4">
+        {types.map((t) => (
+          <div class="sl-type">
+            <img src={`/images/types/${t.image}.webp`} width="640" height="427" alt={t.alt} loading="lazy" decoding="async" />
+            <div><h3>{sellText[t.slug][0]}</h3><p>{sellText[t.slug][1]}</p></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sand">
+    <div class="wrap">
+      <h2>What to expect</h2>
+      <p class="sl-lead">We make the process straightforward. Here’s how it works:</p>
+      <ol class="sl-steps">{steps.map(([h, t]) => <li><h3>{h}</h3><p>{t}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <div class="sl-cta"><ContactCta heading="Ready to sell?" text="Whether you’re overseas or based locally, we’ll provide responsive, professional service every step of the way." /></div>
+</Base>
+
+<style>
+  .sl-top { padding-top: 24px; padding-bottom: 64px; }
+  .sl-split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: center; margin-top: 28px; }
+  .sl-form { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 32px; box-shadow: 0 6px 24px rgba(0,0,0,.05); }
+  .sl-center { text-align: center; margin-bottom: 36px; }
+  .sl-lead { margin: 0 0 28px; }
+  .sl-type { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .sl-type img { width: 100%; height: 190px; object-fit: cover; }
+  .sl-type div { padding: 18px 20px 22px; }
+  .sl-type p, .sl-steps p { margin: 0; font-size: .9rem; color: #3d3d3d; }
+  .sl-steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px; }
+  .sl-steps li { counter-increment: step; }
+  .sl-steps li::before { content: counter(step); display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 50%; background: #fff; border: 1px solid var(--accent); font-family: var(--font-head); font-size: 1.2rem; }
+  .sl-cta { padding-top: 40px; }
+  @media (max-width: 1080px) { .sl-steps { grid-template-columns: 1fr; gap: 22px; } .sl-steps li { display: grid; grid-template-columns: 44px 1fr; column-gap: 18px; } .sl-steps li::before { grid-row: 1 / 3; } }
+  @media (max-width: 900px) { .sl-split { grid-template-columns: 1fr; gap: 28px; } }
+  @media (max-width: 640px) { .sl-top { padding-bottom: 44px; } .sl-form { padding: 24px 18px; } }
+</style>

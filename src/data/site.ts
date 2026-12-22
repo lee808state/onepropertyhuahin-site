@@ -16,12 +16,33 @@ export const site = {
     postcode: '77110',
     country: 'Thailand',
   },
+  geo: { lat: 12.5590823, lng: 99.9051609 },
+  hours: [
+    { days: 'Monday to Saturday', open: '08:00', close: '20:00', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] },
+    { days: 'Sunday', open: '09:00', close: '15:00', dayOfWeek: ['Sunday'] },
+  ],
   social: {
     facebook: 'https://www.facebook.com/onepropertyhuahin/',
     youtube: '', // channel to be created
     instagram: '', // account to be created
     linkedin: '', // account to be created
   },
+};
+
+// Business schema for the homepage, About and Contact pages.
+export const agentSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'RealEstateAgent',
+  name: site.name,
+  legalName: site.legalName,
+  url: site.url + '/',
+  telephone: site.phone,
+  email: site.email,
+  foundingDate: '2009',
+  address: { '@type': 'PostalAddress', streetAddress: site.address.street, addressLocality: 'Hua Hin', addressRegion: site.address.region, postalCode: site.address.postcode, addressCountry: 'TH' },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  openingHoursSpecification: site.hours.map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.dayOfWeek, opens: h.open, closes: h.close })),
+  sameAs: [site.social.facebook].filter(Boolean),
 };
 
 // Menu order (decisions log, 19 Dec 2026).
