@@ -32,6 +32,7 @@ const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me.
   <button type="button" class="lc-x" data-close aria-label="Close">✕</button>
   <form class="lc-form js-lc-form">
     <h2 id="lc-email-t">Message us</h2>
+    <p class="lc-sum">{typeName} for {rent ? 'rent' : 'sale'}, <span data-thb={price} data-suffix={rent ? ' / month' : ''}>฿ {price.toLocaleString('en-US')}{rent ? ' / month' : ''}</span> ({ref})</p>
     <label>Name <span aria-hidden="true">*</span><input name="name" autocomplete="name" required placeholder="e.g. Sarah" /></label>
     <label>Phone number <span aria-hidden="true">*</span><input name="phone" type="tel" autocomplete="tel" required placeholder="+66 81 234 5678" /></label>
     <label>Email <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" required placeholder="sarah@example.com" /></label>
@@ -48,6 +49,20 @@ const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me.
   </div>
 </dialog>
 
+<!-- Phones only (Lee, 22 Dec 2026): contact bar fixed to the bottom of the screen; Message opens the LINE and WhatsApp choice. -->
+<div class="lc-bar" role="group" aria-label="Contact us about this property">
+  <a class="btn btn--dark btn--square" href={site.phoneHref}><Fragment set:html={ICON.call} />Call</a>
+  <button type="button" class="btn btn--accent btn--square" data-open="lc-email"><Fragment set:html={ICON.email} />Email</button>
+  <button type="button" class="btn btn--outline btn--square" data-open="lc-msg" aria-haspopup="dialog">Message <span class="lc-line"><Fragment set:html={ICON.line} /></span><span class="lc-wa"><Fragment set:html={ICON.whatsapp} /></span></button>
+</div>
+
+<dialog class="lc-dlg lc-dlg--msg" id="lc-msg" aria-labelledby="lc-msg-t">
+  <button type="button" class="lc-x" data-close aria-label="Close">✕</button>
+  <h2 id="lc-msg-t">Message us</h2>
+  <a class="btn btn--outline btn--square lc-line" href={site.line} target="_blank" rel="noopener" data-copy={msg} aria-label="LINE (the message is copied for you to paste)">LINE<Fragment set:html={ICON.line} /></a>
+  <a class="btn btn--outline btn--square lc-wa" href={whatsappHref(msg)} target="_blank" rel="noopener">WhatsApp<Fragment set:html={ICON.whatsapp} /></a>
+</dialog>
+
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) =>
     b.addEventListener('click', () => document.querySelector<HTMLDialogElement>(`#${b.dataset.open}`)!.showModal()),
@@ -57,6 +72,8 @@ const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me.
     // A click on the dimmed background closes the pop-up.
     d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   });
+  const sheet = document.querySelector<HTMLDialogElement>('#lc-msg')!;
+  sheet.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => sheet.close()));
   const form = document.querySelector<HTMLFormElement>('.js-lc-form')!;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -104,7 +121,22 @@ const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me.
   .lc-price span { display: block; font-family: var(--font-head); font-size: 1.4rem; }
   .lc-price small, .lc-info small { color: var(--muted); font-size: .8rem; }
   .lc-info { display: grid; gap: 4px; padding: 14px 18px 18px; font-size: .9rem; }
+  .lc-sum, .lc-bar { display: none; }
   @media (max-width: 760px) {
+    .lc-sum { display: block; margin: 0; font-size: .92rem; }
+    .lc-form input, .lc-form textarea { font-size: 1rem; } /* under 16px, iPhones zoom in when a field is tapped */
+    .lc-bar { position: fixed; inset: auto 0 0; z-index: 40; height: 72px; padding: 12px 16px; display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; background: #fff; box-shadow: 0 -4px 16px rgba(0,0,0,.1); }
+    .lc-bar .btn { padding: 0 6px; gap: 7px; font-size: .92rem; }
+    .lc-bar span { display: flex; }
+    .lc-dlg--msg { width: 100%; max-width: none; margin: auto 0 72px; border-radius: 16px 16px 0 0; padding: 22px 16px 20px; box-shadow: none; }
+    .lc-dlg--msg::backdrop { bottom: 72px; height: auto; }
+    .lc-dlg--msg h2 { font-size: 1.4rem; margin: 0 0 16px; }
+    .lc-dlg--msg .btn { display: flex; justify-content: space-between; padding: 13px 18px; margin-top: 10px; }
+    .lc-dlg--msg .btn :global(svg) { width: 26px; height: 26px; }
+    /* The bar replaces the round contact button; back-to-top, the copied note and the footer clear it. */
+    :global(body:has(.lc-bar)) { padding-bottom: 72px; }
+    :global(body:has(.lc-bar) .cp-btn), :global(body:has(.lc-bar) .cp-panel) { display: none; }
+    :global(body:has(.lc-bar) .cp), :global(body:has(.lc-bar) .copy-toast) { bottom: 88px; }
     .lc-dlg--email[open] { grid-template-columns: 1fr; padding: 32px 20px 24px; max-height: calc(100dvh - 32px); overflow-y: auto; }
     .lc-prop { display: none; }
   }
