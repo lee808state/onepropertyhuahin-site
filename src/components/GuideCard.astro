@@ -1,0 +1,21 @@
+---
+// Guide card (homepage, /guides/ and the related guides under each guide).
+import type { Guide } from '../data/guides';
+interface Props { guide: Guide; excerpt?: string }
+const { guide: g, excerpt } = Astro.props;
+---
+<article class="guide-card">
+  {g.image
+    ? <img class="guide-photo" src={`/images/guides/${g.image}.webp`} width="640" height="427" alt={g.alt} loading="lazy" decoding="async" />
+    : <div class="guide-photo"></div>}
+  <div class="guide-body"><p class="eyebrow">{g.topic}</p><h3><a href={`/guides/${g.slug}/`}>{g.title}</a></h3>{excerpt && <p class="guide-excerpt">{excerpt}</p>}</div>
+</article>
+<style>
+  .guide-card { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .guide-photo { display: block; width: 100%; height: 200px; object-fit: cover; background: var(--photo); }
+  .guide-body { padding: 18px 20px 22px; }
+  .guide-body h3 { font-family: var(--font-body); font-weight: 500; font-size: 1.05rem; }
+  .guide-body h3 a { text-decoration: none; }
+  .guide-body h3 a:hover { text-decoration: underline; }
+  .guide-excerpt { margin: 0; font-size: .9rem; color: var(--muted); }
+</style>

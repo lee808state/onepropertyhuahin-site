@@ -1,5 +1,6 @@
-// Guide addresses from the final redirect map (19 Dec 2026). Text is placeholder until written.
-export const guides = [
+// Guide addresses from the final redirect map (19 Dec 2026). The text of each guide is in src/content/guides/.
+export interface Guide { slug: string; title: string; topic: string; homepage: boolean; image?: string; alt?: string }
+export const guides: Guide[] = [
   { slug: 'best-areas-hua-hin-retirees', title: 'Best Areas in Hua Hin for Retirees: Pros, Cons and Real Trade-Offs', topic: 'Retirement', homepage: true, image: 'retirement-hua-hin-be-well-medical-centre', alt: 'Be Well medical centre in Hua Hin, a primary healthcare clinic for the expat retirement community' },
   { slug: 'the-hua-hin-neighbourhood-master-guide', title: 'The Hua Hin Neighbourhood Master Guide', topic: 'Areas', homepage: true, image: 'sai-noi-beach-khao-tao-hua-hin', alt: 'Couple walking along Sai Noi Beach in Khao Tao, Hua Hin, beside large rocks' },
   { slug: 'true-cost-owning-pool-villa-hua-hin', title: 'True Cost of Owning a Pool Villa in Hua Hin', topic: 'Costs', homepage: true, image: 'pool-villa-ownership-costs-hua-hin-aerial', alt: 'Aerial view of a modern pool villa with solar panels and a tropical garden in Hua Hin' },

@@ -1,18 +1,19 @@
 ---
-// Text page with a topic menu down the side (FAQs, Privacy, Terms). Each topic links to the section with that id.
+// Text page with a topic menu down the side (FAQs, Privacy, Terms, property guides). Each topic links to the section with that id.
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
-interface Props { title: string; description: string; h1: string; eyebrow: string; topics: { id: string; label: string }[]; schema?: object[] }
-const { title, description, h1, eyebrow, topics, schema } = Astro.props;
+interface Props { title: string; description: string; h1: string; eyebrow: string; topics: { id: string; label: string }[]; schema?: object[]; crumbs?: { label: string; href?: string }[]; image?: string; ogType?: 'website' | 'article' }
+const { title, description, h1, eyebrow, topics, schema, crumbs, image, ogType } = Astro.props;
 ---
-<Base title={title} description={description} schema={schema}>
+<Base title={title} description={description} schema={schema} image={image} ogType={ogType}>
   <div class="wrap tp">
-    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: h1 }]} />
+    <Breadcrumbs items={crumbs ?? [{ label: 'Home', href: '/' }, { label: h1 }]} />
     <header class="tp-head">
       <p class="eyebrow">{eyebrow}</p>
       <h1>{h1}</h1>
       <slot name="intro" />
     </header>
+    <slot name="photo" />
     <div class="tp-cols">
       <nav class="tp-nav" aria-label="On this page">
         <h2>On this page</h2>
@@ -39,7 +40,7 @@ const { title, description, h1, eyebrow, topics, schema } = Astro.props;
   .tp-body :global(h2) { font-size: 1.5rem; }
   .tp-body :global(p), .tp-body :global(li) { line-height: 1.7; }
   @media (max-width: 900px) {
-    .tp-cols { grid-template-columns: 1fr; gap: 32px; }
+    .tp-cols { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .tp-nav { position: static; }
   }
 </style>
