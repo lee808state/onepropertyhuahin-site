@@ -8,11 +8,11 @@ export const collections = {
   guides: defineCollection({
     loader: glob({ pattern: '*.md', base: './src/content/guides' }),
     schema: z.object({
+      title: z.string(),
       seoTitle: z.string(),
       description: z.string(),
-      excerpt: z.string(),
-      publishedAt: z.coerce.date().optional(),
-      updatedAt: z.coerce.date().optional(),
+      publishedAt: z.coerce.date(),
+      updatedAt: z.coerce.date(),
     }),
   }),
 };

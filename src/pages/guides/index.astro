@@ -8,7 +8,7 @@ import ContactCta from '../../components/ContactCta.astro';
 import { guides } from '../../data/guides';
 
 const texts = await getCollection('guides');
-const excerpt = (slug: string) => texts.find((t) => t.id === slug)?.data.excerpt;
+const excerpt = (slug: string) => texts.find((t) => t.id === slug)?.data.description;
 ---
 <Base title="Hua Hin Property Guides | One Property Hua Hin" description="Practical guides to buying, owning and living in Hua Hin property, from areas and costs to freehold and leasehold.">
   <div class="wrap gl">
