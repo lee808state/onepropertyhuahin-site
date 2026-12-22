@@ -29,7 +29,7 @@ Buying a home that hasn’t been built yet shouldn’t be a gamble. In the curre
 
 ### New Build vs. Resale: The 2027 Choice
 
-Is it better to buy a brand-new villa or a mature resale home near Soi 94? With Hua Hin Airport’s international certification coming in April, the walkability of resale homes is competing with the solar-ready efficiency of new builds. We compare land sizes, maintenance risks, and the real ROI for both categories.
+Is it better to buy a brand-new villa or a mature resale home near Soi 94? With Hua Hin Airport’s upgrade works due to finish in March 2027, the walkability of resale homes is competing with the solar-ready efficiency of new builds. We compare land sizes, maintenance risks, and the real ROI for both categories.
 
 <a class="btn btn--outline" href="/guides/new-build-vs-resale-houses-villas-hua-hin/">Compare New vs. Resale</a>
 

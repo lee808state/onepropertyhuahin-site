@@ -129,7 +129,7 @@ Choosing between a new build and a resale home is a significant decision — and
 
 With over **15 years of full-time experience in the Hua Hin property market,** we have seen developers, developments, and neighbourhoods evolve over many market cycles. That experience allows us to give clear, practical advice based on what actually works long term, not what looks good on paper.
 
-With major infrastructure improvements underway, including Hua Hin Airport’s international certification in April 2026, buyers are increasingly focused on long-term value, rental demand, and location fundamentals.
+With major infrastructure improvements underway, including the upgrade of Hua Hin Airport to international standards, with works due to finish by March 2027, buyers are increasingly focused on long-term value, rental demand, and location fundamentals.
 
 As an **independent real estate agency,** our loyalty is to our clients, not to developers or specific projects. We only recommend new developments with proven track records and resale properties that meet our due diligence standards in terms of location, condition, and long-term value.
 

@@ -72,7 +72,7 @@ New build homes typically include construction warranties and require minimal ma
 
 ## Off-Plan Property as an Investment in 2027
 
-With the April 2026 international airport certification expected to increase demand, buying off-plan in early 2026 allows buyers to lock in current construction prices before post-certification adjustments.
+Hua Hin Airport is being upgraded to meet international standards. The runway safety area is complete and the tunnel works are expected to finish by March 2027, followed by safety inspections. No start date has been given for scheduled international flights, but we expect the upgrade to increase demand, and buying off-plan in early 2027 allows buyers to lock in current construction prices.
 
 > **Expert Tip (2027):** Many developers now include smart-grid solar systems as standard. If buying off-plan, negotiate battery storage capacity during construction — high-efficiency homes are already achieving higher rental yields than older non-solar resale properties.
 
