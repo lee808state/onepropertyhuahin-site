@@ -29,16 +29,20 @@ export const site = {
   },
 };
 
-// Business schema for the homepage, About and Contact pages.
+// Business schema for the homepage, About and Contact pages. The ids tie Lee and the business together.
+export const businessId = `${site.url}/#business`;
+export const leeId = `${site.url}/about-lee-phillips/#lee-phillips`;
 export const agentSchema = {
   '@context': 'https://schema.org',
   '@type': 'RealEstateAgent',
+  '@id': businessId,
   name: site.name,
   legalName: site.legalName,
   url: site.url + '/',
   telephone: site.phone,
   email: site.email,
   foundingDate: '2009',
+  founder: { '@type': 'Person', '@id': leeId, name: 'Lee Phillips', url: `${site.url}/about-lee-phillips/` },
   address: { '@type': 'PostalAddress', streetAddress: site.address.street, addressLocality: 'Hua Hin', addressRegion: site.address.region, postalCode: site.address.postcode, addressCountry: 'TH' },
   geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
   openingHoursSpecification: site.hours.map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.dayOfWeek, opens: h.open, closes: h.close })),
@@ -53,7 +57,7 @@ export const menu = [
   { label: 'Developments', href: '/developments/' },
   { label: 'Guides', href: '/guides/' },
   { label: 'Sell', href: '/sell-a-property/' },
-  { label: 'About', href: '/about-us/' },
+  { label: 'About', href: '/about-lee-phillips/' },
   { label: 'Contact', href: '/contact-us/' },
 ];
 

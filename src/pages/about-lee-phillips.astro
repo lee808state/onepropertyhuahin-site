@@ -1,6 +1,74 @@
 ---
-import SimplePage from '../components/SimplePage.astro';
+// About Lee Phillips, the founder. Text supplied by Lee (22 Dec 2026): use it exactly as written.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { agentSchema, businessId, leeId, site } from '../data/site';
+import Icon from '../components/Icon.astro';
+
+const description = 'Meet Lee Phillips, founder of One Property Hua Hin. Independent, local and honest property advice from an agent who has lived and worked in Hua Hin since 2009.';
+const portrait = '/images/lee-phillips-founder-one-property-hua-hin';
+const url = `${site.url}/about-lee-phillips/`;
+const profile = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url,
+  name: 'About Lee Phillips',
+  description,
+  mainEntity: {
+    '@type': 'Person',
+    '@id': leeId,
+    name: 'Lee Phillips',
+    jobTitle: `Founder of ${site.name}`,
+    description,
+    url,
+    image: `${site.url}${portrait}.webp`,
+    worksFor: { '@type': 'RealEstateAgent', '@id': businessId, name: site.name, url: `${site.url}/` },
+  },
+};
+const sections = [
+  { icon: 'pin', title: 'Local knowledge from more than 15 years', text: "I know the whole Hua Hin market: every area from Cha-Am to Sam Roi Yot, established homes, the latest developments, and the practical side of buying property in Thailand. Over the years I've helped more than 500 clients find permanent homes, holiday properties and investments." },
+  { icon: 'chat', title: 'How I work', text: "My job isn't to persuade you to buy a particular property. It's to understand what you're looking for, search the market and give you honest, independent advice. If a property isn't right for you, I'll tell you. If there's a better option, I'll keep looking. I answer enquiries myself, and I reply within 24 hours." },
+  { icon: 'shield', title: 'Independent and accountable', text: `One Property Hua Hin is a privately owned, fully registered agency (${site.legalName}, company registration no. ${site.companyNumber}) with a physical office in Hua Hin. You always know who you're dealing with and where to find us.` },
+  { icon: 'people', title: 'Clients from around the world', text: "I work in English and Thai, and I've helped buyers from across Europe, the USA, Canada, Australia and beyond." },
+];
 ---
-<SimplePage h1="About Lee Phillips" title="About Lee Phillips | One Property Hua Hin" description="Lee Phillips founded One Property Hua Hin in 2009.">
-  <p class="ph">Page structure only. The design and wording for this page come next; the current text from the live site will be moved over.</p>
-</SimplePage>
+<Base title="About Lee Phillips | Independent Hua Hin Real Estate Agent Since 2009" description={description} image={`${portrait}.webp`} schema={[profile, agentSchema]}>
+  <div class="wrap lee-top">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'About Lee Phillips' }]} />
+    <div class="lee-intro">
+      <div>
+        <h1>About Lee Phillips</h1>
+        <p class="lee-sub">Independent Hua Hin real estate agent since 2009</p>
+        <p>Buying property overseas is one of the biggest decisions many people will make. Choosing the right property matters, and so does having the right person to guide you. I'm Lee Phillips, founder of One Property Hua Hin, and I've lived and worked in Hua Hin since 2009.</p>
+      </div>
+      <img src={`${portrait}-800.webp`} srcset={`${portrait}-800.webp 800w, ${portrait}.webp 1122w`} sizes="(max-width: 860px) 100vw, 480px" width="800" height="800" alt="Lee Phillips, founder of One Property Hua Hin" fetchpriority="high" decoding="async" />
+    </div>
+  </div>
+
+  <section class="section section--sand">
+    <div class="wrap lee-grid">
+      {sections.map((x) => <div class="lee-card"><Icon name={x.icon} /><div><h2>{x.title}</h2><p>{x.text}</p></div></div>)}
+    </div>
+  </section>
+
+  <div class="lee-cta"><ContactCta heading="Tell me what you're looking for" /></div>
+</Base>
+
+<style>
+  .lee-top { padding-top: 24px; padding-bottom: 64px; }
+  .lee-intro { display: grid; grid-template-columns: minmax(0, 1fr) 480px; gap: 64px; align-items: center; margin-top: 28px; }
+  .lee-intro img { width: 100%; height: auto; border-radius: 18px; }
+  .lee-intro p { max-width: 640px; font-size: 1.08rem; line-height: 1.75; }
+  .lee-intro .lee-sub { font-family: var(--font-head); font-size: 1.4rem; line-height: 1.3; color: var(--accent-dark); margin: 0 0 20px; }
+  .lee-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .lee-card { display: flex; gap: 22px; background: #fff; border-top: 2px solid var(--accent); border-radius: 14px; padding: 32px; box-shadow: 0 4px 18px rgba(0,0,0,.07); }
+  .lee-card :global(svg) { flex: none; }
+  .lee-card h2 { font-size: 1.5rem; }
+  .lee-card p { margin: 0; line-height: 1.7; color: #3d3d3d; }
+  .lee-cta { padding-top: 40px; }
+  @media (max-width: 1080px) { .lee-intro { grid-template-columns: minmax(0, 1fr) 380px; gap: 40px; } }
+  @media (max-width: 860px) { .lee-intro { grid-template-columns: 1fr; gap: 28px; } .lee-intro img { max-width: 480px; margin: 0 auto; } }
+  @media (max-width: 860px) { .lee-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .lee-top { padding-bottom: 44px; } .lee-card { flex-direction: column; gap: 14px; padding: 24px 20px; } }
+</style>

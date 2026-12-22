@@ -1,8 +1,9 @@
 // FAQs from the previous site, wording kept (Lee, 22 Dec 2026).
+// Four ownership and tax answers are corrected drafts awaiting Lee's check.
 export const faqs = [
   { topic: 'Buying property in Hua Hin', items: [
-    { q: `Can foreigners buy property in Thailand?`, a: `Foreigners are not allowed to own land in Thailand freehold but can legally own buildings, such as condos or villas. The most common structure for owning landed property is through a long-term lease (typically 30 years, renewable) or by purchasing through a Thai company or Thai spouse.` },
-    { q: `What is the difference between leasehold and freehold?`, a: `Freehold means you own the property outright in your name (condominiums only for foreigners). Leasehold means you have the right to use the property for a set term, usually 30 years, with options to renew. Leaseholds are common for villas and land purchases by foreigners.` },
+    { q: `Can foreigners buy property in Thailand?`, a: `Yes. Foreigners can own a condominium freehold in their own name, as long as foreign ownership in the building stays within 49%. Foreigners generally cannot own land, but they can own a building such as a villa and lease the land it stands on, for up to 30 years at a time. Always take advice from a qualified Thai property lawyer before you commit.` },
+    { q: `What is the difference between leasehold and freehold?`, a: `Freehold means you own the property outright in your name (condominiums only for foreigners). Leasehold means you have the right to use the property for a set term, up to a maximum of 30 years. A lease can be renewed when it ends, but a renewal promised in advance may not be enforceable, so ask your lawyer to check the terms.` },
     { q: `What are the additional costs when buying property?`, a: `Buyers should budget for taxes, legal fees, and transfer costs. These can range from 3% to 6% of the purchase price, depending on the property type, ownership structure, and agreement between buyer and seller.` },
     { q: `How long does the buying process take?`, a: `Once terms are agreed, the process typically takes 4 to 6 weeks for resale properties. For off-plan or new builds, construction timelines vary and can range from 6 months to over 12 months, depending on the project. Off-plan purchases are generally paid in staged payments throughout the build and at certain milestones.` },
     { q: `Do I need a lawyer to buy property in Hua Hin?`, a: `It’s strongly recommended to use a qualified Thai property lawyer. They will help with due diligence, title checks, contract reviews, and ensure your interests are protected throughout the purchase.` },
@@ -22,8 +23,8 @@ export const faqs = [
   ] },
   { topic: 'Legal and financial', items: [
     { q: `Can I get a mortgage as a foreigner?`, a: `It is difficult for foreigners to obtain mortgages from Thai banks. Some banks offer loans to foreigners with strict requirements. Most foreign buyers purchase in cash or finance through overseas options.` },
-    { q: `How do property taxes work in Thailand?`, a: `Thailand has no annual property tax for residential homes unless they’re used for commercial purposes. However, there are taxes payable on property transfers and rental income.` },
-    { q: `Can I own land in Thailand as a foreigner?`, a: `Generally, foreigners cannot own land in Thailand. However, they can lease land for 30 years (with renewal options) or purchase through a Thai company (with legal advice).` },
+    { q: `How do property taxes work in Thailand?`, a: `Thailand has a yearly land and building tax, which includes homes. For homes, rates are low, starting at 0.02% of the government’s appraised value. Some owners pay nothing on their main home, but second homes, rented homes and homes owned by a company do not get that exemption. There are also taxes and fees when a property is transferred, and tax on rental income.` },
+    { q: `Can I own land in Thailand as a foreigner?`, a: `Generally, no. Foreigners can lease land for up to 30 years at a time. A Thai company can own land, but using Thai shareholders in name only (nominees) to hold land for a foreigner is illegal, and the authorities can order the land to be sold. Always take independent legal advice first.` },
     { q: `What is a Chanote title deed?`, a: `A Chanote is the highest land title in Thailand. It provides full ownership rights and is registered at the Land Office with precise GPS boundaries.` },
   ] },
   { topic: 'Using One Property Hua Hin', items: [
