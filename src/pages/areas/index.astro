@@ -1,11 +1,25 @@
 ---
-import SimplePage from '../../components/SimplePage.astro';
+// Areas overview: the 12 areas as photo tiles (design 22 Dec 2026).
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import AreaTile from '../../components/AreaTile.astro';
+import ContactCta from '../../components/ContactCta.astro';
 import { areas } from '../../data/taxonomy';
 ---
-<SimplePage h1="Areas of Hua Hin" title="Areas of Hua Hin: Where to Buy | One Property Hua Hin" description="Guides to the 12 main areas of Hua Hin, from the town centre to Pranburi and Sam Roi Yot, with property for sale in each.">
-  <div class="grid-3 areas-list">
-    {areas.map((a) => <AreaTile area={a} />)}
+<Base title="Areas of Hua Hin: Where to Buy | One Property Hua Hin" description="Guides to the 12 main areas of Hua Hin, from the town centre to Pranburi and Sam Roi Yot, with property for sale in each.">
+  <div class="wrap al">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Areas' }]} />
+    <header>
+      <p class="eyebrow">Where to live</p>
+      <h1>Areas of Hua Hin</h1>
+      <p>Twelve areas, from Cha-Am in the north to Sam Roi Yot in the south. Each guide covers daily life, the homes you will find and what to check before you buy. To compare the most popular ones side by side, see <a href="/guides/the-hua-hin-neighbourhood-master-guide/">the Hua Hin Neighbourhood Master Guide</a>.</p>
+    </header>
+    <div class="grid-3">{areas.map((a) => <AreaTile area={a} />)}</div>
   </div>
-</SimplePage>
-<style>.areas-list { margin-top: 32px; }</style>
+  <ContactCta heading="Not sure which area suits you?" text="Tell us how you want to live and we will suggest where to look." />
+</Base>
+<style>
+  .al { padding-top: 24px; padding-bottom: 40px; }
+  .al header { max-width: 820px; margin: 28px 0 36px; }
+  .al h1 { margin-bottom: 14px; }
+</style>

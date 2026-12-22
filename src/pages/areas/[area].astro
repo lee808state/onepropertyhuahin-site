@@ -1,27 +1,120 @@
 ---
-// Neighbourhood guide page: /areas/[area]/ (13 Dec 2026). Editorial text to be written.
-import SimplePage from '../../components/SimplePage.astro';
+// Area guide page: /areas/[area]/ (page pattern 13 Dec 2026, design 22 Dec 2026). Text in src/data/area-guides.ts.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ListingCard from '../../components/ListingCard.astro';
+import SwipeHint from '../../components/SwipeHint.astro';
+import AreaTile from '../../components/AreaTile.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
+import ContactCta from '../../components/ContactCta.astro';
 import { areas, types, areaBySlug } from '../../data/taxonomy';
+import { areaGuides } from '../../data/area-guides';
 import { allListings, hubExists, sortNewest } from '../../lib/content';
 import { guides } from '../../data/guides';
+
 export function getStaticPaths() { return areas.map((a) => ({ params: { area: a.slug }, props: { a } })); }
 const { a } = Astro.props;
+const g = areaGuides[a.slug];
+const photo = `/images/areas/${a.image}`;
 const latest = sortNewest(allListings().filter((l) => l.area === a.slug && l.deal === 'sale')).slice(0, 3);
-const groups = [
-  { heading: `Property in ${a.name}`, links: [
-    { label: `${a.name} properties for sale`, href: `/for-sale/${a.slug}/` },
-    { label: `${a.name} properties for rent`, href: `/for-rent/${a.slug}/` },
-    ...types.filter((t) => hubExists(`/for-sale/${t.slug}/${a.slug}/`)).map((t) => ({ label: `${t.name} for sale in ${a.name}`, href: `/for-sale/${t.slug}/${a.slug}/` })),
-  ] },
-  { heading: 'Nearby areas', links: a.nearby.map((s) => ({ label: `${areaBySlug(s)!.name} area guide`, href: `/areas/${s}/` })) },
-  { heading: 'Guides', links: [{ label: guides[1].title, href: `/guides/${guides[1].slug}/` }] },
-];
+const typeLinks = types.filter((t) => hubExists(`/for-sale/${t.slug}/${a.slug}/`)).map((t) => ({ label: `${t.name} for sale in ${a.name}`, href: `/for-sale/${t.slug}/${a.slug}/` }));
+const guideLinks = ['the-hua-hin-neighbourhood-master-guide', 'ultimate-hua-hin-property-guide', 'best-areas-hua-hin-retirees']
+  .map((slug) => guides.find((x) => x.slug === slug)!)
+  .map((x) => ({ label: x.title, href: `/guides/${x.slug}/` }));
 ---
-<SimplePage h1={`${a.name}, Hua Hin: area guide`} title={`${a.name} Area Guide: Living and Buying Property | One Property Hua Hin`} description={`What it is like to live in ${a.name}, Hua Hin: lifestyle, landmarks, prices and property for sale.`}
-  crumbs={[{ label: 'Home', href: '/' }, { label: 'Areas', href: '/areas/' }, { label: a.name }]}>
-  <p class="ph">Area guide text goes here: lifestyle, landmarks, price overview. Design for this page is still to agree.</p>
-  {latest.length > 0 && <><h2 style="margin-top:40px">Latest properties for sale in {a.name}</h2><div class="grid-3">{latest.map((l) => <ListingCard listing={l} />)}</div></>}
-  <RelatedLinks groups={groups} />
-</SimplePage>
+<Base title={`${a.name} Area Guide: Living and Buying Property | One Property Hua Hin`} description={`What it is like to live in ${a.name}: beaches, landmarks, types of home and what to check before you buy, from a local agent since 2009.`} image={`${photo}.webp`}>
+  <div class="wrap ag">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Areas', href: '/areas/' }, { label: a.name }]} />
+    <header class="ag-head">
+      <div>
+        <p class="eyebrow">Area guide</p>
+        <h1>{a.name}</h1>
+        <p class="ag-intro">{g.intro}</p>
+        <div class="ag-btns">
+          <a class="btn btn--accent" href={`/for-sale/${a.slug}/`}>{a.name} properties for sale</a>
+          <a class="btn btn--outline" href={`/for-rent/${a.slug}/`}>{a.name} properties for rent</a>
+        </div>
+      </div>
+      <img src={`${photo}-960.webp`} srcset={`${photo}-640.webp 640w, ${photo}-960.webp 960w`} sizes="(max-width: 900px) 100vw, 640px" width="960" height="640" alt={a.alt} fetchpriority="high" />
+    </header>
+
+    <dl class="ag-facts">
+      {g.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+    </dl>
+
+    <div class="ag-cols">
+      <div class="ag-text">
+        <section><h2>Living in {a.name}</h2>{g.life.map((p) => <p>{p}</p>)}</section>
+        <section><h2>Property in {a.name}</h2>{g.property.map((p) => <p>{p}</p>)}</section>
+      </div>
+      <aside class="ag-side">
+        <h2>Places to know</h2>
+        <ul>{g.landmarks.map((l) => <li>{l}</li>)}</ul>
+      </aside>
+    </div>
+
+    <div class="ag-weigh">
+      <section><h2>What people like</h2><ul class="yes">{g.likes.map((x) => <li>{x}</li>)}</ul></section>
+      <section><h2>What to consider</h2><ul>{g.consider.map((x) => <li>{x}</li>)}</ul></section>
+    </div>
+  </div>
+
+  {latest.length > 0 && (
+    <section class="section section--sand">
+      <div class="wrap">
+        <div class="section-head"><h2>Latest properties for sale in {a.name}</h2><a class="text-link" href={`/for-sale/${a.slug}/`}>All {a.name} properties for sale</a></div>
+        <div class="grid-3 swipe center-last">{latest.map((l) => <ListingCard listing={l} />)}</div>
+        {latest.length > 1 && <SwipeHint />}
+      </div>
+    </section>
+  )}
+
+  <section class="section ag-near">
+    <div class="wrap">
+      <h2>Areas near {a.name}</h2>
+      <div class="grid-3 swipe center-last">{a.nearby.map((s) => <AreaTile area={areaBySlug(s)} />)}</div>
+      <SwipeHint />
+      <RelatedLinks groups={[{ heading: `Homes in ${a.name}`, links: typeLinks }, { heading: 'Property guides', links: guideLinks }]} />
+    </div>
+  </section>
+
+  <ContactCta heading={`Looking for a home in ${a.name}?`} text="We reply within 24 hours." />
+</Base>
+
+<style>
+  .ag { padding-top: 24px; padding-bottom: 64px; }
+  .ag-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; margin: 28px 0 36px; }
+  .ag-head h1 { margin-bottom: 14px; }
+  .ag-head img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 18px; }
+  .ag-intro { font-size: 1.12rem; line-height: 1.7; max-width: 560px; }
+  .ag-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .ag-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px 32px; margin: 0; padding: 26px 32px; background: var(--sand-bg); border-top: 2px solid var(--accent); border-radius: 18px; }
+  .ag-facts dt { font-size: .82rem; color: var(--muted); margin-bottom: 4px; }
+  .ag-facts dd { margin: 0; font-weight: 500; }
+  .ag-cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 64px; align-items: start; margin: 52px 0; }
+  .ag-text section + section { margin-top: 36px; }
+  .ag-text p { line-height: 1.75; max-width: 760px; }
+  .ag-side { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 26px; background: #fff; }
+  .ag-side h2, .ag-weigh h2 { font-size: 1.3rem; margin-bottom: 12px; }
+  .ag-side ul, .ag-weigh ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ag-side li { padding-left: 18px; position: relative; }
+  .ag-side li::before { content: ''; position: absolute; left: 0; top: .6em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .ag-weigh { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .ag-weigh section { border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 30px; background: #fff; }
+  .ag-weigh li { position: relative; padding-left: 28px; }
+  .ag-weigh li::before { content: ''; position: absolute; left: 4px; top: .7em; width: 12px; height: 2px; background: var(--accent-dark); }
+  .ag-weigh .yes li::before { left: 6px; top: .25em; width: 6px; height: 11px; background: none; border: solid var(--accent-dark); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .ag-near { padding-bottom: 0; }
+  @media (max-width: 900px) {
+    .ag-head, .ag-cols { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .ag-head img { order: -1; }
+  }
+  @media (max-width: 640px) {
+    .ag { padding-bottom: 44px; }
+    .ag-btns .btn { flex: 1 1 100%; white-space: normal; }
+    .ag-facts { padding: 22px 20px; gap: 18px; }
+    .ag-cols { margin: 36px 0; }
+    .ag-weigh { grid-template-columns: 1fr; }
+    .ag-weigh section { padding: 22px 20px; }
+  }
+</style>

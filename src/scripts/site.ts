@@ -62,7 +62,7 @@ document.addEventListener('click', (e) => {
 export function getSaved(): string[] {
   try { return JSON.parse(localStorage.getItem('oph-saved') || '[]'); } catch { return []; }
 }
-function setSaved(refs: string[]) {
+export function setSaved(refs: string[]) {
   localStorage.setItem('oph-saved', JSON.stringify(refs));
   refreshSaved();
 }

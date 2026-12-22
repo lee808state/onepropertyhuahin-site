@@ -1,21 +1,86 @@
 ---
-// Saved properties, kept in this browser only (no login). Noindex, keeps its live URL.
-import SimplePage from '../components/SimplePage.astro';
+// Saved properties, kept in this browser only (no login). Noindex, keeps its live URL. Design 22 Dec 2026.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { ICON } from '../lib/card-contact';
 ---
-<SimplePage h1="Saved properties" title="Saved Properties | One Property Hua Hin" description="Properties you have saved on this device." noindex>
-  <p class="saved-note">Saved on this device only. Tap the heart on any property to add it here.</p>
-  <div class="grid-3 js-saved-grid"></div>
-</SimplePage>
+<Base title="Saved Properties | One Property Hua Hin" description="Properties you have saved on this device." noindex>
+  <div class="wrap sv">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Saved properties' }]} />
+    <header>
+      <p class="eyebrow">Your shortlist</p>
+      <h1>Saved properties</h1>
+      <p>Saved on this device only, with no account needed. Tap the heart on a property to add or remove it.</p>
+      <p class="sv-gone js-gone" role="status" hidden></p>
+    </header>
+
+    <div class="js-list" hidden>
+      <div class="sv-bar">
+        <p><strong class="js-total"></strong></p>
+        <div>
+          <a class="btn btn--accent js-ask-email" href="/contact-us/"><Fragment set:html={ICON.email} />Email us about these</a>
+          <a class="btn btn--outline js-ask-wa" href="/contact-us/" target="_blank" rel="noopener"><span class="sv-wa"><Fragment set:html={ICON.whatsapp} /></span>WhatsApp us about these</a>
+        </div>
+      </div>
+      <div class="grid-3 js-saved-grid"></div>
+    </div>
+
+    <div class="sv-empty js-empty" hidden>
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.4 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4C11.8 6.1 13.2 5 15.2 5c3.5 0 5.6 3.4 4.3 6.7C19.5 16.4 12 21 12 21z" /></svg>
+      <h2>No saved properties yet</h2>
+      <p>Tap the heart on any property and it will be kept here for you to compare or send to us.</p>
+      <div>
+        <a class="btn btn--accent" href="/for-sale/">Property for sale in Hua Hin</a>
+        <a class="btn btn--outline" href="/for-rent/">Property for rent in Hua Hin</a>
+      </div>
+    </div>
+  </div>
+</Base>
 <script>
   import { loadListings, cardHtml } from '../scripts/filters';
-  import { getSaved, applyCurrency, refreshSaved } from '../scripts/site';
-  async function draw() {
+  import { getSaved, setSaved, applyCurrency, applyUnits, refreshSaved } from '../scripts/site';
+  import { whatsappHref } from '../lib/card-contact';
+  import { site } from '../data/site';
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const all = await loadListings();
+
+  // Total, enquiry links and the empty message follow the hearts. A property un-saved here keeps its card
+  // until the page is left, so it can be saved again.
+  function update() {
     const saved = getSaved();
-    const all = await loadListings();
     const items = all.filter((l) => saved.includes(l.ref));
-    const grid = document.querySelector<HTMLElement>('.js-saved-grid')!;
-    grid.innerHTML = items.length ? items.map(cardHtml).join('') : '<p class="no-results">You have not saved any properties yet. <a href="/for-sale/">Browse property for sale in Hua Hin</a>.</p>';
-    applyCurrency(); refreshSaved();
+    $('.js-total').textContent = `${items.length} saved ${items.length === 1 ? 'property' : 'properties'}`;
+    const msg = `Hi, I'm interested in these properties:\n${items.map((l) => `${l.title} (ref ${l.ref}): ${site.url}${l.url}`).join('\n')}\nPlease send me more details.`;
+    $<HTMLAnchorElement>('.js-ask-email').href = `mailto:${site.email}?subject=${encodeURIComponent('Enquiry about my saved properties')}&body=${encodeURIComponent(msg)}`;
+    $<HTMLAnchorElement>('.js-ask-wa').href = whatsappHref(msg);
+    $('.sv-bar > div').hidden = !items.length;
   }
-  draw();
+
+  const saved = getSaved();
+  const items = all.filter((l) => saved.includes(l.ref));
+  const gone = all.length ? saved.length - items.length : 0;
+  if (gone) {
+    setSaved(items.map((l) => l.ref));
+    $('.js-gone').textContent = `${gone} saved ${gone === 1 ? 'property is' : 'properties are'} no longer available and ${gone === 1 ? 'has' : 'have'} been removed.`;
+    $('.js-gone').hidden = false;
+  }
+  $('.js-saved-grid').innerHTML = items.map(cardHtml).join('');
+  $(items.length ? '.js-list' : '.js-empty').hidden = false;
+  update(); applyCurrency(); applyUnits(); refreshSaved();
+  document.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-save]')) update(); });
 </script>
+<style>
+  .sv { padding-top: 24px; padding-bottom: 72px; min-height: 60vh; }
+  .sv header { max-width: 820px; margin: 28px 0 32px; }
+  .sv h1 { margin-bottom: 14px; }
+  .sv-gone { background: var(--sand-bg); border-radius: 12px; padding: 12px 18px; font-size: .9rem; }
+  .sv-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding: 20px 0 24px; }
+  .sv-bar p { margin: 0; }
+  .sv-bar > div:not([hidden]), .sv-empty div { display: flex; flex-wrap: wrap; gap: 10px; }
+  .sv-wa { display: flex; color: #25d366; }
+  .sv-empty { background: var(--sand-bg); border-radius: 20px; padding: 56px 24px; text-align: center; }
+  .sv-empty svg { color: var(--accent-dark); margin-bottom: 12px; }
+  .sv-empty p { max-width: 460px; margin: 0 auto 24px; }
+  .sv-empty div { justify-content: center; }
+  @media (max-width: 640px) { .sv-bar > div .btn, .sv-empty .btn { flex: 1 1 100%; } }
+</style>
