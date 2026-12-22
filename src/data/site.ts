@@ -57,7 +57,7 @@ export const menu = [
   { label: 'Developments', href: '/developments/' },
   { label: 'Guides', href: '/guides/' },
   { label: 'Sell', href: '/sell-a-property/' },
-  { label: 'About', href: '/about-lee-phillips/' },
+  { label: 'About', href: '/about-us/' },
   { label: 'Contact', href: '/contact-us/' },
 ];
 
