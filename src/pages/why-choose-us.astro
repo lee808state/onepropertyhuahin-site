@@ -1,6 +1,75 @@
 ---
-import SimplePage from '../components/SimplePage.astro';
+// Why choose us (Lee, 22 Dec 2026): wording from the previous site's page, in the new design.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { areaBySlug } from '../data/taxonomy';
+
+const photo = areaBySlug('hua-hin-center')!;
+const reasons = [
+  ['Local experts with real experience', 'With many years in the Hua Hin real estate market, we know every neighbourhood, every development, and what truly drives value. We don’t just sell property, we give honest advice based on deep local knowledge.'],
+  ['Multilingual team', 'We speak English, Thai, German, and French, making communication easy for both local and international clients. You’ll always feel understood and supported.'],
+  ['Full-service real estate agency', 'Whether you’re buying or selling, we provide complete support from start to finish. We assist with property viewings, valuations, marketing, contracts, legal steps, and ownership transfers.'],
+  ['Independent and unbiased', 'We’re not tied to any single developer or project. That means our recommendations are based entirely on what’s right for you, not what earns the highest commission.'],
+  ['Wide property portfolio', 'We offer everything from luxury villas and beachfront condos to land plots and new developments. Whether you’re a first-time buyer or seasoned investor, we’ll help you find the perfect match.'],
+  ['Trusted by foreign and Thai clients', 'Our transparent process, strong communication, and reliable service have made us a top choice for expats, retirees, and Thai buyers alike.'],
+  ['Professional marketing for sellers', 'If you’re selling, we offer high-quality listings, professional photos, strong online visibility, and access to a wide network of ready buyers, with no upfront fees.'],
+];
 ---
-<SimplePage h1="Why choose One Property Hua Hin" title="Why Choose Us | One Property Hua Hin" description="Why buyers choose an independent local agent in Hua Hin.">
-  <p class="ph">Page structure only. The design and wording for this page come next; the current text from the live site will be moved over.</p>
-</SimplePage>
+<Base
+  title="Why Choose Us | Independent Real Estate Agents in Hua Hin"
+  description="Discover why buyers and investors trust One Property Hua Hin. Independent advice, local expertise since 2009 and a multilingual team in Hua Hin real estate."
+>
+  <div class="wrap wc-top">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Why choose us' }]} />
+    <div class="wc-split">
+      <div>
+        <p class="eyebrow">Independent since 2009</p>
+        <h1>Why choose One Property Hua Hin?</h1>
+        <p>Choosing the right real estate agency is one of the most important decisions you’ll make when buying or selling property in Hua Hin.</p>
+        <p>At One Property Hua Hin, we stand out for our experience, integrity, and results-driven approach. Here’s why clients across Thailand and around the world continue to trust us.</p>
+      </div>
+      <img class="wc-photo" src={`/images/areas/${photo.image}-960.webp`} alt={photo.alt} width="960" height="640" fetchpriority="high" decoding="async" />
+    </div>
+  </div>
+
+  <section class="section section--sand">
+    <div class="wrap">
+      <h2 class="visually-hidden">Seven reasons to choose us</h2>
+      <ol class="wc-list">
+        {reasons.map(([h, t], i) => (
+          <li><div><h3>{h}</h3><p>{t}</p></div>{i === reasons.length - 1 && <a class="btn btn--dark" href="/sell-a-property/">Sell your property</a>}</li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <div class="wc-cta"><ContactCta heading="Let’s work together" text="Whether you’re making a lifestyle change, investing in your future, or selling a valued asset, we’re here to help with honesty, professionalism, and results you can rely on." /></div>
+</Base>
+
+<style>
+  .wc-top { padding-top: 24px; padding-bottom: 64px; }
+  .wc-split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-top: 28px; }
+  .wc-photo { width: 100%; height: 380px; object-fit: cover; border-radius: 18px; }
+  .wc-list { list-style: none; counter-reset: reason; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .wc-list li { counter-increment: reason; display: flex; align-items: flex-start; gap: 20px; background: #fff; border-radius: 14px; padding: 28px; box-shadow: 0 4px 18px rgba(0,0,0,.07); }
+  .wc-list li::before { content: counter(reason); flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--accent); border-radius: 50%; background: var(--sand-bg); font-family: var(--font-head); font-size: 1.2rem; }
+  .wc-list li:last-child { grid-column: 1 / -1; }
+  .wc-list li > div { flex: 1; }
+  .wc-list h3 { font-size: 1.3rem; }
+  .wc-list p { margin: 0; font-size: .95rem; color: #3d3d3d; }
+  .wc-list .btn { align-self: center; }
+  .wc-cta { padding-top: 40px; }
+  @media (max-width: 860px) {
+    .wc-split, .wc-list { grid-template-columns: 1fr; }
+    .wc-split { gap: 28px; }
+    .wc-photo { height: 260px; }
+  }
+  @media (max-width: 640px) {
+    .wc-top { padding-bottom: 44px; }
+    .wc-list { gap: 14px; }
+    .wc-list li { gap: 16px; padding: 22px 18px; }
+    .wc-list li:last-child { flex-wrap: wrap; }
+    .wc-list .btn { width: 100%; }
+  }
+</style>

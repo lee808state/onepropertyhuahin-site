@@ -1,6 +1,40 @@
 ---
-import SimplePage from '../components/SimplePage.astro';
+// FAQs (Lee, 22 Dec 2026): questions and answers from the previous site, in the new design.
+import TopicPage from '../components/TopicPage.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { faqs } from '../data/faqs';
+
+const id = (s: string) => s.toLowerCase().replace(/ /g, '-');
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.flatMap((t) => t.items).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
 ---
-<SimplePage h1="Frequently asked questions" title="FAQs | One Property Hua Hin" description="Answers to common questions about buying property in Hua Hin.">
-  <p class="ph">Page structure only. The design and wording for this page come next; the current text from the live site will be moved over.</p>
-</SimplePage>
+<TopicPage
+  title="Hua Hin Property FAQs | Buying & Selling Questions Answered"
+  description="Answers to the most common questions about buying and selling property in Hua Hin. Expert advice on Thai ownership laws, costs, legal process and more."
+  h1="Frequently asked questions"
+  eyebrow="Help and advice"
+  topics={faqs.map((t) => ({ id: id(t.topic), label: t.topic }))}
+  schema={[schema]}
+>
+  <p slot="intro">Common questions about buying property in Hua Hin, living here, and working with us.</p>
+  {faqs.map((t) => (
+    <section id={id(t.topic)}>
+      <h2>{t.topic}</h2>
+      {t.items.map((f, i) => <details class="faq" open={i === 0}><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>)}
+    </section>
+  ))}
+  <ContactCta slot="after" heading="Still have questions?" text="If you didn’t find the answer you were looking for, contact us. Our team is happy to help." />
+</TopicPage>
+<style>
+  .faq { background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .faq + .faq { margin-top: 10px; }
+  .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 20px; cursor: pointer; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ''; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0; border: solid var(--accent-dark); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .faq[open] summary::after { margin-top: 5px; transform: rotate(225deg); }
+  .faq h3 { margin: 0; font-family: var(--font-body); font-size: 1rem; font-weight: 500; line-height: 1.4; }
+  .faq p { margin: 0; padding: 0 20px 20px; color: #3d3d3d; }
+</style>

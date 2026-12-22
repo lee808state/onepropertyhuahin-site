@@ -1,0 +1,45 @@
+---
+// Text page with a topic menu down the side (FAQs, Privacy, Terms). Each topic links to the section with that id.
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+interface Props { title: string; description: string; h1: string; eyebrow: string; topics: { id: string; label: string }[]; schema?: object[] }
+const { title, description, h1, eyebrow, topics, schema } = Astro.props;
+---
+<Base title={title} description={description} schema={schema}>
+  <div class="wrap tp">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: h1 }]} />
+    <header class="tp-head">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1>{h1}</h1>
+      <slot name="intro" />
+    </header>
+    <div class="tp-cols">
+      <nav class="tp-nav" aria-label="On this page">
+        <h2>On this page</h2>
+        <ul>{topics.map((t) => <li><a href={`#${t.id}`}>{t.label}</a></li>)}</ul>
+      </nav>
+      <div class="tp-body"><slot /></div>
+    </div>
+  </div>
+  <slot name="after" />
+</Base>
+<style>
+  .tp { padding-top: 24px; padding-bottom: 64px; }
+  .tp-head { max-width: 820px; margin: 28px 0 36px; }
+  .tp-head h1 { margin-bottom: 14px; }
+  .tp-cols { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 56px; align-items: start; }
+  .tp-nav { position: sticky; top: 100px; background: var(--sand-bg); border-top: 2px solid var(--accent); border-radius: 18px; padding: 24px 26px; }
+  .tp-nav h2 { font-size: 1.3rem; margin-bottom: 12px; }
+  .tp-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: .92rem; }
+  .tp-nav a { text-decoration: none; }
+  .tp-nav a:hover { text-decoration: underline; }
+  .tp-body { max-width: 860px; }
+  .tp-body :global(section) { scroll-margin-top: 100px; }
+  .tp-body :global(section + section) { margin-top: 40px; }
+  .tp-body :global(h2) { font-size: 1.5rem; }
+  .tp-body :global(p), .tp-body :global(li) { line-height: 1.7; }
+  @media (max-width: 900px) {
+    .tp-cols { grid-template-columns: 1fr; gap: 32px; }
+    .tp-nav { position: static; }
+  }
+</style>
