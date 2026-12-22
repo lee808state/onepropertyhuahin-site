@@ -1,7 +1,7 @@
 ---
 title: "Freehold vs Leasehold Property in Hua Hin (What Foreign Buyers Must Know)"
-seoTitle: "Freehold vs Leasehold Hua Hin: 2026 Foreign Buyer’s Guide"
-description: "Confused by Thai property law? Get the 2026 facts on Freehold vs Leasehold in Hua Hin. Includes Sap-Ing-Sith updates, 90-year lease myths, and the latest legal reality."
+seoTitle: "Freehold vs Leasehold Hua Hin: 2027 Foreign Buyer’s Guide"
+description: "Confused by Thai property law? Get the 2027 facts on Freehold vs Leasehold in Hua Hin. Includes Sap-Ing-Sith updates, 90-year lease myths, and the latest legal reality."
 publishedAt: 2026-02-05
 updatedAt: 2026-02-21
 ---
@@ -11,7 +11,7 @@ The answer is rarely a straight yes or no. Property ownership in Thailand depend
 
 After more than 15 years working full-time in the Hua Hin property market, most ownership issues I see are not caused by bad intentions, but by misunderstandings, outdated advice, or assumptions made before proper legal guidance is taken.
 
-This guide explains the real differences between freehold and leasehold property in Hua Hin, what is legally possible in 2026, and which ownership structures genuinely make sense for foreign buyers. This is factual, experience-based information — not a sales pitch.
+This guide explains the real differences between freehold and leasehold property in Hua Hin, what is legally possible in 2027, and which ownership structures genuinely make sense for foreign buyers. This is factual, experience-based information — not a sales pitch.
 
 ## Understanding Freehold Ownership in Thailand
 
@@ -31,7 +31,7 @@ A very common scenario in Hua Hin involves mixed-nationality couples, where the 
 
 The choice between a modern new build or an older resale home often determines which ownership structures are realistically available. For a full comparison, see our guide to [new build vs resale houses and villas in Hua Hin](/guides/new-build-vs-resale-houses-villas-hua-hin/).
 
-## How Leasehold Ownership Works (2026 Reality)
+## How Leasehold Ownership Works (2027 Reality)
 
 Leasehold ownership remains one of the most common and practical options available to foreign buyers in Hua Hin. A lease can be registered at the Land Office for a maximum of 30 years and is legally enforceable during that term.
 
@@ -39,9 +39,9 @@ A properly structured lease should clearly state transfer rights, renewal expect
 
 In certain cases, reputable developers will allow a leasehold property to be converted to freehold if the buyer later sells to a Thai purchaser, or if ownership laws change in the future. This depends entirely on the developer and must be confirmed in writing.
 
-### Are 99-Year Leases Legal in 2026?
+### Are 99-Year Leases Legal in 2027?
 
-No. Although 99-year leases have been widely discussed in the media, they remain a proposal only. As of 2026, the maximum legally enforceable registered lease term in Thailand remains 30 years. Any longer-term security must be achieved through renegotiation at the end of the lease or via alternative legal structures.
+No. Although 99-year leases have been widely discussed in the media, they remain a proposal only. As of 2027, the maximum legally enforceable registered lease term in Thailand remains 30 years. Any longer-term security must be achieved through renegotiation at the end of the lease or via alternative legal structures.
 
 It is also important to confirm whether the lease applies only to the land or to both the land and the house. Some developments lease both, which provides far less protection than owning the building structure separately. I do not recommend lease structures where the buyer does not own the house.
 
@@ -65,7 +65,7 @@ In Hua Hin, this structure is most commonly used by retirees or foreigners marri
 
 The key limitation is that Usufruct is a personal right. It is not inheritable, and once the holder passes away, the right ends immediately. For buyers planning long-term family legacy, other structures such as Sap-Ing-Sith or structured leasehold are usually more appropriate.
 
-## Sap-Ing-Sith: The Modern 2026 Alternative
+## Sap-Ing-Sith: The Modern 2027 Alternative
 
 Sap-Ing-Sith (Right Over Leased Asset) is one of the most important ownership developments available to foreign buyers in recent years.
 
@@ -95,7 +95,7 @@ Company ownership also involves recurring costs such as accounting, compliance, 
 
 Be extremely cautious of marketing that promises a guaranteed 90-year lease signed at the start. Following Supreme Court Ruling 4655/2566, pre-agreed automatic renewals signed alongside the initial lease have been ruled unenforceable.
 
-In 2026, long-term security must be achieved through genuine renegotiation at the end of the lease term or by using alternative legal structures such as Sap-Ing-Sith.
+In 2027, long-term security must be achieved through genuine renegotiation at the end of the lease term or by using alternative legal structures such as Sap-Ing-Sith.
 
 ### Can Leasehold Villas Be Resold in Hua Hin?
 
@@ -111,13 +111,13 @@ This article is written from real-world experience as a Hua Hin property agent, 
 
 Foreigners cannot own land freehold in Thailand in their own name. However, many properties advertised as “freehold” are legally owned by Thai nationals, mixed-nationality couples, or structured so the foreigner owns the building while the land remains in a Thai name. The exact structure must always be confirmed at the Land Office.
 
-### Is leasehold property safe to buy in Hua Hin in 2026?
+### Is leasehold property safe to buy in Hua Hin in 2027?
 
 Yes, leasehold can be safe when structured correctly and registered at the Land Office. A registered lease provides legal protection for up to 30 years. Long-term security depends on developer reputation, renewal terms, and whether additional rights such as Superficies or Sap-Ing-Sith are used.
 
 ### Are 90-year leases (30+30+30) legally enforceable in Thailand?
 
-No. As of 2026, automatic 90-year lease renewals signed at the start of a contract are not legally enforceable following Supreme Court Ruling 4655/2566. Any extension beyond the initial 30-year term requires a new negotiation or an alternative legal structure.
+No. As of 2027, automatic 90-year lease renewals signed at the start of a contract are not legally enforceable following Supreme Court Ruling 4655/2566. Any extension beyond the initial 30-year term requires a new negotiation or an alternative legal structure.
 
 ### Can a leasehold villa be resold in Hua Hin?
 

@@ -1,7 +1,6 @@
 ---
 // Property guide page (Lee, 22 Dec 2026). The topic menu is made from the guide's main headings.
 import { getCollection, render } from 'astro:content';
-import SimplePage from '../../components/SimplePage.astro';
 import TopicPage from '../../components/TopicPage.astro';
 import GuideCard from '../../components/GuideCard.astro';
 import SwipeHint from '../../components/SwipeHint.astro';
@@ -12,11 +11,11 @@ import { businessId, leeId, site } from '../../data/site';
 
 export async function getStaticPaths() {
   const texts = await getCollection('guides');
-  return guides.map((g) => ({ params: { slug: g.slug }, props: { g, entry: texts.find((t) => t.id === g.slug) } }));
+  return guides.map((g) => ({ params: { slug: g.slug }, props: { g, entry: texts.find((t) => t.id === g.slug)! } }));
 }
 const { g, entry } = Astro.props;
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Guides', href: '/guides/' }, { label: g.title }];
-const { Content, headings } = entry ? await render(entry) : { Content: null, headings: [] };
+const { Content, headings } = await render(entry);
 const topics = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text }));
 const image = g.image && `/images/guides/${g.image}-large.webp`;
 const day = (d: Date) => d.toISOString().slice(0, 10);
@@ -25,7 +24,7 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
 const others = guides.filter((o) => o.slug !== g.slug);
 const related = [...others.filter((o) => o.topic === g.topic), ...others.filter((o) => o.topic !== g.topic)].slice(0, 3);
 
-const schema = entry && {
+const schema = {
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: entry.data.title,
@@ -38,26 +37,20 @@ const schema = entry && {
   publisher: { '@type': 'RealEstateAgent', '@id': businessId, name: site.name },
 };
 ---
-{entry && Content ? (
-  <TopicPage title={entry.data.seoTitle} description={entry.data.description} h1={entry.data.title} eyebrow={g.topic} topics={topics} crumbs={crumbs} schema={[schema!]} image={image} ogType="article">
-    <p slot="intro" class="g-by">By <a href="/about-lee-phillips/">Lee Phillips</a> · Updated {entry.data.updatedAt.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p>
-    {image && <img slot="photo" class="g-photo" src={image} width="1200" height="800" alt={g.alt} fetchpriority="high" />}
-    <div class="g-text"><Content /></div>
-    <AuthorBox />
-    <Fragment slot="after">
-      <section class="wrap g-more">
-        <div class="section-head"><h2>More property guides</h2><a class="text-link" href="/guides/">All Hua Hin property guides</a></div>
-        <div class="grid-3 swipe center-last">{related.map((o) => <GuideCard guide={o} />)}</div>
-        <SwipeHint />
-      </section>
-      <ContactCta heading="Questions about buying in Hua Hin?" text="We reply within 24 hours." />
-    </Fragment>
-  </TopicPage>
-) : (
-  <SimplePage h1={g.title} title={`${g.title} | One Property Hua Hin`} description={`${g.title}: a guide from One Property Hua Hin.`} crumbs={crumbs}>
-    <p class="ph">The text of this guide is still to be added.</p>
-  </SimplePage>
-)}
+<TopicPage title={entry.data.seoTitle} description={entry.data.description} h1={entry.data.title} eyebrow={g.topic} topics={topics} crumbs={crumbs} schema={[schema]} image={image} ogType="article">
+  <p slot="intro" class="g-by">By <a href="/about-lee-phillips/">Lee Phillips</a> · Updated {entry.data.updatedAt.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</p>
+  {image && <img slot="photo" class="g-photo" src={image} width="1200" height="800" alt={g.alt} fetchpriority="high" />}
+  <div class="g-text"><Content /></div>
+  <AuthorBox />
+  <Fragment slot="after">
+    <section class="wrap g-more">
+      <div class="section-head"><h2>More property guides</h2><a class="text-link" href="/guides/">All Hua Hin property guides</a></div>
+      <div class="grid-3 swipe center-last">{related.map((o) => <GuideCard guide={o} />)}</div>
+      <SwipeHint />
+    </section>
+    <ContactCta heading="Questions about buying in Hua Hin?" text="We reply within 24 hours." />
+  </Fragment>
+</TopicPage>
 <style>
   .g-by { font-size: .88rem; color: var(--muted); }
   .g-photo { width: 100%; height: clamp(220px, 34vw, 460px); object-fit: cover; border-radius: 18px; margin-bottom: 44px; }
