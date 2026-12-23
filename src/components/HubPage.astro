@@ -127,7 +127,7 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
 </Base>
 
 <script>
-  import { loadListings, matches, readForm, writeForm, syncFormMode, render, type Criteria } from '../scripts/filters';
+  import { loadListings, matches, readForm, readSearch, writeForm, render, type Criteria } from '../scripts/filters';
   const grid = document.querySelector<HTMLElement>('.js-results')!;
   const row = document.querySelector<HTMLFormElement>('.js-search-row')!;
   const dialog = document.querySelector<HTMLDialogElement>('#filters')!;
@@ -135,7 +135,7 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
   const sortSel = document.querySelector<HTMLSelectElement>('.js-sort')!;
   const preset: Partial<Criteria> = JSON.parse(grid.dataset.criteria!);
   writeForm(form, preset);
-  let filtered = false;
+  let current: Criteria = { ...readForm(form), ...preset };
 
   async function run(c: Criteria) {
     const all = await loadListings();
@@ -144,42 +144,24 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
     document.querySelector('.js-count')!.textContent = String(hits.length);
     document.querySelector('.js-count-label')!.textContent = hits.length === 1 ? 'property' : 'properties';
     document.querySelector<HTMLElement>('.js-pager')!.hidden = true;
-    filtered = true;
+    current = c;
     sessionStorage.setItem('oph-results', JSON.stringify({ path: location.pathname, c }));
   }
-  function fromRow(): Criteria {
-    const fd = new FormData(row);
-    const s = (k: string) => String(fd.get(k) || '');
-    const n = (k: string) => (s(k) ? Number(s(k)) : undefined);
-    writeForm(form, { deal: s('deal'), types: s('type') ? [s('type')] : [], areas: s('area') ? [s('area')] : [], minPrice: n('minPrice'), maxPrice: n('maxPrice'), beds: n('beds') });
-    return readForm(form, { q: s('q').trim() });
-  }
   // Keep the search card in step with the pop-up or a homepage search.
-  function toRow(c: Partial<Criteria>) {
-    const set = (k: string, v: string) => ((row.elements.namedItem(k) as HTMLInputElement | RadioNodeList).value = v);
-    if (c.deal) set('deal', c.deal);
-    set('type', c.types?.length === 1 ? c.types[0] : '');
-    set('area', c.areas?.length === 1 ? c.areas[0] : '');
-    set('minPrice', c.minPrice ? String(c.minPrice) : '');
-    set('maxPrice', c.maxPrice ? String(c.maxPrice) : '');
-    set('beds', c.beds ? String(c.beds) : '');
+  function toRow({ q, deal, types, areas, minPrice, maxPrice, beds }: Criteria) {
+    (row.elements.namedItem('q') as HTMLInputElement).value = q;
+    const one = (list: string[]) => (list.length === 1 ? list : []);
+    writeForm(row, { deal, types: one(types), areas: one(areas), minPrice, maxPrice, beds });
   }
-  row.addEventListener('submit', (e) => { e.preventDefault(); run(fromRow()); });
-  document.querySelector('.js-open-filters')!.addEventListener('click', () => { fromRow(); dialog.showModal(); });
+  row.addEventListener('submit', (e) => { e.preventDefault(); run(readSearch(row, form)); });
+  document.querySelector('.js-open-filters')!.addEventListener('click', () => { readSearch(row, form); dialog.showModal(); });
   dialog.querySelector('.js-fm-close')!.addEventListener('click', () => dialog.close());
-  form.addEventListener('change', () => syncFormMode(form));
-  form.addEventListener('reset', () => setTimeout(() => syncFormMode(form)));
   form.addEventListener('submit', () => {
-    const c = readForm(form, { q: String(new FormData(row).get('q') || '').trim() });
+    const c = readForm(form, { q: readForm(row).q });
     toRow(c);
     run(c);
   });
-  sortSel.addEventListener('change', async () => {
-    if (!filtered) {
-      // sort the current hub's full list, not only this page
-      await run(readForm(form, { q: '' }));
-    } else run(readForm(form, { q: String(new FormData(row).get('q') || '').trim() }));
-  });
+  sortSel.addEventListener('change', () => run(current));
   // A search started on the homepage arrives here without changing the address.
   // "Back to search results" on a listing page (or the browser's back button) brings the same search back.
   const last = JSON.parse(sessionStorage.getItem('oph-results') || 'null');
@@ -189,7 +171,6 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
   const handoff = sessionStorage.getItem('oph-search');
   if (!handoff && returning && last?.path === location.pathname && last.c) {
     writeForm(form, last.c);
-    (row.elements.namedItem('q') as HTMLInputElement).value = last.c.q || '';
     toRow(last.c);
     run(last.c);
   } else if (!handoff) sessionStorage.setItem('oph-results', JSON.stringify({ path: location.pathname }));
@@ -197,9 +178,8 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
     sessionStorage.removeItem('oph-search');
     const c = JSON.parse(handoff);
     writeForm(form, c);
-    (row.elements.namedItem('q') as HTMLInputElement).value = c.q || '';
     toRow(c);
-    run(readForm(form, { q: c.q || '' }));
+    run(c);
   }
   // Grid, list and map views
   document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) =>

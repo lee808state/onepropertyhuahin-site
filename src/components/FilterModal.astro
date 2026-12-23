@@ -1,6 +1,9 @@
 ---
 // "All filters" pop-up, modelled on the approved Lazudi-style board I (18 Dec 2026).
-import { areas, types, features, priceSteps as prices, rentSteps as rents } from '../data/taxonomy';
+// Rentals show a shorter version (Lee, 23 Dec 2026): anything marked data-sale is for buyers only.
+import { areas, saleTypes, rentTypes, features, rentFeatures, priceSteps, rentSteps, stepLabel } from '../data/taxonomy';
+const forSale = (rentToo: boolean) => (rentToo ? {} : { 'data-sale': '' });
+const rentSlugs: string[] = rentTypes.map((t) => t.slug);
 ---
 <dialog class="fm" id="filters" aria-labelledby="fm-title">
   <form method="dialog" class="fm-form js-filter-form">
@@ -15,7 +18,7 @@ import { areas, types, features, priceSteps as prices, rentSteps as rents } from
       </div>
 
       <fieldset><legend>Property type</legend>
-        <div class="fm-ticks cols-2">{types.map((t) => <label><input type="checkbox" name="type" value={t.slug} /> {t.cardLabel}</label>)}</div>
+        <div class="fm-ticks cols-2">{saleTypes.map((t) => <label {...forSale(rentSlugs.includes(t.slug))}><input type="checkbox" name="type" value={t.slug} {...forSale(rentSlugs.includes(t.slug))} /> {t.cardLabel}</label>)}</div>
       </fieldset>
 
       <fieldset><legend>Area</legend>
@@ -24,9 +27,13 @@ import { areas, types, features, priceSteps as prices, rentSteps as rents } from
 
       <fieldset><legend>Price (THB)</legend>
         <div class="fm-range">
-          <select name="minPrice" aria-label="Minimum price"><option value="">Min</option>{prices.map((p) => <option value={p} data-sale>{p.toLocaleString('en-US')}</option>)}{rents.map((p) => <option value={p} data-rent hidden>{p.toLocaleString('en-US')} / month</option>)}</select>
-          <span>to</span>
-          <select name="maxPrice" aria-label="Maximum price"><option value="">Max</option>{prices.map((p) => <option value={p} data-sale>{p.toLocaleString('en-US')}</option>)}{rents.map((p) => <option value={p} data-rent hidden>{p.toLocaleString('en-US')} / month</option>)}</select>
+          {[{ name: 'minPrice', label: 'Minimum price', any: 'Min' }, { name: 'maxPrice', label: 'Maximum price', any: 'Max' }].map((f, i) => (
+            <Fragment>
+              {i === 1 && <span>to</span>}
+              <select name={f.name} aria-label={f.label} data-sale><option value="">{f.any}</option>{priceSteps.map((p) => <option value={p}>{stepLabel(p, priceSteps)}</option>)}</select>
+              <select name={f.name} aria-label={`${f.label} per month`} data-rent hidden disabled><option value="">{f.any}</option>{rentSteps.map((p) => <option value={p}>{stepLabel(p, rentSteps)} / month</option>)}</select>
+            </Fragment>
+          ))}
         </div>
       </fieldset>
 
@@ -39,16 +46,15 @@ import { areas, types, features, priceSteps as prices, rentSteps as rents } from
         <div class="fm-strip">{['Any', '1', '2', '3', '4', '5+'].map((b, i) => <label><input type="radio" name="baths" value={i === 0 ? '' : b.replace('+', '')} checked={i === 0} /><span>{b}</span></label>)}</div>
       </fieldset>
 
-      <fieldset><legend>Living area (sqm)</legend>
+      <fieldset data-sale><legend>Living area (sqm)</legend>
         <div class="fm-range"><input name="minLiving" inputmode="numeric" placeholder="Min" aria-label="Minimum living area" /><span>to</span><input name="maxLiving" inputmode="numeric" placeholder="Max" aria-label="Maximum living area" /></div>
       </fieldset>
-      <fieldset><legend>Land area (sqm)</legend>
+      <fieldset data-sale><legend>Land area (sqm)</legend>
         <div class="fm-range"><input name="minLand" inputmode="numeric" placeholder="Min" aria-label="Minimum land area" /><span>to</span><input name="maxLand" inputmode="numeric" placeholder="Max" aria-label="Maximum land area" /></div>
       </fieldset>
 
-      <fieldset><legend>Listing type</legend>
+      <fieldset data-sale><legend>Listing type</legend>
         <div class="fm-ticks cols-3">
-          <label><input type="checkbox" name="listing" value="newDevelopment" /> New development</label>
           <label><input type="checkbox" name="listing" value="resale" /> Resale</label>
           <label><input type="checkbox" name="listing" value="reduced" /> Reduced price</label>
           <label><input type="checkbox" name="listing" value="exclusive" /> Exclusive</label>
@@ -58,10 +64,10 @@ import { areas, types, features, priceSteps as prices, rentSteps as rents } from
       </fieldset>
 
       <fieldset><legend>Features</legend>
-        <div class="fm-ticks cols-3">{features.map((f) => <label><input type="checkbox" name="feature" value={f} /> {f}</label>)}</div>
+        <div class="fm-ticks cols-3">{features.map((f) => <label {...forSale(rentFeatures.includes(f))}><input type="checkbox" name="feature" value={f} {...forSale(rentFeatures.includes(f))} /> {f}</label>)}</div>
       </fieldset>
 
-      <fieldset><legend>Ownership</legend>
+      <fieldset data-sale><legend>Ownership</legend>
         <div class="fm-ticks cols-3">
           {['Freehold', 'Leasehold', 'Foreign quota', 'Local quota', 'Local company', 'Overseas company'].map((o) => <label><input type="checkbox" name="ownership" value={o} /> {o}</label>)}
         </div>
@@ -73,6 +79,16 @@ import { areas, types, features, priceSteps as prices, rentSteps as rents } from
     </footer>
   </form>
 </dialog>
+<script>
+  import { syncFormMode, writeForm } from '../scripts/filters';
+  const form = document.querySelector<HTMLFormElement>('.js-filter-form')!;
+  form.addEventListener('change', () => syncFormMode(form));
+  // "Clear all" empties the filters but stays on sale or rent.
+  form.addEventListener('reset', () => {
+    const deal = String(new FormData(form).get('deal'));
+    setTimeout(() => writeForm(form, { deal }));
+  });
+</script>
 <style>
   .fm { width: min(720px, calc(100vw - 24px)); max-height: min(86vh, 860px); padding: 0; border: 0; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
   .fm::backdrop { background: rgba(20,20,20,.45); }
@@ -85,14 +101,14 @@ import { areas, types, features, priceSteps as prices, rentSteps as rents } from
   .fm-deal input, .fm-strip input { position: absolute; opacity: 0; pointer-events: none; }
   .fm-deal span { display: block; text-align: center; padding: 10px; border-radius: 9px; font-weight: 600; cursor: pointer; }
   .fm-deal input:checked + span { background: var(--accent); }
-  fieldset { border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 18px 0; }
+  fieldset { min-width: 0; border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 18px 0; }
   legend { font-weight: 600; padding: 0; margin-bottom: 10px; float: left; width: 100%; }
   .fm-ticks { display: grid; gap: 10px 16px; font-size: .9rem; clear: both; }
   .fm-ticks.cols-2 { grid-template-columns: repeat(2, 1fr); }
   .fm-ticks.cols-3 { grid-template-columns: repeat(3, 1fr); }
   .fm-ticks input { accent-color: var(--accent-dark); width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
   .fm-range { display: flex; align-items: center; gap: 10px; clear: both; }
-  .fm-range select, .fm-range input { flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 11px 16px; font: inherit; background: #fff; }
+  .fm-range select, .fm-range input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 999px; padding: 11px 16px; font: inherit; background: #fff; }
   .fm-strip { display: flex; clear: both; }
   .fm-strip label { flex: 1; position: relative; }
   .fm-strip span { display: block; text-align: center; padding: 10px 0; border: 1px solid var(--line); margin-left: -1px; cursor: pointer; font-size: .9rem; }

@@ -36,6 +36,7 @@ const robots = staging || noindex ? 'noindex, nofollow' : 'index, follow';
     <meta property="og:url" content={canonical} />
     {image && <meta property="og:image" content={new URL(image, site.url).href} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
   </head>
   <body>

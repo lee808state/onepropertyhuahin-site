@@ -9,6 +9,8 @@ export const site = {
   email: 'sales@onepropertyhuahin.com',
   whatsapp: 'https://api.whatsapp.com/send/?phone=66904059016&text=Hello+One+Property+Hua+Hin',
   line: 'https://line.me/ti/p/~leephillips',
+  // Our Google reviews: the same link as the current site, without its tracking codes.
+  googleReviews: 'https://www.google.com/search?q=Property+Solutions+Hua+Hin+Reviews&si=AMgyJEuzsz2NflaaWzrzdpjxXXRaJ2hfdMsbe_mSWso6src8s9GJyROC3MJiI073LlHOQmb3zMcajFIhyZY6pqYNGuamEqwb3uezcff874yGLmvVIS37A2TJfYg54ndI-QlYt0BnyI47nV7wo6zIMntGSurALSMfOw%3D%3D',
   address: {
     street: '645/22 Moo.1',
     locality: 'Thap Thai, Hua Hin District',

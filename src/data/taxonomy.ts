@@ -46,6 +46,19 @@ export const features = [
 export const areaBySlug = (s: string) => areas.find((a) => a.slug === s);
 export const typeBySlug = (s: string) => types.find((t) => t.slug === s);
 
+// Search options (Lee, 23 Dec 2026). Buying: every type plus new developments. Renting: villas and condos only.
+export const newDevelopments = { slug: 'new-developments', name: 'New developments', cardLabel: 'New developments' };
+export const saleTypes = [...types, newDevelopments];
+export const rentTypes = types.filter((t) => t.slug === 'villas' || t.slug === 'condos');
+export const rentFeatures = ['Private pool', 'Sea view', 'Beachfront', 'Pet-friendly', 'Parking', 'Gated community (Moo Baan)'];
+
 // Price steps for search fields and filters: sale prices in THB, rents per month.
-export const priceSteps = [1000000, 2000000, 3000000, 5000000, 7500000, 10000000, 15000000, 20000000, 30000000];
-export const rentSteps = [10000, 20000, 30000, 50000, 75000, 100000];
+// The last step is shown with a "+" and has no upper limit.
+const ladder = (start: number, ...runs: [step: number, upTo: number][]) =>
+  runs.reduce((list, [step, upTo]) => {
+    while (list.at(-1)! < upTo) list.push(list.at(-1)! + step);
+    return list;
+  }, [start]);
+export const priceSteps = ladder(1_500_000, [500_000, 7_000_000], [1_000_000, 20_000_000], [5_000_000, 50_000_000], [10_000_000, 100_000_000], [25_000_000, 200_000_000]);
+export const rentSteps = ladder(20_000, [10_000, 100_000], [25_000, 150_000]);
+export const stepLabel = (p: number, steps: number[]) => p.toLocaleString('en-US') + (p === steps.at(-1) ? '+' : '');

@@ -8,21 +8,22 @@ import FilterModal from '../components/FilterModal.astro';
 import { allListings } from '../lib/content';
 import AreaTile from '../components/AreaTile.astro';
 import SearchBox from '../components/SearchBox.astro';
-import { homepageAreas, types, areaBySlug, developmentsTile } from '../data/taxonomy';
+import { homepageAreas, types, rentTypes, areaBySlug, developmentsTile } from '../data/taxonomy';
 import GuideCard from '../components/GuideCard.astro';
 import { guides, reviews, whyChoose } from '../data/guides';
-import { agentSchema } from '../data/site';
+import { agentSchema, site } from '../data/site';
 
 const featured = allListings().filter((l) => l.featured);
 const tiles = homepageAreas.map((s) => areaBySlug(s)!);
 // Homepage type tiles in Lee's order (21 Dec 2026): villas, condos, new developments, land, townhouses.
 const typeTile = (slug: string) => {
   const t = types.find((x) => x.slug === slug)!;
-  return { name: t.name, image: t.image, alt: t.alt, buy: `/for-sale/${t.slug}/`, rent: `/for-rent/${t.slug}/`, sr: t.plural, rentSr: t.plural };
+  // Only villas and condos have a Rent link (Lee, 23 Dec 2026).
+  return { name: t.name, image: t.image, alt: t.alt, buy: `/for-sale/${t.slug}/`, rent: rentTypes.includes(t) ? `/for-rent/${t.slug}/` : undefined, sr: t.plural };
 };
 const typeTiles = [
   typeTile('villas'), typeTile('condos'),
-  { name: 'New developments', ...developmentsTile, buy: '/developments/', rent: '/for-rent/', sr: 'new developments', rentSr: 'property' },
+  { name: 'New developments', ...developmentsTile, buy: '/developments/', rent: undefined, sr: 'new developments' },
   typeTile('land'), typeTile('townhouses'),
 ];
 const homeGuides = guides.filter((g) => g.homepage).slice(0, 3);
@@ -77,7 +78,7 @@ const homeGuides = guides.filter((g) => g.homepage).slice(0, 3);
         {typeTiles.map((t) => (
           <div class="type-tile">
             <img class="type-photo" src={`/images/types/${t.image}.webp`} width="640" height="427" alt={t.alt} loading="lazy" decoding="async" />
-            <div class="type-row"><strong>{t.name}</strong><span><a href={t.buy}>Buy<span class="visually-hidden"> {t.sr}</span></a> · <a href={t.rent}>Rent<span class="visually-hidden"> {t.rentSr}</span></a></span></div>
+            <div class="type-row"><strong>{t.name}</strong><span><a href={t.buy}>Buy<span class="visually-hidden"> {t.sr}</span></a>{t.rent && <> · <a href={t.rent}>Rent<span class="visually-hidden"> {t.sr}</span></a></>}</span></div>
           </div>
         ))}
       </div>
@@ -110,6 +111,7 @@ const homeGuides = guides.filter((g) => g.homepage).slice(0, 3);
         ))}
       </div>
       <SwipeHint />
+      <p class="reviews-more"><a class="btn btn--accent btn--square" href={site.googleReviews} target="_blank" rel="noopener">See all our Google reviews</a></p>
     </div>
   </section>
 
@@ -128,30 +130,19 @@ const homeGuides = guides.filter((g) => g.homepage).slice(0, 3);
 </Base>
 
 <script>
-  import { readForm, writeForm, syncFormMode } from '../scripts/filters';
+  import { readForm, readSearch } from '../scripts/filters';
   const home = document.querySelector<HTMLFormElement>('.js-home-search')!;
   const dialog = document.querySelector<HTMLDialogElement>('#filters')!;
   const form = dialog.querySelector<HTMLFormElement>('.js-filter-form')!;
-  function fromHome() {
-    const fd = new FormData(home);
-    const s = (k: string) => String(fd.get(k) || '');
-    writeForm(form, {
-      deal: s('deal'), types: s('type') ? [s('type')] : [], areas: s('area') ? [s('area')] : [],
-      minPrice: s('minPrice') ? Number(s('minPrice')) : undefined, maxPrice: s('maxPrice') ? Number(s('maxPrice')) : undefined,
-      beds: s('beds') ? Number(s('beds')) : undefined,
-    });
-    return readForm(form, { q: s('q').trim() });
-  }
   // Hand the search to the results page without putting filters in the address.
   function go(c: ReturnType<typeof readForm>) {
     sessionStorage.setItem('oph-search', JSON.stringify(c));
     location.href = c.deal === 'rent' ? '/for-rent/' : '/for-sale/';
   }
-  home.addEventListener('submit', (e) => { e.preventDefault(); go(fromHome()); });
-  document.querySelectorAll('.js-open-filters').forEach((b) => b.addEventListener('click', () => { fromHome(); dialog.showModal(); }));
+  home.addEventListener('submit', (e) => { e.preventDefault(); go(readSearch(home, form)); });
+  document.querySelectorAll('.js-open-filters').forEach((b) => b.addEventListener('click', () => { readSearch(home, form); dialog.showModal(); }));
   dialog.querySelector('.js-fm-close')!.addEventListener('click', () => dialog.close());
-  form.addEventListener('change', () => syncFormMode(form));
-  form.addEventListener('submit', () => go(readForm(form, { q: String(new FormData(home).get('q') || '').trim() })));
+  form.addEventListener('submit', () => go(readForm(form, { q: readForm(home).q })));
   const car = document.querySelector<HTMLElement>('.js-carousel')!;
   document.querySelector('.js-prev')!.addEventListener('click', () => car.scrollBy({ left: -car.clientWidth / 2, behavior: 'smooth' }));
   document.querySelector('.js-next')!.addEventListener('click', () => car.scrollBy({ left: car.clientWidth / 2, behavior: 'smooth' }));
@@ -183,6 +174,7 @@ const homeGuides = guides.filter((g) => g.homepage).slice(0, 3);
   .dev-banner p { margin: 0; font-size: .9rem; color: var(--muted); }
   .about { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
   .about-photo { display: block; width: 100%; max-width: 520px; height: auto; justify-self: center; border-radius: 8px; }
+  .reviews-more { text-align: center; margin: 32px 0 0; }
   .review { background: #fff; border-radius: var(--radius); padding: 24px; margin: 0; font-size: .88rem; }
   .stars { letter-spacing: 3px; margin-bottom: 10px; }
   .review blockquote { margin: 0 0 14px; }

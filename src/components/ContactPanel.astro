@@ -1,38 +1,71 @@
 ---
+// Floating contact widget (Lee, 23 Dec 2026): our version of the layout Lee picked, with a small x to close it.
 import { site } from '../data/site';
+import { ICON } from '../lib/card-contact';
 import BackToTop from './BackToTop.astro';
+const options = [
+  { href: '/contact-us/#alerts', title: 'Get new listing alerts', text: 'We email you when matching properties go live', icon: 'M10.268 21a2 2 0 0 0 3.464 0M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326' },
+  { href: '/contact-us/#newsletter', title: 'Subscribe to our newsletter', text: 'Market news and new developments, once a month', icon: 'm22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2' },
+];
+const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
 ---
 <div class="cp">
   <div id="contact-panel" class="cp-panel" role="dialog" aria-labelledby="cp-title" hidden>
-    <h2 id="cp-title">How can we help?</h2>
-    <a class="cp-opt" href="/contact-us/#alerts"><strong>Get new listing alerts</strong><span>We email you when matching properties go live</span></a>
-    <a class="cp-opt" href="/contact-us/#newsletter"><strong>Subscribe to our monthly newsletter</strong><span>Market news and new developments</span></a>
-    <div class="cp-row">
-      <a class="btn btn--square cp-wa" href={site.whatsapp} rel="noopener">WhatsApp</a>
-      <a class="btn btn--square cp-line" href={site.line} rel="noopener">LINE</a>
+    <div class="cp-head">
+      <button type="button" class="cp-x js-close" aria-label="Close"><svg {...svg} width="16" height="16"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+      <img src="/logo.svg" width="360" height="142" alt="One Property Hua Hin" loading="lazy" />
+      <h2 id="cp-title">How can we help?</h2>
+      <p>Get alerts for properties that match, take our monthly newsletter, or talk to us directly.</p>
     </div>
-    <a class="cp-small" href={`mailto:${site.email}`}>{site.email}</a>
-    <a class="cp-small" href={site.phoneHref}>{site.phone}</a>
+    <div class="cp-body">
+      {options.map((o) => (
+        <a class="cp-opt" href={o.href}>
+          <span class="cp-icon"><svg {...svg} width="20" height="20"><path d={o.icon} /></svg></span>
+          <span><strong>{o.title}</strong>{o.text}</span>
+          <svg {...svg} width="18" height="18"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+        </a>
+      ))}
+      <p class="cp-label">Talk to us</p>
+      <div class="cp-row">
+        <a class="btn btn--square cp-wa" href={site.whatsapp} target="_blank" rel="noopener"><Fragment set:html={ICON.whatsapp} />WhatsApp</a>
+        <a class="btn btn--square cp-line" href={site.line} target="_blank" rel="noopener"><Fragment set:html={ICON.line} />LINE</a>
+      </div>
+      <a class="cp-direct" href={`mailto:${site.email}`}><Fragment set:html={ICON.email} />{site.email}</a>
+      <a class="cp-direct" href={site.phoneHref}><Fragment set:html={ICON.call} />{site.phone}</a>
+    </div>
   </div>
   <div class="cp-stack">
     <BackToTop />
     <button class="cp-btn js-cp" aria-expanded="false" aria-controls="contact-panel" aria-label="Contact us">
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-  </button>
+      <svg {...svg} width="24" height="24"><path class="cp-mail" d={options[1].icon} /><path class="cp-shut" d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
   </div>
 </div>
 <style>
   .cp { position: fixed; right: 24px; bottom: 24px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
   .cp-stack { display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .cp-btn { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--accent); color: var(--ink); box-shadow: 0 6px 20px rgba(0,0,0,.18); display: grid; place-items: center; }
-  .cp-panel { width: 320px; background: #fff; border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.18); padding: 20px; }
-  .cp-panel h2 { font-size: 1.3rem; }
-  .cp-opt { display: block; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; text-decoration: none; }
-  .cp-opt strong { display: block; font-size: .92rem; }
-  .cp-opt span { font-size: .8rem; color: var(--muted); }
-  .cp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .cp-btn[aria-expanded='false'] .cp-shut, .cp-btn[aria-expanded='true'] .cp-mail { display: none; }
+  .cp-panel { width: 372px; max-height: calc(100dvh - 116px); overflow-y: auto; background: #fff; border-radius: 18px; box-shadow: 0 12px 40px rgba(0,0,0,.22); }
+  .cp-panel:not([hidden]) + .cp-stack :global(.btt) { display: none; }
+  .cp-head { position: relative; background: var(--ink); color: #fff; padding: 22px 24px; }
+  .cp-head img { display: block; width: 116px; height: auto; margin-bottom: 14px; filter: invert(1); }
+  .cp-head h2 { font-size: 1.35rem; margin: 0 0 6px; }
+  .cp-head p { margin: 0; font-size: .86rem; line-height: 1.55; color: rgba(255,255,255,.82); }
+  .cp-x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; display: grid; place-items: center; }
+  .cp-x:hover { background: rgba(255,255,255,.26); }
+  .cp-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px; }
+  .cp-opt { display: grid; grid-template-columns: 42px 1fr 18px; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-decoration: none; font-size: .82rem; line-height: 1.45; color: var(--muted); }
+  .cp-opt:hover { border-color: var(--accent); }
+  .cp-opt strong { display: block; font-size: .95rem; color: var(--ink); }
+  .cp-icon { width: 42px; height: 42px; border-radius: 50%; background: var(--sand-bg); color: var(--accent-dark); display: grid; place-items: center; }
+  .cp-label { margin: 8px 0 0; font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .cp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cp-row .btn { padding-inline: 10px; }
   .cp-wa { background: #1f6f4a; color: #fff; }
   .cp-line { background: #06a33a; color: #fff; }
-  .cp-small { display: block; font-size: .85rem; text-align: center; padding: 3px; }
+  .cp-direct { display: flex; align-items: center; gap: 12px; background: var(--sand-bg); border-radius: 10px; padding: 11px 14px; font-size: .9rem; text-decoration: none; }
+  .cp-direct:hover { text-decoration: underline; }
+  .cp-direct :global(svg) { flex: none; color: var(--accent-dark); }
   @media (max-width: 520px) { .cp { right: 16px; bottom: 16px; } .cp-panel { width: calc(100vw - 32px); } }
 </style>

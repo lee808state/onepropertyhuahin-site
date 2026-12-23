@@ -91,11 +91,12 @@ document.addEventListener('click', (e) => {
 function toggler(btnSel: string) {
   document.querySelectorAll<HTMLButtonElement>(btnSel).forEach((btn) => {
     const target = document.getElementById(btn.getAttribute('aria-controls')!)!;
-    btn.addEventListener('click', () => {
-      const open = btn.getAttribute('aria-expanded') !== 'true';
+    const show = (open: boolean) => {
       btn.setAttribute('aria-expanded', String(open));
       target.hidden = !open;
-    });
+    };
+    btn.addEventListener('click', () => show(btn.getAttribute('aria-expanded') !== 'true'));
+    target.querySelector('.js-close')?.addEventListener('click', () => { show(false); btn.focus(); });
   });
 }
 toggler('.js-burger');

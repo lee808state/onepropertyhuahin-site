@@ -3,6 +3,7 @@
 import { applyCurrency, applyUnits, refreshSaved } from './site';
 import { factsHtml } from '../lib/card-facts';
 import { contactHtml } from '../lib/card-contact';
+import { newDevelopments, priceSteps, rentSteps } from '../data/taxonomy';
 
 type L = {
   ref: string; url: string; title: string; deal: string; status: string; type: string; area: string; areaName: string;
@@ -31,10 +32,14 @@ export function matches(l: L, c: Criteria) {
     const hay = `${l.title} ${l.areaName} ${l.ref}`.toLowerCase();
     if (!c.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) return false;
   }
-  if (c.types.length && !c.types.includes(l.type)) return false;
+  // "New developments" sits with the property types but narrows them: ticked with villas, it means new villas.
+  const kinds = c.types.filter((t) => t !== newDevelopments.slug);
+  if (kinds.length < c.types.length && !l.newDevelopment) return false;
+  if (kinds.length && !kinds.includes(l.type)) return false;
   if (c.areas.length && !c.areas.includes(l.area)) return false;
   if (c.minPrice && l.price < c.minPrice) return false;
-  if (c.maxPrice && l.price > c.maxPrice) return false;
+  const top = (c.deal === 'rent' ? rentSteps : priceSteps).at(-1)!;
+  if (c.maxPrice && c.maxPrice < top && l.price > c.maxPrice) return false; // the top step is "+": no limit
   if (c.beds !== undefined) {
     if (l.beds === null) return false;
     if (c.exactBeds ? l.beds !== c.beds : l.beds < c.beds) return false;
@@ -45,7 +50,6 @@ export function matches(l: L, c: Criteria) {
   if (c.minLand && (l.land ?? 0) < c.minLand) return false;
   if (c.maxLand && (l.land ?? Infinity) > c.maxLand) return false;
   for (const t of c.listing) {
-    if (t === 'newDevelopment' && !l.newDevelopment) return false;
     if (t === 'resale' && l.newDevelopment) return false;
     if (t === 'reduced' && !l.previousPrice) return false;
     if (t === 'exclusive' && !l.exclusive) return false;
@@ -74,9 +78,9 @@ export function readForm(form: HTMLFormElement, extra: Partial<Criteria> = {}): 
   const fd = new FormData(form);
   return {
     deal: String(fd.get('deal') || 'sale'),
-    q: '',
-    types: fd.getAll('type').map(String),
-    areas: fd.getAll('area').map(String),
+    q: String(fd.get('q') ?? '').trim(),
+    types: fd.getAll('type').map(String).filter(Boolean),
+    areas: fd.getAll('area').map(String).filter(Boolean),
     minPrice: num(fd.get('minPrice')), maxPrice: num(fd.get('maxPrice')),
     beds: num(fd.get('beds')), exactBeds: fd.get('exactBeds') === 'on', baths: num(fd.get('baths')),
     minLiving: num(fd.get('minLiving')), maxLiving: num(fd.get('maxLiving')),
@@ -87,31 +91,47 @@ export function readForm(form: HTMLFormElement, extra: Partial<Criteria> = {}): 
   };
 }
 
-// Put criteria back into the pop-up's fields.
+// Form field name for each search criterion.
+const FIELDS: [string, keyof Criteria][] = [
+  ['deal', 'deal'], ['type', 'types'], ['area', 'areas'], ['minPrice', 'minPrice'], ['maxPrice', 'maxPrice'],
+  ['beds', 'beds'], ['exactBeds', 'exactBeds'], ['baths', 'baths'], ['minLiving', 'minLiving'], ['maxLiving', 'maxLiving'],
+  ['minLand', 'minLand'], ['maxLand', 'maxLand'], ['listing', 'listing'], ['feature', 'features'], ['ownership', 'ownership'],
+];
+
+// Put criteria into a form: the search card or the pop-up. Criteria left out keep their current value.
 export function writeForm(form: HTMLFormElement, c: Partial<Criteria>) {
-  const set = (name: string, values: string[]) =>
-    form.querySelectorAll<HTMLInputElement>(`[name="${name}"]`).forEach((i) => {
-      if (i.type === 'checkbox' || i.type === 'radio') i.checked = values.includes(i.value);
-      else (i as any).value = values[0] ?? '';
+  for (const [name, key] of FIELDS) {
+    if (!(key in c)) continue;
+    const v = c[key];
+    const values = Array.isArray(v) ? v : [v === true ? 'on' : String(v || (v === 0 ? 0 : ''))];
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`).forEach((i) => {
+      if (i instanceof HTMLInputElement && (i.type === 'checkbox' || i.type === 'radio')) i.checked = values.includes(i.value);
+      else i.value = values[0] ?? '';
+      if (i instanceof HTMLSelectElement && i.selectedIndex < 0) i.selectedIndex = 0;
     });
-  if (c.deal) set('deal', [c.deal]);
-  if (c.types) set('type', c.types);
-  if (c.areas) set('area', c.areas);
-  if ('minPrice' in c) set('minPrice', c.minPrice ? [String(c.minPrice)] : []);
-  if ('maxPrice' in c) set('maxPrice', c.maxPrice ? [String(c.maxPrice)] : []);
-  if ('beds' in c) set('beds', [c.beds === undefined ? '' : String(c.beds)]);
+  }
   syncFormMode(form);
 }
 
-// Land hides bedrooms and bathrooms; rentals show monthly price steps (assumptions, 18 Dec 2026).
+// Copy the search card into the pop-up and return the full search.
+export function readSearch(card: HTMLFormElement, popup: HTMLFormElement) {
+  const { q, deal, types, areas, minPrice, maxPrice, beds } = readForm(card);
+  writeForm(popup, { deal, types, areas, minPrice, maxPrice, beds });
+  return readForm(popup, { q });
+}
+
+// Land hides bedrooms and bathrooms (18 Dec 2026). Fields marked data-sale or data-rent show for that deal only;
+// the others are switched off, so they never count in a search.
 export function syncFormMode(form: HTMLFormElement) {
-  const fd = new FormData(form);
-  const t = fd.getAll('type');
+  const rent = new FormData(form).get('deal') === 'rent';
+  form.querySelectorAll<HTMLElement>('[data-sale], [data-rent]').forEach((el) => {
+    const off = 'sale' in el.dataset === rent;
+    el.hidden = off;
+    if ('disabled' in el) el.disabled = off;
+  });
+  const t = new FormData(form).getAll('type');
   const landOnly = t.length === 1 && t[0] === 'land';
   form.querySelectorAll<HTMLElement>('.js-rooms').forEach((el) => (el.hidden = landOnly));
-  const rent = fd.get('deal') === 'rent';
-  form.querySelectorAll<HTMLOptionElement>('option[data-sale]').forEach((o) => (o.hidden = rent));
-  form.querySelectorAll<HTMLOptionElement>('option[data-rent]').forEach((o) => (o.hidden = !rent));
 }
 
 export function render(grid: HTMLElement, items: L[], sort: string) {

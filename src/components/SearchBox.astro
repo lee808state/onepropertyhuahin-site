@@ -1,14 +1,16 @@
 ---
 // Property search card, shared by the homepage hero and the category pages (Lee, 21 Dec 2026),
 // so both have the same tabs, fields and buttons.
-import { areas, types, priceSteps, rentSteps } from '../data/taxonomy';
+import { areas, saleTypes, rentTypes, priceSteps, rentSteps, stepLabel } from '../data/taxonomy';
 interface Props { class?: string; deal?: 'sale' | 'rent'; type?: string; area?: string; flat?: boolean }
 const { class: cls = '', deal = 'sale', type = '', area = '', flat = false } = Astro.props;
 const rent = deal === 'rent';
-const priceOptions = [
-  ...priceSteps.map((p) => ({ v: p, t: `฿ ${p.toLocaleString('en-US')}`, sale: true })),
-  ...rentSteps.map((p) => ({ v: p, t: `฿ ${p.toLocaleString('en-US')} / month`, sale: false })),
+// Buy and Rent each have their own type and price lists; the script below shows the right one.
+const lists = [
+  { sale: true, off: rent, types: saleTypes, steps: priceSteps, suffix: '' },
+  { sale: false, off: !rent, types: rentTypes, steps: rentSteps, suffix: ' / month' },
 ];
+const tag = (l: (typeof lists)[number]) => ({ 'data-sale': l.sale ? '' : undefined, 'data-rent': l.sale ? undefined : '', hidden: l.off, disabled: l.off });
 ---
 <form class:list={['hs', 'js-hs', cls, { 'hs--flat': flat }]} role="search" aria-label="Search properties">
   <div class="hs-top">
@@ -20,10 +22,10 @@ const priceOptions = [
     <button class="btn btn--accent btn--square hs-go" type="submit">Search</button>
   </div>
   <div class="hs-fields">
-    <label><span>Property type</span><select name="type"><option value="">All types</option>{types.map((t) => <option value={t.slug} selected={t.slug === type}>{t.name}</option>)}</select></label>
+    <label><span>Property type</span>{lists.map((l) => <select name="type" {...tag(l)}><option value="">All types</option>{l.types.map((t) => <option value={t.slug} selected={t.slug === type}>{t.name}</option>)}</select>)}</label>
     <label><span>Area</span><select name="area"><option value="">All areas</option>{areas.map((a) => <option value={a.slug} selected={a.slug === area}>{a.name}</option>)}</select></label>
     {['minPrice', 'maxPrice'].map((name) => (
-      <label><span>{name === 'minPrice' ? 'Min price' : 'Max price'}</span><select name={name}><option value="">Any</option>{priceOptions.map((o) => <option value={o.v} data-sale={o.sale ? '' : undefined} data-rent={o.sale ? undefined : ''} hidden={o.sale === rent}>{o.t}</option>)}</select></label>
+      <label><span>{name === 'minPrice' ? 'Min price' : 'Max price'}</span>{lists.map((l) => <select name={name} {...tag(l)}><option value="">Any</option>{l.steps.map((p) => <option value={p}>฿ {stepLabel(p, l.steps)}{l.suffix}</option>)}</select>)}</label>
     ))}
     <label><span>Bedrooms</span><select name="beds"><option value="">Any</option>{[1, 2, 3, 4, 5].map((b) => <option value={b}>{b}+</option>)}</select></label>
     <button type="button" class="hs-more js-open-filters">More filters</button>
@@ -32,16 +34,13 @@ const priceOptions = [
 </form>
 
 <script>
-  // Buy/Rent switches the price lists between sale prices and monthly rents.
+  import { readForm, writeForm } from '../scripts/filters';
+  // Buy/Rent switches the type and price lists, keeping the chosen type when both have it.
   document.querySelectorAll<HTMLFormElement>('.js-hs').forEach((f) =>
     f.addEventListener('change', (e) => {
       if ((e.target as HTMLInputElement).name !== 'deal') return;
-      const rent = new FormData(f).get('deal') === 'rent';
-      f.querySelectorAll<HTMLSelectElement>('select[name$="Price"]').forEach((s) => {
-        s.querySelectorAll<HTMLOptionElement>('option[data-sale]').forEach((o) => (o.hidden = rent));
-        s.querySelectorAll<HTMLOptionElement>('option[data-rent]').forEach((o) => (o.hidden = !rent));
-        s.value = '';
-      });
+      const { deal, types } = readForm(f);
+      writeForm(f, { deal, types });
     }),
   );
 </script>
