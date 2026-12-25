@@ -3,7 +3,7 @@
 // only for public fields (never owner or commission fields).
 import { listings as sampleListings, type Listing } from '../data/sample-listings';
 import { fetchSanityListings } from './sanity';
-import { areas, types, deals, areaBySlug, typeBySlug } from '../data/taxonomy';
+import { areas, types, pageTypes, deals, areaBySlug, typeBySlug } from '../data/taxonomy';
 
 export type { Listing };
 export const PAGE_SIZE = 24;
@@ -63,9 +63,9 @@ export function allHubs(): Hub[] {
   const hubs: Hub[] = [];
   for (const d of deals) {
     hubs.push(makeHub(d.key));
-    for (const t of types) hubs.push(makeHub(d.key, t.slug));
+    for (const t of pageTypes(d.key)) hubs.push(makeHub(d.key, t.slug));
     for (const a of areas) hubs.push(makeHub(d.key, undefined, a.slug));
-    for (const t of types)
+    for (const t of pageTypes(d.key))
       for (const a of areas) {
         const h = makeHub(d.key, t.slug, a.slug);
         if (h.listings.length >= HUB_MIN_LISTINGS) hubs.push(h);
@@ -84,7 +84,7 @@ export function listingBreadcrumb(l: Listing) {
   return [
     { label: 'Home', href: '/' },
     { label: deal.label, href: `/${deal.slug}/` },
-    { label: type.name, href: `/${deal.slug}/${type.slug}/` },
+    ...(pageTypes(deal.key).includes(type) ? [{ label: type.name, href: `/${deal.slug}/${type.slug}/` }] : []),
     { label: area.name, href: hubExists(typeArea) ? typeArea : `/${deal.slug}/${area.slug}/` },
     { label: l.title },
   ];

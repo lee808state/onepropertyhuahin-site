@@ -52,6 +52,9 @@ export const saleTypes = [...types, newDevelopments];
 export const rentTypes = types.filter((t) => t.slug === 'villas' || t.slug === 'condos');
 export const rentFeatures = ['Private pool', 'Sea view', 'Beachfront', 'Pet-friendly', 'Parking', 'Gated community (Moo Baan)'];
 
+// Types with their own category pages: rentals have villas and condos only (Lee, 25 Dec 2026).
+export const pageTypes = (deal: 'sale' | 'rent') => (deal === 'rent' ? rentTypes : types);
+
 // Price steps for search fields and filters: sale prices in THB, rents per month.
 // The last step is shown with a "+" and has no upper limit.
 const ladder = (start: number, ...runs: [step: number, upTo: number][]) =>

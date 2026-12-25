@@ -8,7 +8,7 @@ import RelatedLinks from './RelatedLinks.astro';
 import FilterModal from './FilterModal.astro';
 import SortMenu from './SortMenu.astro';
 import { allHubs, allListings, PAGE_SIZE, type Hub } from '../lib/content';
-import { areas, types, areaBySlug, newDevelopments } from '../data/taxonomy';
+import { areas, pageTypes, areaBySlug, newDevelopments } from '../data/taxonomy';
 
 interface Props { hub: Hub; page: number }
 const { hub, page } = Astro.props;
@@ -16,6 +16,7 @@ const total = Math.max(1, Math.ceil(hub.listings.length / PAGE_SIZE));
 const items = hub.listings.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 const paths = new Set(allHubs().map((h) => h.path));
 const d = hub.deal;
+const types = pageTypes(d.key);
 const hubPath = (t?: string, a?: string) => `/${d.slug}/${t ? t + '/' : ''}${a ? a + '/' : ''}`;
 
 const crumbs = [
