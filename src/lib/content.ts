@@ -108,6 +108,6 @@ export function publicListingData(l: Listing) {
     area: l.area, areaName: areaBySlug(l.area)!.name, price: l.price, previousPrice: l.previousPrice ?? null,
     beds: l.beds ?? null, baths: l.baths ?? null, living: l.living ?? null, land: l.land ?? null,
     yearBuilt: l.yearBuilt ?? null, ownership: l.ownership ?? null, features: l.features, badges: l.badges,
-    newDevelopment: l.newDevelopment, exclusive: false, tour: false, listed: l.listed, perSqm: perSqm(l),
+    featured: l.featured, newDevelopment: l.newDevelopment, exclusive: false, tour: false, listed: l.listed, perSqm: perSqm(l),
   };
 }

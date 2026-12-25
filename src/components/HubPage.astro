@@ -6,6 +6,7 @@ import SearchBox from './SearchBox.astro';
 import Pagination from './Pagination.astro';
 import RelatedLinks from './RelatedLinks.astro';
 import FilterModal from './FilterModal.astro';
+import SortMenu from './SortMenu.astro';
 import { allHubs, allListings, PAGE_SIZE, type Hub } from '../lib/content';
 import { areas, types, areaBySlug, newDevelopments } from '../data/taxonomy';
 
@@ -94,8 +95,7 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
         )}
       </div>
       <div class="hub-tools">
-        <label class="visually-hidden" for="sort">Sort by</label>
-        <select id="sort" class="js-sort"><option value="newest">Sort by: Newest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option></select>
+        <SortMenu />
         <div class="view-switch" role="group" aria-label="View">
           <button type="button" aria-pressed="true" data-view="grid">Grid</button>
           <button type="button" aria-pressed="false" data-view="list">List</button>
@@ -137,7 +137,7 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
   const row = document.querySelector<HTMLFormElement>('.js-search-row')!;
   const dialog = document.querySelector<HTMLDialogElement>('#filters')!;
   const form = dialog.querySelector<HTMLFormElement>('.js-filter-form')!;
-  const sortSel = document.querySelector<HTMLSelectElement>('.js-sort')!;
+  const sortBtn = document.querySelector<HTMLButtonElement>('.js-sort')!;
   const preset: Partial<Criteria> = JSON.parse(grid.dataset.criteria!);
   writeForm(form, preset);
   const start: Criteria = { ...readForm(form), ...preset };
@@ -146,7 +146,7 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
   async function run(c: Criteria) {
     const all = await loadListings();
     const hits = all.filter((l) => matches(l, c));
-    render(grid, hits, sortSel.value);
+    render(grid, hits, sortBtn.dataset.sort!);
     document.querySelector('.js-count')!.textContent = String(hits.length);
     document.querySelector('.js-count-label')!.textContent = hits.length === 1 ? 'property' : 'properties';
     document.querySelector<HTMLElement>('.js-pager')!.hidden = true;
@@ -167,7 +167,7 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
     toRow(c);
     run(c);
   });
-  sortSel.addEventListener('change', () => run(current));
+  sortBtn.addEventListener('change', () => run(current));
   document.querySelector<HTMLAnchorElement>('.js-new')?.addEventListener('click', (e) => {
     const type = (e.currentTarget as HTMLElement).dataset.type!;
     sessionStorage.setItem('oph-search', JSON.stringify({ ...start, types: [type] }));
@@ -210,7 +210,6 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
   .hub-intro { max-width: 900px; font-size: 1.02rem; }
   .hub-intro a { font-weight: 600; text-underline-offset: 3px; }
   .hub-tools { display: flex; gap: 12px; flex-shrink: 0; }
-  .hub-tools select { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font: inherit; background: #fff; }
   .view-switch { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
   .view-switch button { border: 0; background: #fff; padding: 10px 16px; font-size: .9rem; }
   .view-switch button[aria-pressed='true'] { background: var(--ink); color: #fff; }
@@ -231,7 +230,6 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
   @media (max-width: 640px) {
     .type-strip { gap: 18px; }
     .hub-tools { width: 100%; }
-    .hub-tools select { flex: 1; }
     .view-switch { display: none; }
     .alerts { flex-wrap: wrap; }
     .alerts .btn { margin-left: 0; width: 100%; }

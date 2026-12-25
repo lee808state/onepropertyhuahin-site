@@ -9,7 +9,7 @@ type L = {
   ref: string; url: string; title: string; deal: string; status: string; type: string; area: string; areaName: string;
   price: number; previousPrice: number | null; beds: number | null; baths: number | null; living: number | null;
   land: number | null; yearBuilt: number | null; ownership: string | null; features: string[]; badges: string[];
-  newDevelopment: boolean; exclusive: boolean; tour: boolean; listed: string; perSqm: string;
+  featured: boolean; newDevelopment: boolean; exclusive: boolean; tour: boolean; listed: string; perSqm: string;
 };
 export type Criteria = {
   deal: string; q: string; types: string[]; areas: string[]; minPrice?: number; maxPrice?: number;
@@ -135,9 +135,14 @@ export function syncFormMode(form: HTMLFormElement) {
 }
 
 export function render(grid: HTMLElement, items: L[], sort: string) {
-  const sorted = [...items].sort((a, b) =>
-    sort === 'price-asc' ? a.price - b.price : sort === 'price-desc' ? b.price - a.price : b.listed.localeCompare(a.listed),
-  );
+  const newest = (a: L, b: L) => b.listed.localeCompare(a.listed);
+  const orders: Record<string, (a: L, b: L) => number> = {
+    newest,
+    recommended: (a, b) => Number(b.featured) - Number(a.featured) || newest(a, b), // listings ticked Featured in Sanity first
+    'price-asc': (a, b) => a.price - b.price,
+    'price-desc': (a, b) => b.price - a.price,
+  };
+  const sorted = [...items].sort(orders[sort]);
   grid.innerHTML = sorted.length
     ? sorted.map(cardHtml).join('')
     : '<p class="no-results">No properties match these filters yet. Try fewer filters, or tell us what you are looking for and we will search for you.</p>';

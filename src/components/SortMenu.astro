@@ -1,0 +1,58 @@
+---
+// "Sort by" pop-up on the category pages (Lee, 25 Dec 2026). The button holds the choice in data-sort and fires "change".
+const options = [
+  { value: 'newest', label: 'Newest first', icon: 'M12 6v6l4 2' },
+  { value: 'recommended', label: 'Recommended', icon: 'm12 7 1.55 3.13 3.45.5-2.5 2.44.59 3.43L12 14.88 8.91 16.5l.59-3.43L7 10.63l3.45-.5z' },
+  { value: 'price-asc', label: 'Price low to high', icon: 'M12 8v8m-4-4 4 4 4-4' },
+  { value: 'price-desc', label: 'Price high to low', icon: 'M12 16V8m-4 4 4-4 4 4' },
+];
+const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
+---
+<button type="button" class="sm-open js-sort" data-sort="newest" aria-haspopup="dialog">
+  <span>Sort by: <span class="js-sort-label">{options[0].label}</span></span>
+  <svg {...svg} width="16" height="16"><path d="m6 9 6 6 6-6" /></svg>
+</button>
+<dialog class="sm" id="sort-menu" aria-labelledby="sm-title">
+  <div class="sm-head">
+    <h2 id="sm-title">Sort by</h2>
+    <button type="button" class="sm-x js-sort-close" aria-label="Close"><svg {...svg} width="20" height="20"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+  </div>
+  {options.map((o, i) => (
+    <button type="button" class="sm-opt" value={o.value} aria-pressed={i === 0 ? 'true' : 'false'}>
+      <svg {...svg} width="24" height="24"><circle cx="12" cy="12" r="10" /><path d={o.icon} /></svg>
+      <span>{o.label}</span>
+      <svg {...svg} class="sm-tick" width="20" height="20" stroke-width="2.4"><path d="M20 6 9 17l-5-5" /></svg>
+    </button>
+  ))}
+</dialog>
+<script>
+  const open = document.querySelector<HTMLButtonElement>('.js-sort')!;
+  const menu = document.querySelector<HTMLDialogElement>('#sort-menu')!;
+  const options = menu.querySelectorAll<HTMLButtonElement>('.sm-opt');
+  open.addEventListener('click', () => menu.showModal());
+  menu.querySelector('.js-sort-close')!.addEventListener('click', () => menu.close());
+  menu.addEventListener('click', (e) => { if (e.target === menu) menu.close(); }); // a click outside the box
+  options.forEach((o) =>
+    o.addEventListener('click', () => {
+      options.forEach((x) => x.setAttribute('aria-pressed', String(x === o)));
+      open.dataset.sort = o.value;
+      open.querySelector('.js-sort-label')!.textContent = o.textContent!.trim();
+      menu.close();
+      open.dispatchEvent(new Event('change'));
+    }),
+  );
+</script>
+<style>
+  .sm-open { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: #fff; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+  .sm { width: min(440px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 18px; color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .sm::backdrop { background: rgba(20,20,20,.45); }
+  .sm-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 16px 16px 24px; }
+  .sm-head h2 { margin: 0; font-size: 1.3rem; }
+  .sm-x { width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
+  .sm-opt { display: flex; align-items: center; gap: 14px; width: 100%; border: 0; border-top: 1px solid var(--line); padding: 17px 24px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .sm-opt:hover, .sm-opt[aria-pressed='true'], .sm-x:hover { background: var(--sand-bg); }
+  .sm-opt svg { flex: none; color: var(--accent-dark); }
+  .sm-tick { margin-left: auto; }
+  .sm-opt[aria-pressed='false'] .sm-tick { display: none; }
+  @media (max-width: 640px) { .sm-open { flex: 1; } }
+</style>
