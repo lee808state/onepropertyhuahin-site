@@ -6,10 +6,11 @@ const options = [
   { value: 'price-asc', label: 'Price low to high', icon: 'M12 8v8m-4-4 4 4 4-4' },
   { value: 'price-desc', label: 'Price high to low', icon: 'M12 16V8m-4 4 4-4 4 4' },
 ];
+const initial = options.find((o) => o.value === 'price-desc')!; // default order (Lee, 25 Dec 2026); makeHub in lib/content.ts builds the pages in it
 const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
 ---
-<button type="button" class="sm-open js-sort" data-sort="newest" aria-haspopup="dialog">
-  <span>Sort by: <span class="js-sort-label">{options[0].label}</span></span>
+<button type="button" class="sm-open js-sort" data-sort={initial.value} aria-haspopup="dialog">
+  <span>Sort by: <span class="js-sort-label">{initial.label}</span></span>
   <svg {...svg} width="16" height="16"><path d="m6 9 6 6 6-6" /></svg>
 </button>
 <dialog class="sm" id="sort-menu" aria-labelledby="sm-title">
@@ -17,8 +18,8 @@ const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'strok
     <h2 id="sm-title">Sort by</h2>
     <button type="button" class="sm-x js-sort-close" aria-label="Close"><svg {...svg} width="20" height="20"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
   </div>
-  {options.map((o, i) => (
-    <button type="button" class="sm-opt" value={o.value} aria-pressed={i === 0 ? 'true' : 'false'}>
+  {options.map((o) => (
+    <button type="button" class="sm-opt" value={o.value} aria-pressed={o === initial ? 'true' : 'false'}>
       <svg {...svg} width="24" height="24"><circle cx="12" cy="12" r="10" /><path d={o.icon} /></svg>
       <span>{o.label}</span>
       <svg {...svg} class="sm-tick" width="20" height="20" stroke-width="2.4"><path d="M20 6 9 17l-5-5" /></svg>

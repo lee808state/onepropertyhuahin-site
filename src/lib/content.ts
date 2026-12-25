@@ -38,9 +38,9 @@ function makeHub(dealKey: 'sale' | 'rent', typeSlug?: string, areaSlug?: string)
   const deal = dealOf(dealKey);
   const type = typeSlug ? typeBySlug(typeSlug) : undefined;
   const area = areaSlug ? areaBySlug(areaSlug) : undefined;
-  const items = sortNewest(
-    listings.filter((l) => l.deal === dealKey && (!type || l.type === type.slug) && (!area || l.area === area.slug)),
-  );
+  const items = listings
+    .filter((l) => l.deal === dealKey && (!type || l.type === type.slug) && (!area || l.area === area.slug))
+    .sort((a, b) => b.price - a.price); // highest price first (Lee, 25 Dec 2026)
   const what = type ? type.name : 'Properties';
   const where = area ? area.name : 'Hua Hin';
   const h1 = `${what} ${deal.verb} in ${where}`;
