@@ -6,8 +6,8 @@ import SearchBox from './SearchBox.astro';
 import Pagination from './Pagination.astro';
 import RelatedLinks from './RelatedLinks.astro';
 import FilterModal from './FilterModal.astro';
-import { allHubs, PAGE_SIZE, type Hub } from '../lib/content';
-import { areas, types, areaBySlug } from '../data/taxonomy';
+import { allHubs, allListings, PAGE_SIZE, type Hub } from '../lib/content';
+import { areas, types, areaBySlug, newDevelopments } from '../data/taxonomy';
 
 interface Props { hub: Hub; page: number }
 const { hub, page } = Astro.props;
@@ -26,12 +26,16 @@ const crumbs = [
 if (page > 1) crumbs.push({ label: `Page ${page}`, href: '' });
 crumbs[crumbs.length - 1] = { label: crumbs[crumbs.length - 1].label } as any;
 
-// Property type strip with counts: a real link when that page exists.
+// Property type strip with counts for this deal and area: a real link when that page exists.
+const stripListings = allListings().filter((l) => l.deal === d.key && (!hub.area || l.area === hub.area.slug));
 const typeStrip = types.map((t) => {
-  const count = hub.listings.filter((l) => l.type === t.slug).length;
+  const count = stripListings.filter((l) => l.type === t.slug).length;
   const target = hub.area ? hubPath(t.slug, hub.area.slug) : hubPath(t.slug);
   return { t, count, href: paths.has(target) && target !== hub.path ? target : undefined };
 }).filter((x) => x.count > 0 || !hub.area);
+// New developments (Lee, 25 Dec 2026) has no listings page of its own: it opens the search with that type chosen.
+const newCount = stripListings.filter((l) => l.newDevelopment).length;
+const showNew = d.key === 'sale' && (newCount > 0 || !hub.area);
 
 // Related links (4 to 8 per block, descriptive anchors)
 const groups: { heading: string; links: { label: string; href: string }[] }[] = [];
@@ -105,6 +109,7 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
         {typeStrip.map((x) => x.href
           ? <a href={x.href}><strong>{x.t.name}</strong> ({x.count})</a>
           : <span class:list={{ on: hub.type?.slug === x.t.slug }}><strong>{x.t.name}</strong> ({x.count})</span>)}
+        {showNew && <a class="js-new" href={hubPath(undefined, hub.area?.slug)} data-type={newDevelopments.slug}><strong>{newDevelopments.name}</strong> ({newCount})</a>}
       </nav>
     )}
 
@@ -135,7 +140,8 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
   const sortSel = document.querySelector<HTMLSelectElement>('.js-sort')!;
   const preset: Partial<Criteria> = JSON.parse(grid.dataset.criteria!);
   writeForm(form, preset);
-  let current: Criteria = { ...readForm(form), ...preset };
+  const start: Criteria = { ...readForm(form), ...preset };
+  let current = start;
 
   async function run(c: Criteria) {
     const all = await loadListings();
@@ -162,6 +168,10 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
     run(c);
   });
   sortSel.addEventListener('change', () => run(current));
+  document.querySelector<HTMLAnchorElement>('.js-new')?.addEventListener('click', (e) => {
+    const type = (e.currentTarget as HTMLElement).dataset.type!;
+    sessionStorage.setItem('oph-search', JSON.stringify({ ...start, types: [type] }));
+  });
   // A search started on the homepage arrives here without changing the address.
   // "Back to search results" on a listing page (or the browser's back button) brings the same search back.
   const last = JSON.parse(sessionStorage.getItem('oph-results') || 'null');
