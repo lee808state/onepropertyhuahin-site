@@ -35,7 +35,7 @@ const facts = [
 ].filter(Boolean) as { i: string; v?: string | number; sqm?: number; extra?: string; k: string }[];
 const details = [
   ['Property type', type.singular], ['Title deed', l.titleDeed], ['Ownership', l.ownership],
-  ['Furnished', l.furnished], ['Year built', l.yearBuilt], ['Listed', new Date(l.listed).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })],
+  ['Furnished', l.furnished], ['Year built', l.yearBuilt],
 ].filter(([, v]) => v);
 const paras = l.description.split('\n\n');
 // First three photos from Sanity; alt falls back to title plus area (alt text rules, 20 Dec 2026).
