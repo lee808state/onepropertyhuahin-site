@@ -239,5 +239,11 @@ const groups = [
     .lp-head { flex-direction: column; align-items: stretch; gap: 10px; }
     .lp-price { text-align: left; }
     .details { grid-template-columns: 1fr; }
+    /* Smaller facts on phones, three to a row (Lee, 26 Dec 2026) */
+    .facts { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 12px 8px; padding: 12px 14px; }
+    .facts li { gap: 7px; }
+    .facts :global(svg) { width: 19px; height: 19px; }
+    .facts strong { font-size: .88rem; line-height: 1.2; }
+    .facts li div > span { display: block; font-size: .74rem; line-height: 1.3; }
   }
 </style>
