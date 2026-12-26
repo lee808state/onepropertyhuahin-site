@@ -29,13 +29,14 @@ const facts = [
   !isLand && { i: 'bed', v: l.beds, k: 'Bedrooms' },
   !isLand && { i: 'bath', v: l.baths, k: 'Bathrooms' },
   l.living && { i: 'living', sqm: l.living, k: 'Living area' },
-  l.land && { i: 'land', sqm: l.land, extra: l.land >= 400 ? `(${raiNganWah(l.land)})` : '', k: 'Land area' },
+  l.land && { i: 'land', sqm: l.land, extra: isLand ? `(${raiNganWah(l.land)})` : '', k: 'Land area' },
   l.floors && { i: 'floors', v: l.floors, k: 'Floors' },
   l.parking && { i: 'parking', v: l.parking, k: 'Parking' },
 ].filter(Boolean) as { i: string; v?: string | number; sqm?: number; extra?: string; k: string }[];
 const details = [
   ['Property type', type.singular], ['Title deed', l.titleDeed], ['Ownership', l.ownership],
   ['Furnished', l.furnished], ['Year built', l.yearBuilt],
+  ['Land in Thai units', !isLand && l.land && l.land >= 400 && raiNganWah(l.land)],
 ].filter(([, v]) => v);
 const paras = l.description.split('\n\n');
 // First three photos from Sanity; alt falls back to title plus area (alt text rules, 20 Dec 2026).
@@ -93,7 +94,9 @@ const groups = [
           <div class="g-side photo-ph" data-label="PHOTO 3">{g[2] && <img src={g[2].src} alt={g[2].alt} loading="lazy" />}<span class="badge g-all">View all photos</span></div>
         </div>
 
-        <ul class="facts">{facts.map((f) => <li><Fragment set:html={factIcon(f.i, 30)} /><strong>{f.sqm ? <><span data-sqm={f.sqm}>{f.sqm.toLocaleString('en-US')} sqm</span>{f.extra && <span class="fx">{f.extra}</span>}</> : f.v}</strong><span>{f.k}</span></li>)}</ul>
+        <ul class="facts">{facts.map((f) => (
+          <li><Fragment set:html={factIcon(f.i, 26)} /><div><strong>{f.sqm ? <><span data-sqm={f.sqm}>{f.sqm.toLocaleString('en-US')} sqm</span> {f.extra}</> : f.v}</strong><span>{f.k}</span></div></li>
+        ))}</ul>
 
         <section class="lp-sec">
           <h2>About this property</h2>
@@ -199,12 +202,12 @@ const groups = [
   .lp-price { text-align: right; flex-shrink: 0; }
   .lp-amount { font-family: var(--font-head); font-size: 2rem; margin: 0 0 4px; }
   .lp-was { margin: 0; font-size: .85rem; color: var(--muted); }
-  .facts { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
-  .facts li { background: var(--sand-bg); border-radius: 10px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .facts :global(svg) { display: block; color: var(--accent-dark); margin-bottom: 10px; }
-  .facts strong { display: block; font-weight: 600; font-size: 1.05rem; }
-  .fx { display: block; font-size: .85rem; font-weight: 500; }
-  .facts li > span { margin-top: auto; padding-top: 6px; font-size: .9rem; color: var(--muted); }
+  /* One slim panel, icon beside each fact (Lee, 26 Dec 2026) */
+  .facts { list-style: none; margin: 0 0 12px; padding: 18px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 18px 12px; background: var(--sand-bg); border-radius: 14px; }
+  .facts li { display: flex; align-items: center; gap: 11px; }
+  .facts :global(svg) { flex: none; color: var(--accent-dark); }
+  .facts strong { display: block; font-weight: 600; line-height: 1.3; }
+  .facts li div > span { font-size: .84rem; color: var(--muted); }
   .lp-sec { margin-top: 36px; }
   .lp-sec h2 { font-size: 1.5rem; }
   .desc { max-height: 5.2em; overflow: hidden; }
