@@ -1,0 +1,39 @@
+---
+// One development project: photo, "from" price, key figures and contact buttons (Lee, 26 Dec 2026).
+import { developmentSummary, developmentUrl, type Development } from '../lib/content';
+import { icon } from '../lib/card-facts';
+import { contactHtml } from '../lib/card-contact';
+import { areaBySlug, typeBySlug } from '../data/taxonomy';
+interface Props { development: Development }
+const { development: d } = Astro.props;
+const s = developmentSummary(d);
+const type = typeBySlug(d.type)!;
+const photo = d.gallery[0];
+const count = s.homes.length;
+---
+<article class="card dv" data-area={d.area} data-beds={s.maxBeds} data-price={s.priceFrom ?? 0} data-listed={d.listed} data-featured={d.featured ? 1 : 0}>
+  <div class="card-photo photo-ph" data-label="PHOTO">
+    {photo && <img src={`${photo.url}?w=640&auto=format`} alt={photo.alt} loading="lazy" decoding="async" />}
+    {d.status && <span class="badge card-badge">{d.status}</span>}
+  </div>
+  <div class="card-body">
+    <h2 class="card-title dv-name"><a href={developmentUrl(d)}>{d.name}</a></h2>
+    <p class="card-meta">{areaBySlug(d.area)!.name}</p>
+    {s.priceFrom && <p class="card-price"><small>From</small> <span data-thb={s.priceFrom}>฿ {s.priceFrom.toLocaleString('en-US')}</span></p>}
+    <ul class="card-facts">
+      <li><Fragment set:html={icon('plot')} />{d.plots ? `${d.plots} ${type.plural}` : type.name}</li>
+      {s.beds && <li><Fragment set:html={icon('bed')} />{s.beds} bedrooms</li>}
+      {s.living && <li><Fragment set:html={icon('living')} />from <span data-sqm={s.living}>{s.living} sqm</span></li>}
+      {s.land && d.type !== 'condos' && <li><Fragment set:html={icon('land')} />land from <span data-sqm={s.land}>{s.land} sqm</span></li>}
+    </ul>
+    {count > 0 && <p class="dv-count">{count} {count === 1 ? 'home' : 'homes'} for sale here</p>}
+    <Fragment set:html={contactHtml({ title: d.name, ref: d.ref, url: developmentUrl(d) })} />
+  </div>
+</article>
+<style>
+  .card-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card-badge { z-index: 1; }
+  .dv-name { font-size: 1.35rem; }
+  .card-price small { font-family: var(--font-body); font-size: .85rem; color: var(--muted); }
+  .dv-count { margin: 4px 0 0; font-size: .85rem; font-weight: 600; color: var(--accent-dark); }
+</style>

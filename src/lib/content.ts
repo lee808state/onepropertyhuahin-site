@@ -2,19 +2,38 @@
 // when Sanity is connected these functions will run Sanity queries that ask
 // only for public fields (never owner or commission fields).
 import { listings as sampleListings, type Listing } from '../data/sample-listings';
-import { fetchSanityListings } from './sanity';
+import { developments as sampleDevelopments, developmentHomes, type Development } from '../data/sample-developments';
+import { fetchSanityListings, fetchSanityDevelopments } from './sanity';
 import { areas, types, pageTypes, deals, areaBySlug, typeBySlug } from '../data/taxonomy';
 
-export type { Listing };
+export type { Listing, Development };
 export const PAGE_SIZE = 24;
 // A type-plus-area hub only exists with at least 5 active listings (13 Dec 2026).
 export const HUB_MIN_LISTINGS = 5;
 
 // Real listings from Sanity once at least one is published; sample listings until then.
 const fromSanity = await fetchSanityListings();
-const listings: Listing[] = fromSanity ?? sampleListings;
+const listings: Listing[] = fromSanity ?? [...sampleListings, ...developmentHomes];
 export const usingSampleListings = !fromSanity;
 export const allListings = () => listings;
+// Developments (Lee, 26 Dec 2026): one page per project; the homes for sale in it are normal listings.
+const developments: Development[] = fromSanity ? await fetchSanityDevelopments() : sampleDevelopments;
+export const allDevelopments = () => developments;
+export const developmentUrl = (d: Development) => `/developments/${d.slug}/`;
+export const developmentBySlug = (s?: string) => developments.find((d) => d.slug === s);
+export const homesIn = (d: Development) => listings.filter((l) => l.development === d.slug).sort((a, b) => a.price - b.price);
+// "From" figures come from the homes themselves, so a project page can never disagree with its listings.
+export function developmentSummary(d: Development) {
+  const homes = homesIn(d);
+  const low = (k: 'price' | 'living' | 'land') => Math.min(...homes.map((h) => h[k] ?? Infinity));
+  const known = (n: number) => (Number.isFinite(n) ? n : undefined);
+  const beds = homes.flatMap((h) => h.beds ?? []);
+  const [min, max] = [Math.min(...beds), Math.max(...beds)];
+  return {
+    homes, priceFrom: known(low('price')) ?? d.priceFrom, living: known(low('living')), land: known(low('land')),
+    maxBeds: beds.length ? max : 0, beds: !beds.length ? undefined : min === max ? String(min) : `${min} to ${max}`,
+  };
+}
 export const listingUrl = (l: Listing) => `/property/${l.slug}-${l.ref.toLowerCase()}/`;
 export const dealOf = (key: 'sale' | 'rent') => deals.find((d) => d.key === key)!;
 

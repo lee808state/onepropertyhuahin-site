@@ -3,7 +3,7 @@
 import { applyCurrency, applyUnits, refreshSaved } from './site';
 import { factsHtml } from '../lib/card-facts';
 import { contactHtml } from '../lib/card-contact';
-import { newDevelopments, priceSteps, rentSteps } from '../data/taxonomy';
+import { priceSteps, rentSteps } from '../data/taxonomy';
 
 type L = {
   ref: string; url: string; title: string; deal: string; status: string; type: string; area: string; areaName: string;
@@ -32,10 +32,7 @@ export function matches(l: L, c: Criteria) {
     const hay = `${l.title} ${l.areaName} ${l.ref}`.toLowerCase();
     if (!c.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) return false;
   }
-  // "New developments" sits with the property types but narrows them: ticked with villas, it means new villas.
-  const kinds = c.types.filter((t) => t !== newDevelopments.slug);
-  if (kinds.length < c.types.length && !l.newDevelopment) return false;
-  if (kinds.length && !kinds.includes(l.type)) return false;
+  if (c.types.length && !c.types.includes(l.type)) return false;
   if (c.areas.length && !c.areas.includes(l.area)) return false;
   if (c.minPrice && l.price < c.minPrice) return false;
   const top = (c.deal === 'rent' ? rentSteps : priceSteps).at(-1)!;

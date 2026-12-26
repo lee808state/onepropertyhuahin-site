@@ -4,9 +4,10 @@
 import EnquiryForm from './EnquiryForm.astro';
 import { site } from '../data/site';
 import { ICON, enquiryText, whatsappHref } from '../lib/card-contact';
-interface Props { title: string; ref: string; url: string; price: number; rent: boolean; typeName: string; areaName: string; photo?: { src: string; alt: string } }
-const { title, ref, url, price, rent, typeName, areaName, photo } = Astro.props;
+interface Props { title: string; ref: string; url: string; price?: number; from?: boolean; rent?: boolean; typeName: string; areaName: string; photo?: { src: string; alt: string } }
+const { title, ref, url, price, from = false, rent = false, typeName, areaName, photo } = Astro.props;
 const msg = enquiryText({ title, ref, url });
+const suffix = rent ? ' / month' : '';
 const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me. Thank you.`;
 ---
 <div class="lc">
@@ -34,12 +35,12 @@ const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me.
   <EnquiryForm message={formMsg} refId={ref}>
     <Fragment slot="top">
       <h2 id="lc-email-t">Message us</h2>
-      <p class="lc-sum">{typeName} for {rent ? 'rent' : 'sale'}, <span data-thb={price} data-suffix={rent ? ' / month' : ''}>฿ {price.toLocaleString('en-US')}{rent ? ' / month' : ''}</span> ({ref})</p>
+      <p class="lc-sum">{typeName} for {rent ? 'rent' : 'sale'}{price && <>, {from && 'from '}<span data-thb={price} data-suffix={suffix}>฿ {price.toLocaleString('en-US')}{suffix}</span></>} ({ref})</p>
     </Fragment>
   </EnquiryForm>
   <div class="lc-prop">
     <div class="lc-photo photo-ph" data-label="PHOTO">{photo && <img src={photo.src} alt={photo.alt} />}</div>
-    <div class="lc-price"><span data-thb={price} data-suffix={rent ? ' / month' : ''}>฿ {price.toLocaleString('en-US')}{rent ? ' / month' : ''}</span><small>{rent ? 'Monthly rent' : 'Asking price'}</small></div>
+    {price && <div class="lc-price"><span data-thb={price} data-suffix={suffix}>฿ {price.toLocaleString('en-US')}{suffix}</span><small>{rent ? 'Monthly rent' : from ? 'Prices from' : 'Asking price'}</small></div>}
     <div class="lc-info"><span>{typeName}</span><strong>{title}</strong><small>{areaName}, Hua Hin</small></div>
   </div>
 </dialog>

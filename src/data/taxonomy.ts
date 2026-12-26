@@ -46,9 +46,8 @@ export const features = [
 export const areaBySlug = (s: string) => areas.find((a) => a.slug === s);
 export const typeBySlug = (s: string) => types.find((t) => t.slug === s);
 
-// Search options (Lee, 23 Dec 2026). Buying: every type plus new developments. Renting: villas and condos only.
-export const newDevelopments = { slug: 'new-developments', name: 'New developments', cardLabel: 'New developments' };
-export const saleTypes = [...types, newDevelopments];
+// Rentals are villas and condos only (Lee, 23 Dec 2026). Homes inside a development are searched by their own
+// type; developments themselves have their own page and are not in the search (Lee, 26 Dec 2026).
 export const rentTypes = types.filter((t) => t.slug === 'villas' || t.slug === 'condos');
 export const rentFeatures = ['Private pool', 'Sea view', 'Beachfront', 'Pet-friendly', 'Parking', 'Gated community (Moo Baan)'];
 

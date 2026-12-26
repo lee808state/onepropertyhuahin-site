@@ -3,6 +3,7 @@
 // source, notes) are not among them, so they never reach the website.
 import { createClient } from '@sanity/client';
 import type { Listing } from '../data/sample-listings';
+import type { Development } from '../data/sample-developments';
 
 const client = createClient({
   projectId: 'bj36w7zc',
@@ -19,7 +20,7 @@ const QUERY = `*[_type == "listing" && status in ["available", "reserved", "unde
   price, previousPrice, bedrooms, bathrooms, livingArea, landArea, floors, parking, yearBuilt,
   titleDeed, holdType, ownershipStructure, furnished, features, featured, newDevelopment, exclusive,
   "listed": coalesce(listedDate, _createdAt), "description": pt::text(description),
-  nearby[]{place, minutes}, "photos": count(photos), videoUrl,
+  "development": development->slug.current, unitType, nearby[]{place, minutes}, "photos": count(photos), videoUrl,
   "gallery": photos[0...3]{"url": asset->url, "alt": coalesce(alt, ^.title + ", " + ^.area->name)}
 }`;
 
@@ -58,6 +59,8 @@ export async function fetchSanityListings(): Promise<Listing[] | null> {
       listed: String(r.listed).slice(0, 10),
       description: r.description ?? '',
       nearby: r.nearby ?? [],
+      development: r.development ?? undefined,
+      unitType: r.unitType ?? undefined,
       photos: r.photos ?? 0,
       gallery: (r.gallery ?? []).filter((g: any) => g.url),
     }));
@@ -65,4 +68,21 @@ export async function fetchSanityListings(): Promise<Listing[] | null> {
     console.warn('[sanity] could not read listings, using sample listings:', (e as Error).message);
     return null;
   }
+}
+
+const DEVELOPMENTS = `*[_type == "development" && defined(slug.current) && defined(area)]{
+  "ref": refId, "slug": slug.current, name, "area": area->slug.current, "type": homeType, plots, status, completion, buildTime,
+  ownership, priceFrom, developer, aboutDeveloper, "description": pt::text(description), features, featured,
+  "listed": _createdAt, "photos": count(images),
+  "gallery": images[0...3]{"url": asset->url, "alt": coalesce(alt, ^.name + ", " + ^.area->name)}
+}`;
+
+export async function fetchSanityDevelopments(): Promise<Development[]> {
+  const rows: any[] = await client.fetch(DEVELOPMENTS);
+  return rows.map((r) => ({
+    // Empty Sanity fields arrive as null; leave them out.
+    ...Object.fromEntries(Object.entries(r).filter(([, v]) => v !== null)),
+    ref: r.ref ?? r.name, type: r.type ?? 'villas', features: r.features ?? [], featured: !!r.featured, description: r.description ?? '', photos: r.photos ?? 0,
+    gallery: (r.gallery ?? []).filter((g: any) => g.url),
+  })) as Development[];
 }

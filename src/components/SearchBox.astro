@@ -1,13 +1,13 @@
 ---
 // Property search card, shared by the homepage hero and the category pages (Lee, 21 Dec 2026),
 // so both have the same tabs, fields and buttons.
-import { areas, saleTypes, rentTypes, priceSteps, rentSteps, stepLabel } from '../data/taxonomy';
+import { areas, types, rentTypes, priceSteps, rentSteps, stepLabel } from '../data/taxonomy';
 interface Props { class?: string; deal?: 'sale' | 'rent'; type?: string; area?: string; flat?: boolean }
 const { class: cls = '', deal = 'sale', type = '', area = '', flat = false } = Astro.props;
 const rent = deal === 'rent';
 // Buy and Rent each have their own type and price lists; the script below shows the right one.
 const lists = [
-  { sale: true, off: rent, types: saleTypes, steps: priceSteps, suffix: '' },
+  { sale: true, off: rent, types, steps: priceSteps, suffix: '' },
   { sale: false, off: !rent, types: rentTypes, steps: rentSteps, suffix: ' / month' },
 ];
 const tag = (l: (typeof lists)[number]) => ({ 'data-sale': l.sale ? '' : undefined, 'data-rent': l.sale ? undefined : '', hidden: l.off, disabled: l.off });

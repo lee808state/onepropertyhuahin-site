@@ -1,6 +1,98 @@
 ---
-import SimplePage from '../../components/SimplePage.astro';
+// New developments (Lee, 26 Dec 2026): one card per project. Filters and sorting work on the page and never change the address.
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import DevelopmentCard from '../../components/DevelopmentCard.astro';
+import SortMenu from '../../components/SortMenu.astro';
+import RelatedLinks from '../../components/RelatedLinks.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { allDevelopments, developmentSummary } from '../../lib/content';
+import { areas } from '../../data/taxonomy';
+
+const list = allDevelopments().map((d) => ({ d, from: developmentSummary(d).priceFrom ?? 0 })).sort((a, b) => b.from - a.from).map((x) => x.d);
+const used = areas.filter((a) => list.some((d) => d.area === a.slug));
+const budgets = [10, 15, 20, 30, 50];
+const groups = [
+  { heading: 'Buying a new home', links: [
+    { label: 'Buying off-plan property in Hua Hin', href: '/guides/off-plan-property-hua-hin/' },
+    { label: 'New build vs resale homes', href: '/guides/new-build-vs-resale-houses-villas-hua-hin/' },
+    { label: 'Freehold vs leasehold in Hua Hin', href: '/guides/freehold-vs-leasehold-property-hua-hin/' },
+  ] },
+  { heading: 'Homes for sale', links: [
+    { label: 'Villas for sale in Hua Hin', href: '/for-sale/villas/' },
+    { label: 'Condos for sale in Hua Hin', href: '/for-sale/condos/' },
+    { label: 'Land for sale in Hua Hin', href: '/for-sale/land/' },
+  ] },
+  { heading: 'Area guides', links: used.slice(0, 5).map((a) => ({ label: `${a.name} area guide`, href: `/areas/${a.slug}/` })) },
+];
 ---
-<SimplePage h1="New developments in Hua Hin" title="New Developments in Hua Hin | One Property Hua Hin" description="New condo and villa projects in Hua Hin, with prices and completion dates.">
-  <p class="ph">Page structure only. The design and wording for this page come next; the current text from the live site will be moved over.</p>
-</SimplePage>
+<Base title="New Developments in Hua Hin | Off-Plan and New Build | One Property" description="New villa developments in Hua Hin, Cha-Am and Khao Tao, with starting prices, plot sizes and the homes for sale in each project.">
+  <div class="wrap nd">
+    <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'New developments' }]} />
+    <header class="nd-head">
+      <h1>New developments in Hua Hin</h1>
+      <p>Our portfolio of off-plan property for sale includes luxury pool villas in secure, gated communities and modern condominiums with full facilities in prime locations across the area. We work closely with the area’s most reputable developers.</p>
+    </header>
+
+    <form class="nd-bar js-nd" aria-label="Filter developments">
+      <label><span>Area</span><select name="area"><option value="">All areas</option>{used.map((a) => <option value={a.slug}>{a.name}</option>)}</select></label>
+      <label><span>Bedrooms</span><select name="beds"><option value="">Any</option>{[2, 3, 4, 5].map((n) => <option value={n}>{n}+</option>)}</select></label>
+      <label><span>Starting price</span><select name="price"><option value="">Any</option>{budgets.map((m) => <option value={m * 1e6}>Up to ฿ {m} million</option>)}</select></label>
+      <SortMenu />
+    </form>
+    <p class="nd-count" role="status"><strong class="js-count">{list.length}</strong> <span class="js-word">{list.length === 1 ? 'development' : 'developments'}</span></p>
+
+    <div class="grid-3 js-list">{list.map((d) => <DevelopmentCard development={d} />)}</div>
+    <p class="nd-none js-none" hidden>No developments match this yet. Try another area or price, or <a href="/contact-us/">tell us what you are looking for</a>.</p>
+
+    <RelatedLinks groups={groups} />
+  </div>
+  <ContactCta heading="Looking for a new home in Hua Hin?" text="We can check availability and arrange viewings with the developers." />
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.js-nd')!;
+  const list = document.querySelector<HTMLElement>('.js-list')!;
+  const sort = document.querySelector<HTMLButtonElement>('.js-sort')!;
+  const cards = [...list.querySelectorAll<HTMLElement>('.card')];
+  const num = (c: HTMLElement, k: string) => Number(c.dataset[k]);
+  const newest = (a: HTMLElement, b: HTMLElement) => b.dataset.listed!.localeCompare(a.dataset.listed!);
+  const orders: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+    newest,
+    recommended: (a, b) => num(b, 'featured') - num(a, 'featured') || newest(a, b),
+    'price-asc': (a, b) => num(a, 'price') - num(b, 'price'),
+    'price-desc': (a, b) => num(b, 'price') - num(a, 'price'),
+  };
+  function update() {
+    const fd = new FormData(form);
+    const area = fd.get('area'), beds = Number(fd.get('beds')), max = Number(fd.get('price'));
+    let shown = 0;
+    for (const c of cards.sort(orders[sort.dataset.sort!])) {
+      c.hidden = !((!area || c.dataset.area === area) && num(c, 'beds') >= beds && (!max || num(c, 'price') <= max));
+      if (!c.hidden) shown++;
+      list.append(c);
+    }
+    document.querySelector('.js-count')!.textContent = String(shown);
+    document.querySelector('.js-word')!.textContent = shown === 1 ? 'development' : 'developments';
+    document.querySelector<HTMLElement>('.js-none')!.hidden = shown > 0;
+  }
+  form.addEventListener('change', update);
+  sort.addEventListener('change', update);
+  update(); // the browser may bring back earlier choices
+</script>
+
+<style>
+  .nd { padding-top: 24px; }
+  .nd-head { max-width: 860px; margin: 20px 0 28px; }
+  .nd-head h1 { margin-bottom: 12px; }
+  .nd-head p { margin: 0; }
+  .nd-bar { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 12px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 4px 18px rgba(0,0,0,.07); }
+  .nd-bar label { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; min-width: 0; }
+  .nd-bar label span { display: block; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .nd-bar select { border: 0; width: 100%; font: inherit; font-size: .9rem; background: none; padding: 0; }
+  .nd-count { margin: 22px 0 16px; }
+  .js-list :global(.card[hidden]) { display: none; }
+  .nd-none { padding: 40px; text-align: center; background: var(--sand-soft); border-radius: var(--radius); }
+  @media (max-width: 860px) { .nd-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .nd-bar label:first-child, .nd-bar :global(.js-sort) { grid-column: 1 / -1; } }
+</style>

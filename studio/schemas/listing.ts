@@ -62,7 +62,8 @@ export const listing = defineType({
     defineField({ name: 'ownershipStructure', title: 'Ownership structure', type: 'string', group: 'details', options: { list: ['Foreign quota', 'Local quota', 'Local and foreign quota', 'Local company', 'Overseas company', 'Other'] } }),
 
     defineField({ name: 'area', type: 'reference', to: [{ type: 'area' }], group: 'location', validation: (r) => r.required() }),
-    defineField({ name: 'development', title: 'Development or project', type: 'reference', to: [{ type: 'development' }], group: 'location' }),
+    defineField({ name: 'development', title: 'Development or project', type: 'reference', to: [{ type: 'development' }], group: 'location', description: 'Choose the project if this home is in one. The home then shows on the project page by itself.' }),
+    defineField({ name: 'unitType', title: 'Villa or unit type', type: 'string', group: 'location', description: 'The developer\'s name for it, e.g. Type A1.', hidden: ({ document }) => !document?.development }),
     defineField({ name: 'location', title: 'Map pin', type: 'geopoint', group: 'location', validation: (r) => r.required() }),
     defineField({ name: 'approximatePin', title: 'Show only an approximate pin', type: 'boolean', group: 'location', initialValue: true }),
     defineField({ name: 'nearby', title: 'Nearby (minutes by car)', type: 'array', group: 'location', of: [{ type: 'object', fields: [

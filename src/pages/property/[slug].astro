@@ -1,14 +1,10 @@
 ---
 import SwipeHint from '../../components/SwipeHint.astro';
-import ListingContact from '../../components/ListingContact.astro';
-import Base from '../../layouts/Base.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PropertyPage, { type Fact } from '../../components/PropertyPage.astro';
 import ListingCard from '../../components/ListingCard.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
-import { icon as factIcon } from '../../lib/card-facts';
-import { allListings, listingUrl, listingBreadcrumb, hubExists, perSqm, raiNganWah, dealOf, type Listing } from '../../lib/content';
+import { allListings, listingUrl, listingBreadcrumb, developmentBySlug, developmentUrl, homesIn, hubExists, perSqm, raiNganWah, dealOf, type Listing } from '../../lib/content';
 import { areaBySlug, typeBySlug } from '../../data/taxonomy';
-import { site } from '../../data/site';
 
 // Flat, permanent listing URL: /property/[slug]-[ref-id]/ (12 Dec 2026)
 export function getStaticPaths() {
@@ -32,15 +28,15 @@ const facts = [
   l.land && { i: 'land', sqm: l.land, extra: isLand ? `(${raiNganWah(l.land)})` : '', k: 'Land area' },
   l.floors && { i: 'floors', v: l.floors, k: 'Floors' },
   l.parking && { i: 'parking', v: l.parking, k: 'Parking' },
-].filter(Boolean) as { i: string; v?: string | number; sqm?: number; extra?: string; k: string }[];
+].filter(Boolean) as Fact[];
+// A home inside a development links to its project (Lee, 26 Dec 2026).
+const project = developmentBySlug(l.development);
+const homes = project ? homesIn(project).length : 0;
 const details = [
   ['Property type', type.singular], ['Title deed', l.titleDeed], ['Ownership', l.ownership],
   ['Furnished', l.furnished], ['Year built', l.yearBuilt],
   ['Land in Thai units', !isLand && l.land && l.land >= 400 && raiNganWah(l.land)],
 ].filter(([, v]) => v);
-const paras = l.description.split('\n\n');
-// First three photos from Sanity; alt falls back to title plus area (alt text rules, 20 Dec 2026).
-const g = [0, 1, 2].map((i) => l.gallery?.[i] && { src: `${l.gallery[i].url}?w=${i ? 600 : 1200}&auto=format`, alt: l.gallery[i].alt });
 const metaTitle = `${l.title} | ${l.ref} | One Property Hua Hin`;
 const metaDesc = `${l.title}: ${isLand ? '' : `${l.beds} bedrooms, ${l.baths} bathrooms, `}${isLand ? l.land + ' sqm land' : l.living + ' sqm'}. ${deal.label} at ฿${l.price.toLocaleString('en-US')}${l.deal === 'rent' ? ' a month' : ''}. Ref ${l.ref}.`;
 const groups = [
@@ -59,77 +55,35 @@ const groups = [
   { heading: `${type.name} in Hua Hin`, links: [{ label: `${type.name} ${deal.verb} in Hua Hin`, href: `/${deal.slug}/${type.slug}/` }] },
 ];
 ---
-<Base title={metaTitle} description={metaDesc}>
-  <div class="wrap lp">
-    <div class="lp-top">
-      <Breadcrumbs items={listingBreadcrumb(l)} />
-      <div class="lp-actions">
-        <button type="button" class="js-share">Share</button>
-        <button type="button" data-save={l.ref} aria-pressed="false">♡ Save</button>
-      </div>
-    </div>
-    <a href={`/${deal.slug}/${area.slug}/`} class="lp-back js-back">← Back to search results</a>
+<PropertyPage
+  metaTitle={metaTitle} metaDesc={metaDesc} crumbs={listingBreadcrumb(l)} back={{ href: `/${deal.slug}/${area.slug}/`, label: 'Back to search results', results: true }}
+  title={l.title} sub={`${area.name}, Hua Hin · Ref ${l.ref}`} badge={badge} price={l.price} previousPrice={l.previousPrice} rent={l.deal === 'rent'} chip={psm}
+  photos={l.photos} gallery={l.gallery} facts={facts} aboutTitle="About this property" description={l.description}
+  ref={l.ref} url={listingUrl(l)} typeName={type.singular} areaName={area.name} saveRef={l.ref}
+>
+  {project && (
+    <p slot="facts" class="part-of">Part of <a href={developmentUrl(project)}>{project.name}</a>{l.unitType && ` · ${l.unitType}`}{homes > 1 && ` · ${homes} homes for sale here`}</p>
+  )}
+  {l.features.length > 0 && (
+    <section class="lp-sec">
+      <h2>Features</h2>
+      <ul class="pills">{l.features.map((f) => <li>{f}</li>)}</ul>
+    </section>
+  )}
 
-    <div class="lp-cols">
-      <div class="lp-main">
-        <div class="lp-head">
-          <div>
-            {badge && <span class="badge badge--dark lp-badge">{badge}</span>}
-            <h1>{l.title}</h1>
-            <p class="lp-sub">{area.name}, Hua Hin · Ref {l.ref}</p>
-          </div>
-          <div class="lp-price">
-            <p class="lp-amount"><span data-thb={l.price} data-suffix={l.deal === 'rent' ? ' / month' : ''}>฿ {l.price.toLocaleString('en-US')}</span></p>
-            {l.previousPrice && <p class="lp-was">Was <s data-thb={l.previousPrice}>฿ {l.previousPrice.toLocaleString('en-US')}</s></p>}
-            {psm && <span class="chip">{psm}</span>}
-          </div>
-        </div>
+  <section class="lp-sec">
+    <h2>Details</h2>
+    <dl class="details">{details.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  </section>
 
-        <div class="gallery">
-          <div class="g-main photo-ph" data-label="MAIN PHOTO">
-            {g[0] && <img src={g[0].src} alt={g[0].alt} />}
-            <div class="g-btns"><span class="badge">{l.photos} photos</span><a class="badge" href="#location">Map</a><span class="badge">Video</span></div>
-          </div>
-          <div class="g-side photo-ph" data-label="PHOTO 2">{g[1] && <img src={g[1].src} alt={g[1].alt} loading="lazy" />}</div>
-          <div class="g-side photo-ph" data-label="PHOTO 3">{g[2] && <img src={g[2].src} alt={g[2].alt} loading="lazy" />}<span class="badge g-all">View all photos</span></div>
-        </div>
+  <section class="lp-sec" id="location">
+    <h2>Location</h2>
+    <p class="addr"><span>{area.name}, Hua Hin, Prachuap Khiri Khan</span></p>
+    <div class="map photo-ph" data-label="MAP WITH APPROXIMATE PIN (map provider to decide)"></div>
+    {l.nearby.length > 0 && <p class="nearby">Nearby: {l.nearby.map((n) => `${n.place} ${n.minutes} min`).join(' · ')}</p>}
+  </section>
 
-        <ul class="facts">{facts.map((f) => (
-          <li><Fragment set:html={factIcon(f.i, 26)} /><div><strong>{f.sqm ? <><span data-sqm={f.sqm}>{f.sqm.toLocaleString('en-US')} sqm</span> {f.extra}</> : f.v}</strong><span>{f.k}</span></div></li>
-        ))}</ul>
-
-        <section class="lp-sec">
-          <h2>About this property</h2>
-          <div class="desc js-desc">{paras.map((p) => <p>{p}</p>)}</div>
-          <button type="button" class="text-link link-btn js-more">Show more</button>
-        </section>
-
-        {l.features.length > 0 && (
-          <section class="lp-sec">
-            <h2>Features</h2>
-            <ul class="pills">{l.features.map((f) => <li>{f}</li>)}</ul>
-          </section>
-        )}
-
-        <section class="lp-sec">
-          <h2>Details</h2>
-          <dl class="details">{details.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        </section>
-
-        <section class="lp-sec" id="location">
-          <h2>Location</h2>
-          <p class="addr"><span>{area.name}, Hua Hin, Prachuap Khiri Khan</span></p>
-          <div class="map photo-ph" data-label="MAP WITH APPROXIMATE PIN (map provider to decide)"></div>
-          <p class="nearby">Nearby: {l.nearby.map((n) => `${n.place} ${n.minutes} min`).join(' · ')}</p>
-        </section>
-      </div>
-
-      <aside class="lp-side">
-        <ListingContact title={l.title} ref={l.ref} url={listingUrl(l)} price={l.price} rent={l.deal === 'rent'} typeName={type.singular} areaName={area.name} photo={g[0] || undefined} />
-        <div class="agent-foot"><button type="button" data-save={l.ref} aria-pressed="false">♡ Save</button><button type="button" class="js-share">Share</button><button type="button" onclick="window.print()">Print</button></div>
-      </aside>
-    </div>
-
+  <Fragment slot="after">
     {sameArea.length > 0 && (
       <section class="lp-more">
         <div class="section-head"><h2>More properties in {area.name}</h2><a class="text-link" href={`/${deal.slug}/${area.slug}/`}>All {area.name} properties {deal.verb}</a></div>
@@ -151,99 +105,13 @@ const groups = [
       <div><h2>Thinking of selling or renting out your property?</h2><p>Talk to a local independent agent since 2009.</p></div>
       <a href="/sell-a-property/" class="btn btn--accent">Sell your property with us</a>
     </div>
-    <p class="note disclaimer">Prices and details are subject to change. Please confirm the latest information with us before making a decision.</p>
-  </div>
-</Base>
-
-<script>
-  document.querySelectorAll('.js-share').forEach((b) =>
-    b.addEventListener('click', async () => {
-      const data = { title: document.title, url: location.href };
-      if (navigator.share) navigator.share(data).catch(() => {});
-      else { await navigator.clipboard.writeText(location.href); (b as HTMLElement).textContent = 'Link copied'; }
-    }),
-  );
-  // Back to search results: the last results page visited (filters included), else this listing's area page.
-  const back = document.querySelector<HTMLAnchorElement>('.js-back');
-  const last = JSON.parse(sessionStorage.getItem('oph-results') || 'null');
-  if (back && last?.path) {
-    back.href = last.path;
-    back.addEventListener('click', () => sessionStorage.setItem('oph-return', '1'));
-  }
-  const desc = document.querySelector<HTMLElement>('.js-desc');
-  const more = document.querySelector<HTMLButtonElement>('.js-more');
-  if (desc && more) {
-    if (desc.scrollHeight <= desc.clientHeight + 4) more.hidden = true;
-    more.addEventListener('click', () => { desc.classList.toggle('open'); more.textContent = desc.classList.contains('open') ? 'Show less' : 'Show more'; });
-  }
-</script>
+  </Fragment>
+</PropertyPage>
 
 <style>
-  .lp { padding-top: 20px; }
-  .lp-top { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; flex-wrap: wrap; }
-  .lp-back { display: inline-block; margin: -4px 0 16px; font-weight: 600; font-size: .88rem; text-decoration: none; }
-  .lp-back:hover { text-decoration: underline; }
-  .lp-actions { margin-left: auto; display: flex; gap: 16px; }
-  .lp-actions button, .agent-foot button, .link-btn { background: none; border: 0; padding: 0; font-size: .88rem; }
-  [data-save].is-saved { color: var(--accent-dark); font-weight: 600; }
-  .lp-cols { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 32px; align-items: start; }
-  .gallery { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; height: 410px; }
-  .gallery > div { border-radius: var(--radius); }
-  .g-main { grid-row: 1 / 3; }
-  .gallery img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .g-btns { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; }
-  .g-btns a { text-decoration: none; }
-  .g-all { position: absolute; right: 12px; bottom: 12px; }
-  .lp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin: 0 0 18px; }
-  .gallery { margin-bottom: 20px; }
-  .lp-badge { display: inline-block; margin-bottom: 10px; }
-  .lp-head h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 2.6vw, 2.25rem); }
-  .lp-sub { color: var(--muted); font-size: .9rem; margin: 0; }
-  .lp-price { text-align: right; flex-shrink: 0; }
-  .lp-amount { font-family: var(--font-head); font-size: 2rem; margin: 0 0 4px; }
-  .lp-was { margin: 0; font-size: .85rem; color: var(--muted); }
-  /* One slim panel, icon beside each fact (Lee, 26 Dec 2026) */
-  .facts { list-style: none; margin: 0 0 12px; padding: 18px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 18px 12px; background: var(--sand-bg); border-radius: 14px; }
-  .facts li { display: flex; align-items: center; gap: 11px; }
-  .facts :global(svg) { flex: none; color: var(--accent-dark); }
-  .facts strong { display: block; font-weight: 600; line-height: 1.3; }
-  .facts li div > span { font-size: .84rem; color: var(--muted); }
-  .lp-sec { margin-top: 36px; }
-  .lp-sec h2 { font-size: 1.5rem; }
-  .desc { max-height: 5.2em; overflow: hidden; }
-  .desc.open { max-height: none; }
-  .desc p { margin: 0 0 1em; }
-  .pills { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .pills li { border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: .88rem; }
-  .details { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; margin: 0; }
-  .details div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 10px 0; font-size: .92rem; }
-  .details dt { color: var(--muted); }
-  .details dd { margin: 0; font-weight: 600; }
-  .addr { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 0 0 10px; }
-  .map { height: 300px; border-radius: var(--radius); }
-  .nearby { font-size: .85rem; color: var(--muted); }
-  .lp-side { position: sticky; top: 90px; }
-  .agent-foot { display: flex; justify-content: center; gap: 28px; margin-top: 14px; }
-  .lp-more { margin-top: 56px; }
+  .part-of { margin: 0; padding: 13px 18px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; font-size: .95rem; }
+  .part-of a { font-weight: 600; text-underline-offset: 3px; }
   .sell-cta { display: flex; justify-content: space-between; align-items: center; gap: 20px; border: 1px solid var(--line); border-radius: 18px; padding: 28px 32px; flex-wrap: wrap; }
   .sell-cta h2 { font-size: 1.5rem; margin: 0 0 4px; }
   .sell-cta p { margin: 0; color: var(--muted); }
-  .disclaimer { margin: 20px 0 40px; }
-  @media (max-width: 980px) {
-    .lp-cols { grid-template-columns: 1fr; }
-    .lp-side { position: static; }
-  }
-  @media (max-width: 640px) {
-    .gallery { height: 260px; grid-template-columns: 1fr; }
-    .g-side { display: none; }
-    .lp-head { flex-direction: column; align-items: stretch; gap: 10px; }
-    .lp-price { text-align: left; }
-    .details { grid-template-columns: 1fr; }
-    /* Smaller facts on phones, three to a row (Lee, 26 Dec 2026) */
-    .facts { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 12px 8px; padding: 12px 14px; }
-    .facts li { gap: 7px; }
-    .facts :global(svg) { width: 19px; height: 19px; }
-    .facts strong { font-size: .88rem; line-height: 1.2; }
-    .facts li div > span { display: block; font-size: .74rem; line-height: 1.3; }
-  }
 </style>

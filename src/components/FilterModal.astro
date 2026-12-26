@@ -1,7 +1,7 @@
 ---
 // "All filters" pop-up, modelled on the approved Lazudi-style board I (18 Dec 2026).
 // Rentals show a shorter version (Lee, 23 Dec 2026): anything marked data-sale is for buyers only.
-import { areas, saleTypes, rentTypes, features, rentFeatures, priceSteps, rentSteps, stepLabel } from '../data/taxonomy';
+import { areas, types, rentTypes, features, rentFeatures, priceSteps, rentSteps, stepLabel } from '../data/taxonomy';
 const forSale = (rentToo: boolean) => (rentToo ? {} : { 'data-sale': '' });
 const rentSlugs: string[] = rentTypes.map((t) => t.slug);
 ---
@@ -18,7 +18,7 @@ const rentSlugs: string[] = rentTypes.map((t) => t.slug);
       </div>
 
       <fieldset><legend>Property type</legend>
-        <div class="fm-ticks cols-2">{saleTypes.map((t) => <label {...forSale(rentSlugs.includes(t.slug))}><input type="checkbox" name="type" value={t.slug} {...forSale(rentSlugs.includes(t.slug))} /> {t.cardLabel}</label>)}</div>
+        <div class="fm-ticks cols-2">{types.map((t) => <label {...forSale(rentSlugs.includes(t.slug))}><input type="checkbox" name="type" value={t.slug} {...forSale(rentSlugs.includes(t.slug))} /> {t.cardLabel}</label>)}</div>
       </fieldset>
 
       <fieldset><legend>Area</legend>

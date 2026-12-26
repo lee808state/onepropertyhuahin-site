@@ -1,0 +1,128 @@
+---
+// One page per development (Lee, 26 Dec 2026). The homes table lists the normal listings that belong to this project.
+import SwipeHint from '../../components/SwipeHint.astro';
+import PropertyPage, { type Fact } from '../../components/PropertyPage.astro';
+import DevelopmentCard from '../../components/DevelopmentCard.astro';
+import RelatedLinks from '../../components/RelatedLinks.astro';
+import { allDevelopments, developmentSummary, developmentUrl, hubExists, listingUrl, perSqm, type Development } from '../../lib/content';
+import { areaBySlug, typeBySlug } from '../../data/taxonomy';
+
+export function getStaticPaths() {
+  return allDevelopments().map((d) => ({ params: { slug: d.slug }, props: { d } }));
+}
+const { d } = Astro.props as { d: Development };
+const area = areaBySlug(d.area)!;
+const type = typeBySlug(d.type)!;
+const s = developmentSummary(d);
+const facts = [
+  d.plots && { i: 'plot', v: d.plots, k: `${type.name} in total` },
+  s.beds && { i: 'bed', v: s.beds, k: 'Bedrooms' },
+  s.living && { i: 'living', sqm: s.living, k: 'Living from' },
+  s.land && d.type !== 'condos' && { i: 'land', sqm: s.land, k: 'Land from' },
+].filter(Boolean) as Fact[];
+const details = [
+  ['Developer', d.developer], ['Type of homes', type.name], ['Ownership', d.ownership], ['Status', d.status],
+  ['Completion', d.completion], ['Build time', d.buildTime], ['Project reference', d.ref],
+].filter(([, v]) => v);
+// Other projects: same area first, then nearby areas, then the rest.
+const rank = (x: Development) => (x.area === d.area ? 0 : (area.nearby as readonly string[]).includes(x.area) ? 1 : 2);
+const others = allDevelopments().filter((x) => x.slug !== d.slug).sort((a, b) => rank(a) - rank(b)).slice(0, 3);
+const typeArea = `/for-sale/${type.slug}/${area.slug}/`;
+const groups = [
+  { heading: `More in ${area.name}`, links: [
+    hubExists(typeArea) ? { label: `${type.name} for sale in ${area.name}`, href: typeArea } : { label: `${area.name} properties for sale`, href: `/for-sale/${area.slug}/` },
+    { label: `${area.name} area guide`, href: `/areas/${area.slug}/` },
+    { label: 'All new developments in Hua Hin', href: '/developments/' },
+  ] },
+  { heading: 'Buying a new home', links: [
+    { label: 'Buying off-plan property in Hua Hin', href: '/guides/off-plan-property-hua-hin/' },
+    { label: 'Freehold vs leasehold in Hua Hin', href: '/guides/freehold-vs-leasehold-property-hua-hin/' },
+  ] },
+];
+const from = s.priceFrom ? ` from ฿${s.priceFrom.toLocaleString('en-US')}` : '';
+---
+<PropertyPage
+  metaTitle={`${d.name} | ${type.name} for Sale in ${area.name}`} metaDesc={`${d.name}: ${s.beds ? `${s.beds} bedroom ` : ''}${type.plural} for sale in ${area.name}${from}. Sizes, prices, features and developer details.`}
+  crumbs={[{ label: 'Home', href: '/' }, { label: 'New developments', href: '/developments/' }, { label: d.name }]}
+  back={{ href: '/developments/', label: 'All new developments' }}
+  title={d.name} sub={`${area.name} · Project ref ${d.ref}`} badge={d.status} price={s.priceFrom} from
+  photos={d.photos} gallery={d.gallery} facts={facts} aboutTitle="About the development" description={d.description}
+  ref={d.ref} url={developmentUrl(d)} typeName="New development" areaName={area.name}
+>
+  {s.homes.length > 0 && (
+    <section class="lp-sec">
+      <h2>{type.name} for sale at {d.name}</h2>
+      <ul class="hm">
+        {s.homes.map((h) => (
+          <li>
+            <div class="hm-photo photo-ph">{h.gallery?.[0] && <img src={`${h.gallery[0].url}?w=400&auto=format`} alt="" loading="lazy" decoding="async" />}</div>
+            <div class="hm-name">{h.unitType && <span>{h.unitType}</span>}<a href={listingUrl(h)}>{h.title}</a></div>
+            <dl>
+              {h.beds != null && <div><dt>Beds</dt><dd>{h.beds}</dd></div>}
+              {h.baths && <div><dt>Baths</dt><dd>{h.baths}</dd></div>}
+              {h.living && <div><dt>Living</dt><dd data-sqm={h.living}>{h.living} sqm</dd></div>}
+              {h.land && <div><dt>Land</dt><dd data-sqm={h.land}>{h.land} sqm</dd></div>}
+            </dl>
+            <div class="hm-price"><strong data-thb={h.price}>฿ {h.price.toLocaleString('en-US')}</strong><span>{perSqm(h)}</span></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {d.features.length > 0 && (
+    <section class="lp-sec">
+      <h2>Features</h2>
+      <ul class="pills">{d.features.map((f) => <li>{f}</li>)}</ul>
+    </section>
+  )}
+
+  <section class="lp-sec">
+    <h2>Details</h2>
+    <dl class="details">{details.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  </section>
+
+  {d.aboutDeveloper && <section class="lp-sec"><h2>About the developer</h2><p>{d.aboutDeveloper}</p></section>}
+
+  <section class="lp-sec" id="location">
+    <h2>Location</h2>
+    <p class="addr"><span>{d.name}, {area.name}</span></p>
+    <div class="map photo-ph" data-label="MAP OF THE PROJECT (map provider to decide)"></div>
+  </section>
+
+  <Fragment slot="after">
+    {others.length > 0 && (
+      <section class="lp-more">
+        <div class="section-head"><h2>Other new developments</h2><a class="text-link" href="/developments/">All new developments</a></div>
+        <div class="grid-3 swipe center-last">{others.map((x) => <DevelopmentCard development={x} />)}</div>
+        <SwipeHint />
+      </section>
+    )}
+    <RelatedLinks groups={groups} />
+  </Fragment>
+</PropertyPage>
+
+<style>
+  .hm { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .hm li { position: relative; display: grid; grid-template-columns: 116px minmax(0, 1.2fr) minmax(0, 1.5fr) auto; align-items: center; gap: 18px; padding: 12px 18px 12px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+  .hm li:hover { border-color: var(--accent); }
+  .hm-photo { height: 82px; border-radius: 10px; }
+  .hm-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .hm-name span { display: block; font-size: .82rem; font-weight: 600; color: var(--accent-dark); }
+  .hm-name a { font-weight: 600; font-size: .95rem; line-height: 1.35; text-decoration: none; }
+  .hm-name a::after { content: ''; position: absolute; inset: 0; } /* the whole row is the link */
+  .hm-name a:hover { text-decoration: underline; }
+  .hm dl { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: .9rem; }
+  .hm dt { font-size: .76rem; color: var(--muted); }
+  .hm dd { margin: 0; font-weight: 600; white-space: nowrap; }
+  .hm-price { text-align: right; }
+  .hm-price strong { display: block; font-family: var(--font-head); font-size: 1.25rem; font-weight: 500; white-space: nowrap; }
+  .hm-price span { font-size: .78rem; color: var(--muted); }
+  @media (max-width: 1240px) { .hm li { grid-template-columns: 116px minmax(0, 1fr) auto; } .hm dl { grid-column: 2 / -1; grid-row: 2; justify-content: flex-start; gap: 24px; } .hm-photo { grid-row: 1 / 3; height: 100%; min-height: 96px; } .hm li { gap: 10px 18px; } }
+  @media (max-width: 640px) {
+    .hm li { grid-template-columns: 96px minmax(0, 1fr); gap: 8px 14px; padding: 12px; }
+    .hm-photo { grid-row: 1 / 3; }
+    .hm-price { grid-column: 2; grid-row: 2; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; text-align: left; }
+    .hm dl { grid-column: 1 / -1; grid-row: 3; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+  }
+</style>

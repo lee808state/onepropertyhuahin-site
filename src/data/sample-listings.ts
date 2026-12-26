@@ -31,6 +31,8 @@ export interface Listing {
   nearby: { place: string; minutes: number }[];
   photos: number;         // number of photos
   gallery?: { url: string; alt: string }[]; // first photos, from Sanity
+  development?: string;   // slug of the project this home is in
+  unitType?: string;      // e.g. Type A1, for homes in a project
 }
 
 const villaNames = ['Pool Villa', 'Villa with Pool', 'Pool Villa, Mountain View', 'Villa, Garden', 'Modern Pool Villa', 'Family Villa'];
