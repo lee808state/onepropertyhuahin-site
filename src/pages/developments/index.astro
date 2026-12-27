@@ -39,8 +39,8 @@ const groups = [
     <form class="nd-bar js-nd" aria-label="Filter developments">
       <label><span>Property type</span><select name="type"><option value="">All types</option>{homeTypes.map((t) => <option value={t.value}>{t.label}</option>)}</select></label>
       <label><span>Area</span><select name="area"><option value="">All areas</option>{used.map((a) => <option value={a.slug}>{a.name}</option>)}</select></label>
+      <label><span>Bedrooms</span><select name="beds"><option value="">Any</option>{[2, 3, 4, 5].map((n) => <option value={n}>{n}+</option>)}</select></label>
       {prices.map((p) => <label><span>{p.label}</span><select name={p.name}><option value="">Any</option>{priceSteps.map((n) => <option value={n}>฿ {stepLabel(n, priceSteps)}</option>)}</select></label>)}
-      <label class="nd-beds"><span>Bedrooms</span><select name="beds"><option value="">Any</option>{[2, 3, 4, 5].map((n) => <option value={n}>{n}+</option>)}</select></label>
       <SortMenu />
     </form>
     <p class="nd-count" role="status"><strong class="js-count">{list.length}</strong> <span class="js-word">{list.length === 1 ? 'development' : 'developments'}</span></p>
@@ -103,5 +103,5 @@ const groups = [
   .nd-none { padding: 40px; text-align: center; background: var(--sand-soft); border-radius: var(--radius); }
   @media (max-width: 1150px) { .nd-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 700px) { .nd-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .nd-beds, .nd-bar :global(.js-sort) { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .nd-bar label:first-child, .nd-bar :global(.js-sort) { grid-column: 1 / -1; } }
 </style>
