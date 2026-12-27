@@ -3,7 +3,7 @@ import SwipeHint from '../../components/SwipeHint.astro';
 import PropertyPage, { type Fact } from '../../components/PropertyPage.astro';
 import ListingCard from '../../components/ListingCard.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
-import { allListings, listingUrl, listingBreadcrumb, developmentBySlug, developmentUrl, homesIn, hubExists, perSqm, raiNganWah, dealOf, type Listing } from '../../lib/content';
+import { allListings, listingUrl, listingBreadcrumb, developmentBySlug, developmentUrl, hubExists, perSqm, raiNganWah, dealOf, type Listing } from '../../lib/content';
 import { areaBySlug, typeBySlug } from '../../data/taxonomy';
 
 // Flat, permanent listing URL: /property/[slug]-[ref-id]/ (12 Dec 2026)
@@ -31,7 +31,6 @@ const facts = [
 ].filter(Boolean) as Fact[];
 // A home inside a development links to its project (Lee, 26 Dec 2026).
 const project = developmentBySlug(l.development);
-const homes = project ? homesIn(project).length : 0;
 const details = [
   ['Property type', type.singular], ['Title deed', l.titleDeed], ['Ownership', l.ownership],
   ['Furnished', l.furnished], ['Year built', l.yearBuilt],
@@ -62,7 +61,7 @@ const groups = [
   ref={l.ref} url={listingUrl(l)} typeName={type.singular} areaName={area.name} saveRef={l.ref}
 >
   {project && (
-    <p slot="facts" class="part-of">Part of <a href={developmentUrl(project)}>{project.name}</a>{l.unitType && ` · ${l.unitType}`}{homes > 1 && ` · ${homes} homes for sale here`}</p>
+    <p slot="facts" class="part-of">Part of <a href={developmentUrl(project)}>{project.name}</a>{l.unitType && ` · ${l.unitType}`}</p>
   )}
   {l.features.length > 0 && (
     <section class="lp-sec">

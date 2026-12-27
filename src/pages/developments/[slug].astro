@@ -15,7 +15,7 @@ const area = areaBySlug(d.area)!;
 const type = typeBySlug(d.type)!;
 const s = developmentSummary(d);
 const facts = [
-  d.plots && { i: 'plot', v: d.plots, k: `${type.name} in total` },
+  d.plots && { i: 'plot', v: d.plots, k: 'Units in total' },
   s.beds && { i: 'bed', v: s.beds, k: 'Bedrooms' },
   s.living && { i: 'living', sqm: s.living, k: 'Living from' },
   s.land && d.type !== 'condos' && { i: 'land', sqm: s.land, k: 'Land from' },
