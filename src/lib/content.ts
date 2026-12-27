@@ -14,7 +14,6 @@ export const HUB_MIN_LISTINGS = 5;
 // Real listings from Sanity once at least one is published; sample listings until then.
 const fromSanity = await fetchSanityListings();
 const listings: Listing[] = fromSanity ?? [...sampleListings, ...developmentHomes];
-export const usingSampleListings = !fromSanity;
 export const allListings = () => listings;
 // Developments (Lee, 26 Dec 2026): one page per project; the homes for sale in it are normal listings.
 const developments: Development[] = fromSanity ? await fetchSanityDevelopments() : sampleDevelopments;
@@ -31,7 +30,7 @@ export function developmentSummary(d: Development) {
   const [min, max] = [Math.min(...beds), Math.max(...beds)];
   return {
     homes, priceFrom: known(low('price')) ?? d.priceFrom, living: known(low('living')), land: known(low('land')),
-    maxBeds: beds.length ? max : 0, beds: !beds.length ? undefined : min === max ? String(min) : `${min} to ${max}`,
+    beds: !beds.length ? undefined : min === max ? String(min) : `${min} to ${max}`,
   };
 }
 export const listingUrl = (l: Listing) => `/property/${l.slug}-${l.ref.toLowerCase()}/`;

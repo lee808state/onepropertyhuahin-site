@@ -7,11 +7,13 @@ import SortMenu from '../../components/SortMenu.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
 import ContactCta from '../../components/ContactCta.astro';
 import { allDevelopments, developmentSummary } from '../../lib/content';
-import { areas } from '../../data/taxonomy';
+import { areas, priceSteps, stepLabel } from '../../data/taxonomy';
 
 const list = allDevelopments().map((d) => ({ d, from: developmentSummary(d).priceFrom ?? 0 })).sort((a, b) => b.from - a.from).map((x) => x.d);
 const used = areas.filter((a) => list.some((d) => d.area === a.slug));
-const budgets = [10, 15, 20, 30, 50];
+// Lee, 27 Dec 2026: property type, minimum and maximum price. Same price steps as the main search.
+const homeTypes = [{ value: 'villas', label: 'Villas and houses' }, { value: 'condos', label: 'Condos' }, { value: 'townhouses', label: 'Townhouses' }];
+const prices = [{ name: 'minPrice', label: 'Min price' }, { name: 'maxPrice', label: 'Max price' }];
 const groups = [
   { heading: 'Buying a new home', links: [
     { label: 'Buying off-plan property in Hua Hin', href: '/guides/off-plan-property-hua-hin/' },
@@ -35,15 +37,16 @@ const groups = [
     </header>
 
     <form class="nd-bar js-nd" aria-label="Filter developments">
+      <label><span>Property type</span><select name="type"><option value="">All types</option>{homeTypes.map((t) => <option value={t.value}>{t.label}</option>)}</select></label>
       <label><span>Area</span><select name="area"><option value="">All areas</option>{used.map((a) => <option value={a.slug}>{a.name}</option>)}</select></label>
-      <label><span>Bedrooms</span><select name="beds"><option value="">Any</option>{[2, 3, 4, 5].map((n) => <option value={n}>{n}+</option>)}</select></label>
-      <label><span>Starting price</span><select name="price"><option value="">Any</option>{budgets.map((m) => <option value={m * 1e6}>Up to ฿ {m} million</option>)}</select></label>
+      {prices.map((p) => <label><span>{p.label}</span><select name={p.name}><option value="">Any</option>{priceSteps.map((n) => <option value={n}>฿ {stepLabel(n, priceSteps)}</option>)}</select></label>)}
+      <label class="nd-beds"><span>Bedrooms</span><select name="beds"><option value="">Any</option>{[2, 3, 4, 5].map((n) => <option value={n}>{n}+</option>)}</select></label>
       <SortMenu />
     </form>
     <p class="nd-count" role="status"><strong class="js-count">{list.length}</strong> <span class="js-word">{list.length === 1 ? 'development' : 'developments'}</span></p>
 
     <div class="grid-3 js-list">{list.map((d) => <DevelopmentCard development={d} />)}</div>
-    <p class="nd-none js-none" hidden>No developments match this yet. Try another area or price, or <a href="/contact-us/">tell us what you are looking for</a>.</p>
+    <p class="nd-none js-none" hidden>No developments match this yet. Try another type, area or price, or <a href="/contact-us/">tell us what you are looking for</a>.</p>
 
     <RelatedLinks groups={groups} />
   </div>
@@ -51,6 +54,7 @@ const groups = [
 </Base>
 
 <script>
+  import { priceSteps } from '../../data/taxonomy';
   const form = document.querySelector<HTMLFormElement>('.js-nd')!;
   const list = document.querySelector<HTMLElement>('.js-list')!;
   const sort = document.querySelector<HTMLButtonElement>('.js-sort')!;
@@ -65,10 +69,14 @@ const groups = [
   };
   function update() {
     const fd = new FormData(form);
-    const area = fd.get('area'), beds = Number(fd.get('beds')), max = Number(fd.get('price'));
+    const type = fd.get('type'), area = fd.get('area'), beds = Number(fd.get('beds')), min = Number(fd.get('minPrice'));
+    const max = Number(fd.get('maxPrice')) % priceSteps.at(-1)! || Infinity; // "Any" and the top "+" step have no upper limit
+    // A project matches when one of its homes fits every choice.
+    const fits = (c: HTMLElement) => (JSON.parse(c.dataset.homes!) as [string, number, number][])
+      .some(([t, b, p]) => (!type || t === type) && b >= beds && p >= min && (max === Infinity || (p > 0 && p <= max)));
     let shown = 0;
     for (const c of cards.sort(orders[sort.dataset.sort!])) {
-      c.hidden = !((!area || c.dataset.area === area) && num(c, 'beds') >= beds && (!max || num(c, 'price') <= max));
+      c.hidden = !((!area || c.dataset.area === area) && fits(c));
       if (!c.hidden) shown++;
       list.append(c);
     }
@@ -86,13 +94,14 @@ const groups = [
   .nd-head { max-width: 860px; margin: 20px 0 28px; }
   .nd-head h1 { margin-bottom: 12px; }
   .nd-head p { margin: 0; }
-  .nd-bar { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 12px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 4px 18px rgba(0,0,0,.07); }
+  .nd-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: 12px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 4px 18px rgba(0,0,0,.07); }
   .nd-bar label { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; min-width: 0; }
   .nd-bar label span { display: block; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .nd-bar select { border: 0; width: 100%; font: inherit; font-size: .9rem; background: none; padding: 0; }
   .nd-count { margin: 22px 0 16px; }
   .js-list :global(.card[hidden]) { display: none; }
   .nd-none { padding: 40px; text-align: center; background: var(--sand-soft); border-radius: var(--radius); }
-  @media (max-width: 860px) { .nd-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .nd-bar label:first-child, .nd-bar :global(.js-sort) { grid-column: 1 / -1; } }
+  @media (max-width: 1150px) { .nd-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .nd-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .nd-beds, .nd-bar :global(.js-sort) { grid-column: 1 / -1; } }
 </style>
