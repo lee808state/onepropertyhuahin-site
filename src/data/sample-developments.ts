@@ -22,6 +22,7 @@ export interface Development {
   listed: string;          // ISO date
   photos: number;
   gallery: { url: string; alt: string }[];
+  masterPlan?: { url: string; alt: string };
 }
 
 type Home = [unitType: string, beds: number, baths: number, living: number, land: number, price: number];
@@ -83,13 +84,17 @@ const galleryOf = (s: Sample) => s.alts.map((alt, i) => ({ url: `/images/develop
 
 export const developments: Development[] = samples.map(({ alts, homes, ...d }) => ({
   ...d, type: 'villas', ownership: OWNERSHIP, featured: d.slug === 'sivana-hills-hua-hin', photos: alts.length, gallery: galleryOf({ ...d, alts, homes }),
+  // Empty box on one project to show the layout; no plan image yet.
+  masterPlan: d.slug === 'sivana-hills-hua-hin' ? { url: '', alt: '' } : undefined,
 }));
 
+// Storeys as described on the previous site; not stated there for the other projects.
+const floors: Record<string, number> = { 'detail-khao-tao': 2, 'kehadfa-grand-villa': 2, 'sivana-hills-hua-hin': 1 };
 let n = 501;
 export const developmentHomes: Listing[] = samples.flatMap((s) =>
   s.homes.map(([unitType, beds, baths, living, land, price], i) => ({
     ref: `OP-0${n++}`, slug: `${beds}-bed-pool-villa-${s.slug}`, title: `${beds} Bed Pool Villa at ${s.name}`,
-    deal: 'sale', status: 'available', type: 'villas', area: s.area, price, beds, baths, living, land,
+    deal: 'sale', status: 'available', type: 'villas', area: s.area, price, beds, baths, living, land, floors: floors[s.slug],
     ownership: OWNERSHIP, features: ['Private pool'], badges: ['New development'], featured: false, newDevelopment: true,
     listed: s.listed, description: s.description, nearby: [], photos: s.alts.length,
     gallery: galleryOf(s).slice(i % 3).concat(galleryOf(s).slice(0, i % 3)), development: s.slug, unitType,

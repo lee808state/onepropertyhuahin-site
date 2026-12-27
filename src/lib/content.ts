@@ -25,16 +25,20 @@ export const homesIn = (d: Development) => listings.filter((l) => l.development 
 export function developmentSummary(d: Development) {
   const homes = homesIn(d);
   // Lowest and highest of a figure; no "to" when they are the same.
-  const range = (k: 'price' | 'living' | 'land' | 'beds') => {
+  const range = (k: 'price' | 'living' | 'land' | 'beds' | 'floors') => {
     const all = homes.flatMap((h) => h[k] ?? []);
     const [from, to] = [Math.min(...all), Math.max(...all)];
     return all.length ? { from, to: to > from ? to : undefined } : undefined;
   };
   const price = range('price') ?? { from: d.priceFrom, to: d.priceTo };
-  const beds = range('beds');
+  // "3" or "3 to 5"
+  const count = (k: 'beds' | 'floors') => {
+    const r = range(k);
+    return r && `${r.from}${r.to ? ` to ${r.to}` : ''}`;
+  };
   return {
     homes, priceFrom: price.from, priceTo: price.to, fromOnly: !homes.length && !d.priceTo, living: range('living'), land: range('land'),
-    beds: beds && `${beds.from}${beds.to ? ` to ${beds.to}` : ''}`,
+    beds: count('beds'), floors: count('floors'),
   };
 }
 export const listingUrl = (l: Listing) => `/property/${l.slug}-${l.ref.toLowerCase()}/`;

@@ -74,6 +74,7 @@ const DEVELOPMENTS = `*[_type == "development" && defined(slug.current) && defin
   "ref": refId, "slug": slug.current, name, "area": area->slug.current, "type": homeType, plots, status, completion, buildTime,
   ownership, priceFrom, priceTo, developer, "description": pt::text(description), features, featured,
   "listed": _createdAt, "photos": count(images),
+  "masterPlan": masterPlan{"url": asset->url, "alt": coalesce(alt, ^.name + " master plan")},
   "gallery": images[0...3]{"url": asset->url, "alt": coalesce(alt, ^.name + ", " + ^.area->name)}
 }`;
 

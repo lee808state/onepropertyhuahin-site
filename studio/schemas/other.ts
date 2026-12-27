@@ -36,6 +36,7 @@ export const development = defineType({
     defineField({ name: 'description', title: 'About the development', type: 'array', of: [{ type: 'block' }], description: 'All the text for the project, including the developer.' }),
     defineField({ name: 'features', type: 'array', of: [{ type: 'string' }], options: { layout: 'tags' } }),
     defineField({ name: 'images', type: 'array', of: [{ type: 'image', options: { hotspot: true }, fields: [{ name: 'alt', type: 'string', title: 'Alt text' }] }] }),
+    defineField({ name: 'masterPlan', title: 'Master plan', type: 'image', description: 'Optional. Adds a Master plan button and section to the project page.', fields: [{ name: 'alt', type: 'string', title: 'Alt text' }] }),
     defineField({ name: 'seo', type: 'seo' }),
   ],
 });
