@@ -1,12 +1,11 @@
 ---
 // One page per development (Lee, 26 Dec 2026). The homes table lists the normal listings that belong to this project.
 import SwipeHint from '../../components/SwipeHint.astro';
-import PropertyPage from '../../components/PropertyPage.astro';
+import PropertyPage, { type Fact } from '../../components/PropertyPage.astro';
 import DevelopmentCard from '../../components/DevelopmentCard.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
 import { allDevelopments, developmentSummary, developmentUrl, hubExists, listingUrl, perSqm, type Development } from '../../lib/content';
 import { draw, icon } from '../../lib/card-facts';
-import { areaText } from '../../lib/units';
 import { areaBySlug, typeBySlug } from '../../data/taxonomy';
 
 export function getStaticPaths() {
@@ -16,15 +15,18 @@ const { d } = Astro.props as { d: Development };
 const area = areaBySlug(d.area)!;
 const type = typeBySlug(d.type)!;
 const s = developmentSummary(d);
-// Strip under "About the development" (Lee, 27 Dec 2026): what is known about the project, one icon each.
+// Panel under the photos: the homes themselves.
+const facts = [
+  s.beds && { i: 'bed', v: s.beds, k: 'Bedrooms' },
+  s.living && { i: 'living', sqm: s.living.from, sqmTo: s.living.to, k: 'Living area' },
+  s.land && d.type !== 'condos' && { i: 'land', sqm: s.land.from, sqmTo: s.land.to, k: 'Land area' },
+].filter(Boolean) as Fact[];
+// One-line strip under "About the development": the project as a whole (Lee, 27 Dec 2026).
 const done = d.status === 'Completed' ? ['Completed', d.completion].filter(Boolean).join(': ') : d.completion ? `Completion: ${d.completion}` : d.status;
 const strip = [
   { i: d.type === 'condos' ? 'building' : 'house', v: type.name },
-  d.plots && { i: 'plot', v: `${d.plots} units` },
   s.floors && { i: 'floors', v: s.floors === '1' ? '1 floor' : `${s.floors} floors` },
-  s.beds && { i: 'bed', v: `${s.beds} bedrooms` },
-  s.living && { i: 'living', size: s.living, v: ' living' },
-  s.land && d.type !== 'condos' && { i: 'land', size: s.land, v: ' land' },
+  d.plots && { i: 'plot', v: `${d.plots} units` },
   done && { i: 'done', v: done },
 ].filter((x) => !!x);
 const DONE = '<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>';
@@ -54,14 +56,11 @@ const from = s.priceFrom ? ` from ฿${s.priceFrom.toLocaleString('en-US')}` : '
   crumbs={[{ label: 'Home', href: '/' }, { label: 'New developments', href: '/developments/' }, { label: d.name }]}
   back={{ href: '/developments/', label: 'All new developments' }}
   title={d.name} sub={`${area.name} · Project ref ${d.ref}`} badge={d.status} price={s.priceFrom} priceTo={s.priceTo} from={s.fromOnly}
-  photos={d.photos} gallery={d.gallery} tabs={['photos', 'map', ...(d.masterPlan ? ['plan' as const] : [])]} aboutTitle="About the development" description={d.description}
+  photos={d.photos} gallery={d.gallery} facts={facts} tabs={['photos', 'map', ...(d.masterPlan ? ['plan' as const] : [])]} aboutTitle="About the development" description={d.description}
   ref={d.ref} url={developmentUrl(d)} typeName="New development" areaName={area.name}
 >
   <ul slot="about" class="strip">{strip.map((x) => (
-    <li>
-      <span><Fragment set:html={x.i === 'done' ? draw(DONE, 22) : icon(x.i, 22)} /></span>
-      <p>{x.size && <span data-sqm={x.size.from} data-sqm-to={x.size.to}>{areaText(x.size.from, x.size.to)}</span>}{x.v}</p>
-    </li>
+    <li><span><Fragment set:html={x.i === 'done' ? draw(DONE, 22) : icon(x.i, 22)} /></span>{x.v}</li>
   ))}</ul>
 
   {s.homes.length > 0 && (
@@ -125,10 +124,9 @@ const from = s.priceFrom ? ` from ฿${s.priceFrom.toLocaleString('en-US')}` : '
 </PropertyPage>
 
 <style>
-  .strip { list-style: none; margin: 16px 0 22px; padding: 0 0 22px; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 14px 44px; border-bottom: 1px solid var(--line); }
-  .strip li { display: flex; align-items: center; gap: 11px; }
+  .strip { list-style: none; margin: 16px 0 22px; padding: 0 0 22px; display: flex; flex-wrap: wrap; gap: 14px 30px; border-bottom: 1px solid var(--line); }
+  .strip li { display: flex; align-items: center; gap: 11px; font-size: .95rem; }
   .strip li > span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--sand-bg); color: var(--accent-dark); }
-  .strip p { margin: 0; font-size: .95rem; }
   .plan { width: 100%; border: 1px solid var(--line); border-radius: var(--radius); }
   .hm { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
   .hm li { position: relative; display: grid; grid-template-columns: 116px minmax(0, 1.2fr) minmax(0, 1.5fr) auto; align-items: center; gap: 18px; padding: 12px 18px 12px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
@@ -147,10 +145,9 @@ const from = s.priceFrom ? ` from ฿${s.priceFrom.toLocaleString('en-US')}` : '
   .hm-price span { font-size: .78rem; color: var(--muted); }
   @media (max-width: 1240px) { .hm li { grid-template-columns: 116px minmax(0, 1fr) auto; } .hm dl { grid-column: 2 / -1; grid-row: 2; justify-content: flex-start; gap: 24px; } .hm-photo { grid-row: 1 / 3; height: 100%; min-height: 96px; } .hm li { gap: 10px 18px; } }
   @media (max-width: 640px) {
-    .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; gap: 12px 10px; }
-    .strip li { gap: 9px; }
+    .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+    .strip li { gap: 9px; font-size: .85rem; }
     .strip li > span { flex: none; width: 36px; height: 36px; }
-    .strip p { font-size: .85rem; line-height: 1.3; }
     .hm li { grid-template-columns: 96px minmax(0, 1fr); gap: 8px 14px; padding: 12px; }
     .hm-photo { grid-row: 1 / 3; }
     .hm-price { grid-column: 2; grid-row: 2; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; text-align: left; }
