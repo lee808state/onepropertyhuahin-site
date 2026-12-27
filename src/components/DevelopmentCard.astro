@@ -9,9 +9,8 @@ const { development: d } = Astro.props;
 const s = developmentSummary(d);
 const type = typeBySlug(d.type)!;
 const photo = d.gallery[0];
-const count = s.homes.length;
-// Type, bedrooms and price of each home, for the filters. A project with no homes listed yet uses its own type and price.
-const homes = count ? s.homes.map((h) => [h.type, h.beds ?? 0, h.price]) : [[d.type, 0, d.priceFrom ?? 0]];
+// Type, bedrooms and price of each home type, for the filters. A project with no homes listed yet uses its own type and price.
+const homes = s.homes.length ? s.homes.map((h) => [h.type, h.beds ?? 0, h.price]) : [[d.type, 0, d.priceFrom ?? 0]];
 ---
 <article class="card dv" data-area={d.area} data-homes={JSON.stringify(homes)} data-price={s.priceFrom ?? 0} data-listed={d.listed} data-featured={d.featured ? 1 : 0}>
   <div class="card-photo photo-ph" data-label="PHOTO">
@@ -28,7 +27,6 @@ const homes = count ? s.homes.map((h) => [h.type, h.beds ?? 0, h.price]) : [[d.t
       {s.living && <li><Fragment set:html={icon('living')} />from <span data-sqm={s.living}>{s.living} sqm</span></li>}
       {s.land && d.type !== 'condos' && <li><Fragment set:html={icon('land')} />land from <span data-sqm={s.land}>{s.land} sqm</span></li>}
     </ul>
-    {count > 0 && <p class="dv-count">{count} {count === 1 ? 'home' : 'homes'} for sale here</p>}
     <Fragment set:html={contactHtml({ title: d.name, ref: d.ref, url: developmentUrl(d) })} />
   </div>
 </article>
@@ -37,5 +35,4 @@ const homes = count ? s.homes.map((h) => [h.type, h.beds ?? 0, h.price]) : [[d.t
   .card-badge { z-index: 1; }
   .dv-name { font-size: 1.35rem; }
   .card-price small { font-family: var(--font-body); font-size: .85rem; color: var(--muted); }
-  .dv-count { margin: 4px 0 0; font-size: .85rem; font-weight: 600; color: var(--accent-dark); }
 </style>
