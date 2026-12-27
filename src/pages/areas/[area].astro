@@ -6,6 +6,7 @@ import ListingCard from '../../components/ListingCard.astro';
 import SwipeHint from '../../components/SwipeHint.astro';
 import AreaTile from '../../components/AreaTile.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
+import ContactPopups from '../../components/ContactPopups.astro';
 import ContactCta from '../../components/ContactCta.astro';
 import { areas, types, areaBySlug } from '../../data/taxonomy';
 import { areaGuides } from '../../data/area-guides';
@@ -79,6 +80,7 @@ const guideLinks = ['the-hua-hin-neighbourhood-master-guide', 'ultimate-hua-hin-
   </section>
 
   <ContactCta heading={`Looking for a home in ${a.name}?`} text="We reply within 24 hours." />
+  <ContactPopups />
 </Base>
 
 <style>

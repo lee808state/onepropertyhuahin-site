@@ -71,7 +71,7 @@ const g = [0, 1, 2].map((i) => p.gallery?.[i] && { src: `${p.gallery[i].url}?w=$
       </div>
 
       <aside class="lp-side">
-        <ListingContact title={p.title} ref={p.ref} url={p.url} price={p.price} priceTo={p.priceTo} from={p.from} rent={p.rent} typeName={p.typeName} areaName={p.areaName} photo={g[0] || undefined} />
+        <ListingContact url={p.url} enquiry={{ title: p.title, ref: p.ref, type: p.typeName, rent: p.rent, area: p.areaName, price: p.price, priceTo: p.priceTo, from: p.from, photo: p.gallery?.[0] }} />
         <div class="agent-foot">{p.saveRef && <button type="button" data-save={p.saveRef} aria-pressed="false">♡ Save</button>}<button type="button" class="js-share">Share</button><button type="button" onclick="window.print()">Print</button></div>
       </aside>
     </div>

@@ -24,11 +24,11 @@ const homes = s.homes.length ? s.homes.map((h) => [h.type, h.beds ?? 0, h.price,
     {s.priceFrom && <p class="card-price"><Price price={s.priceFrom} to={s.priceTo} from={s.fromOnly} /></p>}
     <ul class="card-facts">
       {s.beds && <li><Fragment set:html={icon('bed')} />{s.beds} bedrooms</li>}
-      {s.living && <li><Fragment set:html={icon('living')} /><span class="visually-hidden">Living area</span><span data-sqm={s.living.from} data-sqm-to={s.living.to}>{areaText(s.living.from, s.living.to)}</span></li>}
-      {s.land && d.type !== 'condos' && <li><Fragment set:html={icon('land')} /><span class="visually-hidden">Land area</span><span data-sqm={s.land.from} data-sqm-to={s.land.to}>{areaText(s.land.from, s.land.to)}</span></li>}
+      {s.living && <li><Fragment set:html={icon('living')} /><span data-sqm={s.living.from} data-sqm-to={s.living.to}>{areaText(s.living.from, s.living.to)}</span> living</li>}
+      {s.land && d.type !== 'condos' && <li><Fragment set:html={icon('land')} /><span data-sqm={s.land.from} data-sqm-to={s.land.to}>{areaText(s.land.from, s.land.to)}</span> land</li>}
     </ul>
     {d.plots && <p class="dv-units">{d.plots} units</p>}
-    <Fragment set:html={contactHtml({ title: d.name, ref: d.ref, url: developmentUrl(d) })} />
+    <Fragment set:html={contactHtml({ title: d.name, ref: d.ref, url: developmentUrl(d), type: 'New development', area: areaBySlug(d.area)!.name, price: s.priceFrom, priceTo: s.priceTo, from: s.fromOnly, photo })} />
   </div>
 </article>
 <style>

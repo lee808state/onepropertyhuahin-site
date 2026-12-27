@@ -3,13 +3,13 @@
 import { applyCurrency, applyUnits, refreshSaved } from './site';
 import { factsHtml } from '../lib/card-facts';
 import { contactHtml } from '../lib/card-contact';
-import { priceSteps, rentSteps } from '../data/taxonomy';
+import { priceSteps, rentSteps, typeBySlug } from '../data/taxonomy';
 
 type L = {
   ref: string; url: string; title: string; deal: string; status: string; type: string; area: string; areaName: string;
   price: number; previousPrice: number | null; beds: number | null; baths: number | null; living: number | null;
   land: number | null; yearBuilt: number | null; ownership: string | null; features: string[]; badges: string[];
-  featured: boolean; newDevelopment: boolean; exclusive: boolean; tour: boolean; listed: string; perSqm: string;
+  featured: boolean; newDevelopment: boolean; exclusive: boolean; tour: boolean; listed: string; perSqm: string; photo?: { url: string; alt: string };
 };
 export type Criteria = {
   deal: string; q: string; types: string[]; areas: string[]; minPrice?: number; maxPrice?: number;
@@ -68,7 +68,7 @@ export function cardHtml(l: L) {
   <h3 class="card-title"><a href="${l.url}">${esc(l.title)}</a></h3><p class="card-meta">${esc(l.areaName)}</p>
   ${factsHtml(l)}
   ${l.features.length ? `<p class="card-tags">${l.features.slice(0, 3).map((f) => `<span class="tag">${esc(f)}</span>`).join('')}</p>` : ''}
-  ${contactHtml(l)}</div></article>`;
+  ${contactHtml({ title: l.title, ref: l.ref, url: l.url, type: typeBySlug(l.type)!.singular, rent: l.deal === 'rent', area: l.areaName, price: l.price, photo: l.photo })}</div></article>`;
 }
 
 export function readForm(form: HTMLFormElement, extra: Partial<Criteria> = {}): Criteria {

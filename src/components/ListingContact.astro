@@ -1,21 +1,18 @@
 ---
-// Listing page contact panel (Lee, 21 Dec 2026): four buttons. Call and Email open pop-ups
-// (call: the number; email: a short message form beside the property's details).
-import Price from './Price.astro';
-import EnquiryForm from './EnquiryForm.astro';
+// Listing page contact panel (Lee, 21 Dec 2026): four buttons. Call and Email open the pop-ups in ContactPopups.astro.
+import ContactPopups from './ContactPopups.astro';
 import { site } from '../data/site';
-import { ICON, enquiryText, whatsappHref } from '../lib/card-contact';
-interface Props { title: string; ref: string; url: string; price?: number; priceTo?: number; from?: boolean; rent?: boolean; typeName: string; areaName: string; photo?: { src: string; alt: string } }
-const { title, ref, url, price, priceTo, from = false, rent = false, typeName, areaName, photo } = Astro.props;
+import { ICON, enquiryText, whatsappHref, type Enquiry } from '../lib/card-contact';
+interface Props { enquiry: Enquiry; url: string }
+const { enquiry, url } = Astro.props;
+const { title, ref } = enquiry;
 const msg = enquiryText({ title, ref, url });
-const suffix = rent ? ' / month' : '';
-const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me. Thank you.`;
 ---
-<div class="lc">
+<div class="lc" data-enquiry={JSON.stringify(enquiry)}>
   <h2 class="lc-title">Enquire now</h2>
   <div class="lc-btns">
-    <button type="button" class="btn btn--accent btn--square" data-open="lc-email"><Fragment set:html={ICON.email} />Email</button>
-    <button type="button" class="btn btn--dark btn--square" data-open="lc-call"><Fragment set:html={ICON.call} />Call</button>
+    <button type="button" class="btn btn--accent btn--square" data-enquire="email"><Fragment set:html={ICON.email} />Email</button>
+    <a class="btn btn--dark btn--square" href={site.phoneHref} data-enquire="call"><Fragment set:html={ICON.call} />Call</a>
     <a class="btn btn--outline btn--square lc-wa" href={whatsappHref(msg)} target="_blank" rel="noopener"><Fragment set:html={ICON.whatsapp} />WhatsApp</a>
     <a class="btn btn--outline btn--square lc-line" href={site.line} target="_blank" rel="noopener" data-copy={msg} aria-label="LINE (the message is copied for you to paste)"><Fragment set:html={ICON.line} />LINE</a>
   </div>
@@ -23,34 +20,11 @@ const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me.
   <p class="lc-by">Listed by <img src="/logo.svg" width="360" height="142" alt="One Property Hua Hin" /></p>
 </div>
 
-<dialog class="lc-dlg lc-dlg--call" id="lc-call" aria-labelledby="lc-call-t">
-  <button type="button" class="lc-x" data-close aria-label="Close">✕</button>
-  <span class="lc-big" aria-hidden="true"><Fragment set:html={ICON.call} /></span>
-  <p class="eyebrow" id="lc-call-t">Call us</p>
-  <a class="lc-num" href={site.phoneHref}>{site.phone}</a>
-  <p class="lc-note">Please quote ref {ref}</p>
-</dialog>
-
-<dialog class="lc-dlg lc-dlg--email" id="lc-email" aria-labelledby="lc-email-t">
-  <button type="button" class="lc-x" data-close aria-label="Close">✕</button>
-  <EnquiryForm message={formMsg} refId={ref}>
-    <Fragment slot="top">
-      <h2 id="lc-email-t">Message us</h2>
-      <p class="lc-sum">{typeName} for {rent ? 'rent' : 'sale'}{price && <>, <Price price={price} to={priceTo} from={from} suffix={suffix} /></>} ({ref})</p>
-    </Fragment>
-  </EnquiryForm>
-  <div class="lc-prop">
-    <div class="lc-photo photo-ph" data-label="PHOTO">{photo && <img src={photo.src} alt={photo.alt} />}</div>
-    {price && <div class="lc-price"><p><Price price={price} to={priceTo} from={from} suffix={suffix} /></p><small>{rent ? 'Monthly rent' : priceTo || from ? 'Prices' : 'Asking price'}</small></div>}
-    <div class="lc-info"><span>{typeName}</span><strong>{title}</strong><small>{areaName}, Hua Hin</small></div>
-  </div>
-</dialog>
-
 <!-- Phones only (Lee, 22 Dec 2026): contact bar fixed to the bottom of the screen; Message opens the LINE and WhatsApp choice. -->
-<div class="lc-bar" role="group" aria-label="Contact us about this property">
+<div class="lc-bar" role="group" aria-label="Contact us about this property" data-enquiry={JSON.stringify(enquiry)}>
   <a class="btn btn--dark btn--square" href={site.phoneHref}><Fragment set:html={ICON.call} />Call</a>
-  <button type="button" class="btn btn--accent btn--square" data-open="lc-email"><Fragment set:html={ICON.email} />Email</button>
-  <button type="button" class="btn btn--outline btn--square" data-open="lc-msg" aria-haspopup="dialog">Message <span class="lc-line"><Fragment set:html={ICON.line} /></span><span class="lc-wa"><Fragment set:html={ICON.whatsapp} /></span></button>
+  <button type="button" class="btn btn--accent btn--square" data-enquire="email"><Fragment set:html={ICON.email} />Email</button>
+  <button type="button" class="btn btn--outline btn--square js-msg" aria-haspopup="dialog">Message <span class="lc-line"><Fragment set:html={ICON.line} /></span><span class="lc-wa"><Fragment set:html={ICON.whatsapp} /></span></button>
 </div>
 
 <dialog class="lc-dlg lc-dlg--msg" id="lc-msg" aria-labelledby="lc-msg-t">
@@ -59,17 +33,11 @@ const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me.
   <a class="btn btn--outline btn--square lc-line" href={site.line} target="_blank" rel="noopener" data-copy={msg} aria-label="LINE (the message is copied for you to paste)">LINE<Fragment set:html={ICON.line} /></a>
   <a class="btn btn--outline btn--square lc-wa" href={whatsappHref(msg)} target="_blank" rel="noopener">WhatsApp<Fragment set:html={ICON.whatsapp} /></a>
 </dialog>
+<ContactPopups />
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) =>
-    b.addEventListener('click', () => document.querySelector<HTMLDialogElement>(`#${b.dataset.open}`)!.showModal()),
-  );
-  document.querySelectorAll<HTMLDialogElement>('.lc-dlg').forEach((d) => {
-    d.querySelector('[data-close]')!.addEventListener('click', () => d.close());
-    // A click on the dimmed background closes the pop-up.
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-  });
   const sheet = document.querySelector<HTMLDialogElement>('#lc-msg')!;
+  document.querySelector('.js-msg')!.addEventListener('click', () => sheet.showModal());
   sheet.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => sheet.close()));
 </script>
 
@@ -83,27 +51,8 @@ const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me.
   .lc-wa :global(svg) { color: #25d366; }
   .lc-line :global(svg) { color: #06c755; }
   .lc-ref { text-align: center; font-size: .82rem; color: var(--muted); margin: 14px 0 0; }
-  .lc-dlg { border: 0; border-radius: 16px; padding: 0; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
-  .lc-dlg::backdrop { background: rgba(20,20,20,.45); }
-  .lc-x { position: absolute; top: 14px; right: 14px; border: 0; background: none; font-size: 1.1rem; color: var(--muted); cursor: pointer; }
-  .lc-dlg--call { width: min(440px, calc(100vw - 32px)); padding: 36px 24px 28px; text-align: center; }
-  .lc-big { display: inline-block; color: var(--accent-dark); }
-  .lc-big :global(svg) { width: 44px; height: 44px; }
-  .lc-dlg--call .eyebrow { margin: 10px 0 6px; }
-  .lc-num { font-family: var(--font-head); font-size: 1.8rem; text-decoration: none; }
-  .lc-note { margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
-  .lc-dlg--email { width: min(960px, calc(100vw - 32px)); }
-  .lc-dlg--email[open] { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; padding: 36px 40px; }
-  .lc-prop { border-radius: 14px; overflow: hidden; background: var(--sand-bg); align-self: start; margin-top: 44px; }
-  .lc-photo { aspect-ratio: 4 / 3; }
-  .lc-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .lc-price { padding: 14px 18px; border-bottom: 1px solid var(--line); }
-  .lc-price p { margin: 0; font-family: var(--font-head); font-size: 1.4rem; }
-  .lc-price small, .lc-info small { color: var(--muted); font-size: .8rem; }
-  .lc-info { display: grid; gap: 4px; padding: 14px 18px 18px; font-size: .9rem; }
-  .lc-sum, .lc-bar { display: none; }
+  .lc-bar { display: none; }
   @media (max-width: 760px) {
-    .lc-sum { display: block; margin: 0; font-size: .92rem; }
     .lc-bar { position: fixed; inset: auto 0 0; z-index: 40; height: 72px; padding: 12px 16px; display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; background: #fff; box-shadow: 0 -4px 16px rgba(0,0,0,.1); }
     .lc-bar .btn { padding: 0 6px; gap: 7px; font-size: .92rem; }
     .lc-bar span { display: flex; }
@@ -116,7 +65,5 @@ const formMsg = `Hi, I'm interested in ${title} (ref ${ref}). Please contact me.
     :global(body:has(.lc-bar)) { padding-bottom: 72px; }
     :global(body:has(.lc-bar) .cp-btn), :global(body:has(.lc-bar) .cp-panel) { display: none; }
     :global(body:has(.lc-bar) .cp), :global(body:has(.lc-bar) .copy-toast) { bottom: 88px; }
-    .lc-dlg--email[open] { grid-template-columns: 1fr; padding: 32px 20px 24px; max-height: calc(100dvh - 32px); overflow-y: auto; }
-    .lc-prop { display: none; }
   }
 </style>

@@ -1,4 +1,5 @@
 ---
+import ContactPopups from './ContactPopups.astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import ListingCard from './ListingCard.astro';
@@ -126,6 +127,7 @@ const criteria = { deal: d.key, types: hub.type ? [hub.type.slug] : [], areas: h
     <RelatedLinks groups={groups} />
   </div>
   <FilterModal />
+  <ContactPopups />
 </Base>
 
 <script>

@@ -2,7 +2,7 @@
 import { listingUrl, perSqm, type Listing } from '../lib/content';
 import { factsHtml } from '../lib/card-facts';
 import { contactHtml } from '../lib/card-contact';
-import { areaBySlug } from '../data/taxonomy';
+import { areaBySlug, typeBySlug } from '../data/taxonomy';
 interface Props { listing: Listing; showTags?: boolean; showPerSqm?: boolean }
 const { listing: l, showTags = true, showPerSqm = true } = Astro.props;
 const area = areaBySlug(l.area)!;
@@ -22,6 +22,6 @@ const psm = showPerSqm ? perSqm(l) : '';
     <p class="card-meta">{area.name}</p>
     <Fragment set:html={factsHtml(l)} />
     {showTags && l.features.length > 0 && <p class="card-tags">{l.features.slice(0, 3).map((f) => <span class="tag">{f}</span>)}</p>}
-    <Fragment set:html={contactHtml({ title: l.title, ref: l.ref, url: listingUrl(l) })} />
+    <Fragment set:html={contactHtml({ title: l.title, ref: l.ref, url: listingUrl(l), type: typeBySlug(l.type)!.singular, rent: l.deal === 'rent', area: area.name, price: l.price, photo: l.gallery?.[0] })} />
   </div>
 </article>

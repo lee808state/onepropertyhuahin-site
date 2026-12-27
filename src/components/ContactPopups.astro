@@ -1,0 +1,110 @@
+---
+// The Call and Email pop-ups, the same on every card and property page (Lee, 27 Dec 2026). Add once to any page with cards.
+// A button with data-enquire opens one, filled from the nearest data-enquiry (see Enquiry in lib/card-contact.ts).
+import EnquiryForm from './EnquiryForm.astro';
+import { site } from '../data/site';
+import { ICON } from '../lib/card-contact';
+---
+<dialog class="lc-dlg lc-dlg--call" id="lc-call" aria-labelledby="lc-call-t">
+  <button type="button" class="lc-x" data-close aria-label="Close">✕</button>
+  <span class="lc-big" aria-hidden="true"><Fragment set:html={ICON.call} /></span>
+  <p class="eyebrow" id="lc-call-t">Call us</p>
+  <a class="lc-num" href={site.phoneHref}>{site.phone}</a>
+  <p class="lc-note">Please quote ref <span data-f="ref"></span></p>
+</dialog>
+
+<dialog class="lc-dlg lc-dlg--email" id="lc-email" aria-labelledby="lc-email-t">
+  <button type="button" class="lc-x" data-close aria-label="Close">✕</button>
+  <EnquiryForm refId="">
+    <Fragment slot="top">
+      <h2 id="lc-email-t">Message us</h2>
+      <p class="lc-sum"><span data-f="sale"></span><span data-f="price"></span> (<span data-f="ref"></span>)</p>
+    </Fragment>
+  </EnquiryForm>
+  <div class="lc-prop">
+    <div class="lc-photo photo-ph" data-label="PHOTO"><img alt="" hidden /></div>
+    <div class="lc-price"><p data-f="price"></p><small data-f="priceLabel"></small></div>
+    <div class="lc-info"><span data-f="type"></span><strong data-f="title"></strong><small data-f="area"></small></div>
+  </div>
+</dialog>
+
+<script>
+  import { applyCurrency } from '../scripts/site';
+  import type { Enquiry } from '../lib/card-contact';
+  const call = document.querySelector<HTMLDialogElement>('#lc-call')!;
+  const email = document.querySelector<HTMLDialogElement>('#lc-email')!;
+  const form = email.querySelector('form')!;
+
+  function fill(q: Enquiry) {
+    const set = (name: string, value = '') =>
+      document.querySelectorAll(`.lc-dlg [data-f="${name}"]`).forEach((el) => { el.textContent = value; });
+    set('ref', q.ref); set('title', q.title); set('type', q.type); set('area', `${q.area}, Hua Hin`);
+    set('sale', `${q.type} for ${q.rent ? 'rent' : 'sale'}${q.price ? ', ' : ''}`);
+    set('priceLabel', q.rent ? 'Monthly rent' : q.priceTo || q.from ? 'Prices' : 'Asking price');
+    const amount = (n: number) => `<span data-thb="${n}" data-suffix="${q.rent ? ' / month' : ''}"></span>`;
+    const price = q.price ? `${q.from ? '<small>From </small>' : ''}${amount(q.price)}${q.priceTo ? `<small> to </small>${amount(q.priceTo)}` : ''}` : '';
+    email.querySelectorAll('[data-f="price"]').forEach((el) => { el.innerHTML = price; });
+    email.querySelector<HTMLElement>('.lc-price')!.hidden = !q.price;
+    applyCurrency();
+    const img = email.querySelector('img')!;
+    img.hidden = !q.photo;
+    if (q.photo) Object.assign(img, { src: `${q.photo.url}?w=600&auto=format`, alt: q.photo.alt });
+    // A ready-written message (several saved properties) has no single property to show beside the form.
+    email.classList.toggle('lc-dlg--plain', !!q.message);
+    // Keep what the visitor has typed when the same enquiry is opened again.
+    const ref = form.elements.namedItem('ref') as HTMLInputElement;
+    if (ref.value === q.ref) return;
+    form.reset();
+    form.querySelector<HTMLElement>('.enq-status')!.hidden = true;
+    ref.value = q.ref;
+    (form.elements.namedItem('message') as HTMLTextAreaElement).value =
+      q.message ?? `Hi, I'm interested in ${q.title} (ref ${q.ref}). Please contact me. Thank you.`;
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-enquire]');
+    if (!b) return;
+    const isCall = b.dataset.enquire === 'call';
+    if (isCall && matchMedia('(max-width: 760px)').matches) return; // phones dial straight away
+    e.preventDefault();
+    fill(JSON.parse(b.closest<HTMLElement>('[data-enquiry]')!.dataset.enquiry!));
+    (isCall ? call : email).showModal();
+  });
+  document.querySelectorAll<HTMLDialogElement>('.lc-dlg').forEach((d) => {
+    d.querySelector('[data-close]')!.addEventListener('click', () => d.close());
+    // A click on the dimmed background closes the pop-up.
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  });
+</script>
+
+<style is:global>
+  .lc-dlg { border: 0; border-radius: 16px; padding: 0; color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .lc-dlg::backdrop { background: rgba(20,20,20,.45); }
+  .lc-x { position: absolute; top: 14px; right: 14px; border: 0; background: none; font-size: 1.1rem; color: var(--muted); cursor: pointer; }
+  .lc-dlg--call { width: min(440px, calc(100vw - 32px)); padding: 36px 24px 28px; text-align: center; }
+  .lc-big { display: inline-block; color: var(--accent-dark); }
+  .lc-big svg { width: 44px; height: 44px; }
+  .lc-dlg--call .eyebrow { margin: 10px 0 6px; }
+  .lc-num { font-family: var(--font-head); font-size: 1.8rem; text-decoration: none; }
+  .lc-note { margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
+  .lc-dlg--email { width: min(960px, calc(100vw - 32px)); }
+  .lc-dlg--email[open] { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; padding: 36px 40px; }
+  .lc-dlg--plain { width: min(600px, calc(100vw - 32px)); }
+  .lc-dlg--plain[open] { grid-template-columns: 1fr; }
+  .lc-dlg--plain :is(.lc-prop, .lc-sum) { display: none; }
+  .lc-prop { border-radius: 14px; overflow: hidden; background: var(--sand-bg); align-self: start; margin-top: 44px; }
+  .lc-photo { aspect-ratio: 4 / 3; }
+  .lc-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .lc-photo img[hidden] { display: none; }
+  .lc-price { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .lc-price p { margin: 0; font-family: var(--font-head); font-size: 1.4rem; }
+  .lc-price small, .lc-info small { font-family: var(--font-body); color: var(--muted); font-size: .8rem; }
+  .lc-dlg [data-thb] { white-space: nowrap; }
+  .lc-info { display: grid; gap: 4px; padding: 14px 18px 18px; font-size: .9rem; }
+  .lc-sum { display: none; }
+  @media (max-width: 760px) {
+    .lc-dlg--email[open] { grid-template-columns: 1fr; padding: 32px 20px 24px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+    .lc-dlg--email:not(.lc-dlg--plain) .lc-sum { display: block; margin: 0; font-size: .92rem; }
+    .lc-prop { display: none; }
+  }
+</style>

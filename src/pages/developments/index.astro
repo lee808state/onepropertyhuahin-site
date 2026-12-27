@@ -5,6 +5,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import DevelopmentCard from '../../components/DevelopmentCard.astro';
 import SortMenu from '../../components/SortMenu.astro';
 import RelatedLinks from '../../components/RelatedLinks.astro';
+import ContactPopups from '../../components/ContactPopups.astro';
 import ContactCta from '../../components/ContactCta.astro';
 import { allDevelopments, developmentSummary } from '../../lib/content';
 import { areas, priceSteps, stepLabel } from '../../data/taxonomy';
@@ -51,6 +52,7 @@ const groups = [
     <RelatedLinks groups={groups} />
   </div>
   <ContactCta heading="Looking for a new home in Hua Hin?" text="We can check availability and arrange viewings with the developers." />
+  <ContactPopups />
 </Base>
 
 <script>

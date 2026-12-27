@@ -1,5 +1,5 @@
 // Contact buttons on property cards (Lee, 21 Dec 2026): labelled call, email, WhatsApp and LINE buttons,
-// each with a ready-written enquiry about that property. Icons: Lucide (phone, mail) and
+// each with a ready-written enquiry about that property. Call and Email open ContactPopups.astro (Lee, 27 Dec 2026). Icons: Lucide (phone, mail) and
 // Simple Icons (WhatsApp, LINE brand marks), decorative only. Call and email in the site's
 // sand colour, WhatsApp and LINE in their brand greens.
 import { site } from '../data/site';
@@ -19,14 +19,20 @@ export function enquiryText(l: { title: string; ref: string; url: string }) {
   return `Hi, I'm interested in ${l.title} (ref ${l.ref}): ${site.url}${l.url} Please send me more details.`;
 }
 
-export function contactHtml(l: { title: string; ref: string; url: string }) {
+// What the pop-ups show. Buttons with data-enquire sit inside an element whose data-enquiry holds this as JSON.
+export interface Enquiry {
+  title: string; ref: string; message?: string; type?: string; rent?: boolean; area?: string;
+  price?: number; priceTo?: number; from?: boolean; photo?: { url: string; alt: string };
+}
+
+export function contactHtml({ url, ...enquiry }: Enquiry & { url: string }) {
+  const l = { title: enquiry.title, ref: enquiry.ref, url };
   const msg = enquiryText(l);
   const t = esc(l.title);
-  const mail = `mailto:${site.email}?subject=${encodeURIComponent(`Enquiry: ${l.title} (${l.ref})`)}&body=${encodeURIComponent(msg)}`;
   const wa = whatsappHref(msg);
-  return `<div class="card-contact">`
-    + `<a class="cc-call" href="${site.phoneHref}" aria-label="Call us about ${t}">${ICON.call}Call</a>`
-    + `<a class="cc-email" href="${esc(mail)}" aria-label="Email us about ${t}">${ICON.email}Email</a>`
+  return `<div class="card-contact" data-enquiry="${esc(JSON.stringify(enquiry))}">`
+    + `<a class="cc-call" href="${site.phoneHref}" data-enquire="call" aria-label="Call us about ${t}">${ICON.call}Call</a>`
+    + `<button type="button" class="cc-email" data-enquire="email" aria-label="Email us about ${t}">${ICON.email}Email</button>`
     + `<a class="cc-wa" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp us about ${t}">${ICON.whatsapp}WhatsApp</a>`
     + `<a class="cc-line" href="${site.line}" target="_blank" rel="noopener" data-copy="${esc(msg)}" aria-label="LINE us about ${t} (the message is copied for you to paste)">${ICON.line}LINE</a>`
     + `</div>`;

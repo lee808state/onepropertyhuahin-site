@@ -12,7 +12,7 @@ const { message = '', placeholder, rows = 4, button = 'Send message', columns = 
   <label>Email <span aria-hidden="true">*</span><input name="email" type="email" autocomplete="email" required placeholder="sarah@example.com" /></label>
   <slot />
   <label class="enq-wide">Your message<textarea name="message" rows={rows} placeholder={placeholder}>{message}</textarea></label>
-  {refId && <input type="hidden" name="ref" value={refId} />}
+  {refId !== undefined && <input type="hidden" name="ref" value={refId} />}
   <button class="btn btn--accent btn--square enq-wide" type="submit">{button}</button>
   <p class="enq-status enq-wide" role="status" hidden></p>
   <p class="enq-legal enq-wide">By sending this form you agree to our <a href="/terms-and-conditions/">terms and conditions</a> and <a href="/privacy-policy/">privacy policy</a>.</p>

@@ -91,9 +91,9 @@ button { font: inherit; cursor: pointer; }
 .card-facts li { display: flex; align-items: center; gap: 6px; }
 .card-facts svg { flex: none; }
 .card-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; padding-top: 14px; position: relative; z-index: 2; }
-.card-contact a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font-size: .88rem; font-weight: 600; text-decoration: none; }
+.card-contact :is(a, button) { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: .88rem; font-weight: 600; text-decoration: none; cursor: pointer; }
 .card-contact svg { flex: none; }
-.card-contact a:hover { background: var(--sand-bg); }
+.card-contact :is(a, button):hover { background: var(--sand-bg); }
 .cc-call svg, .cc-email svg { color: var(--accent-dark); }
 .cc-wa svg { color: #25d366; }
 .cc-line svg { color: #06c755; }

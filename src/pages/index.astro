@@ -1,5 +1,6 @@
 ---
 import WhyTiles from '../components/WhyTiles.astro';
+import ContactPopups from '../components/ContactPopups.astro';
 import ContactCta from '../components/ContactCta.astro';
 import SwipeHint from '../components/SwipeHint.astro';
 import Base from '../layouts/Base.astro';
@@ -127,6 +128,7 @@ const homeGuides = guides.filter((g) => g.homepage).slice(0, 3);
 
   <ContactCta heading="Tell us what you are looking for" text="We reply within 24 hours." />
   <FilterModal />
+  <ContactPopups />
 </Base>
 
 <script>

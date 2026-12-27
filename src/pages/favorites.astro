@@ -2,6 +2,7 @@
 // Saved properties, kept in this browser only (no login). Noindex, keeps its live URL. Design 22 Dec 2026.
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ContactPopups from '../components/ContactPopups.astro';
 import { ICON } from '../lib/card-contact';
 ---
 <Base title="Saved Properties | One Property Hua Hin" description="Properties you have saved on this device." noindex>
@@ -18,7 +19,7 @@ import { ICON } from '../lib/card-contact';
       <div class="sv-bar">
         <p><strong class="js-total"></strong></p>
         <div>
-          <a class="btn btn--accent js-ask-email" href="/contact-us/"><Fragment set:html={ICON.email} />Email us about these</a>
+          <button type="button" class="btn btn--accent js-ask-email" data-enquire="email"><Fragment set:html={ICON.email} />Email us about these</button>
           <a class="btn btn--outline js-ask-wa" href="/contact-us/" target="_blank" rel="noopener"><span class="sv-wa"><Fragment set:html={ICON.whatsapp} /></span>WhatsApp us about these</a>
         </div>
       </div>
@@ -35,11 +36,12 @@ import { ICON } from '../lib/card-contact';
       </div>
     </div>
   </div>
+  <ContactPopups />
 </Base>
 <script>
   import { loadListings, cardHtml } from '../scripts/filters';
   import { getSaved, setSaved, applyCurrency, applyUnits, refreshSaved } from '../scripts/site';
-  import { whatsappHref } from '../lib/card-contact';
+  import { whatsappHref, type Enquiry } from '../lib/card-contact';
   import { site } from '../data/site';
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const all = await loadListings();
@@ -51,7 +53,8 @@ import { ICON } from '../lib/card-contact';
     const items = all.filter((l) => saved.includes(l.ref));
     $('.js-total').textContent = `${items.length} saved ${items.length === 1 ? 'property' : 'properties'}`;
     const msg = `Hi, I'm interested in these properties:\n${items.map((l) => `${l.title} (ref ${l.ref}): ${site.url}${l.url}`).join('\n')}\nPlease send me more details.`;
-    $<HTMLAnchorElement>('.js-ask-email').href = `mailto:${site.email}?subject=${encodeURIComponent('Enquiry about my saved properties')}&body=${encodeURIComponent(msg)}`;
+    const enquiry: Enquiry = { title: 'Saved properties', ref: items.map((l) => l.ref).join(', '), message: msg };
+    $('.js-ask-email').dataset.enquiry = JSON.stringify(enquiry);
     $<HTMLAnchorElement>('.js-ask-wa').href = whatsappHref(msg);
     $('.sv-bar > div').hidden = !items.length;
   }
