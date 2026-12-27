@@ -1,0 +1,10 @@
+---
+// A price, or a price range when "to" is given (Lee, 27 Dec 2026). The currency switch updates each amount.
+interface Props { price: number; to?: number; from?: boolean; suffix?: string }
+const { price, to, from = false, suffix = '' } = Astro.props;
+---
+{from && <small>From </small>}<span data-thb={price} data-suffix={suffix}>฿ {price.toLocaleString('en-US')}{suffix}</span>{to && <><small> to </small><span data-thb={to}>฿ {to.toLocaleString('en-US')}</span></>}
+<style>
+  small { font-family: var(--font-body); font-size: max(.55em, .8rem); color: var(--muted); }
+  span { white-space: nowrap; }
+</style>

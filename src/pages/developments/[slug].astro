@@ -45,7 +45,7 @@ const from = s.priceFrom ? ` from ฿${s.priceFrom.toLocaleString('en-US')}` : '
   metaTitle={`${d.name} | ${type.name} for Sale in ${area.name}`} metaDesc={`${d.name}: ${s.beds ? `${s.beds} bedroom ` : ''}${type.plural} for sale in ${area.name}${from}. Sizes, prices, features and developer details.`}
   crumbs={[{ label: 'Home', href: '/' }, { label: 'New developments', href: '/developments/' }, { label: d.name }]}
   back={{ href: '/developments/', label: 'All new developments' }}
-  title={d.name} sub={`${area.name} · Project ref ${d.ref}`} badge={d.status} price={s.priceFrom} from
+  title={d.name} sub={`${area.name} · Project ref ${d.ref}`} badge={d.status} price={s.priceFrom} priceTo={s.priceTo} from={s.fromOnly}
   photos={d.photos} gallery={d.gallery} facts={facts} aboutTitle="About the development" description={d.description}
   ref={d.ref} url={developmentUrl(d)} typeName="New development" areaName={area.name}
 >

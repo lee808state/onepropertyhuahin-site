@@ -1,6 +1,7 @@
 ---
 // One development project: photo, "from" price, key figures and contact buttons (Lee, 26 Dec 2026).
 import { developmentSummary, developmentUrl, type Development } from '../lib/content';
+import Price from './Price.astro';
 import { icon } from '../lib/card-facts';
 import { contactHtml } from '../lib/card-contact';
 import { areaBySlug } from '../data/taxonomy';
@@ -8,8 +9,8 @@ interface Props { development: Development }
 const { development: d } = Astro.props;
 const s = developmentSummary(d);
 const photo = d.gallery[0];
-// Type, bedrooms and price of each home type, for the filters. A project with no homes listed yet uses its own type and price.
-const homes = s.homes.length ? s.homes.map((h) => [h.type, h.beds ?? 0, h.price]) : [[d.type, 0, d.priceFrom ?? 0]];
+// Type, bedrooms, lowest and highest price of each home type, for the filters. A project with no homes listed yet uses its own type and price.
+const homes = s.homes.length ? s.homes.map((h) => [h.type, h.beds ?? 0, h.price, h.price]) : [[d.type, 0, s.priceFrom ?? 0, s.priceTo ?? s.priceFrom ?? 0]];
 ---
 <article class="card dv" data-area={d.area} data-homes={JSON.stringify(homes)} data-price={s.priceFrom ?? 0} data-listed={d.listed} data-featured={d.featured ? 1 : 0}>
   <div class="card-photo photo-ph" data-label="PHOTO">
@@ -19,7 +20,7 @@ const homes = s.homes.length ? s.homes.map((h) => [h.type, h.beds ?? 0, h.price]
   <div class="card-body">
     <h2 class="card-title dv-name"><a href={developmentUrl(d)}>{d.name}</a></h2>
     <p class="card-meta">{areaBySlug(d.area)!.name}</p>
-    {s.priceFrom && <p class="card-price"><small>From</small> <span data-thb={s.priceFrom}>฿ {s.priceFrom.toLocaleString('en-US')}</span></p>}
+    {s.priceFrom && <p class="card-price"><Price price={s.priceFrom} to={s.priceTo} from={s.fromOnly} /></p>}
     <ul class="card-facts">
       {s.beds && <li><Fragment set:html={icon('bed')} />{s.beds} bedrooms</li>}
       {s.living && <li><Fragment set:html={icon('living')} />from <span data-sqm={s.living}>{s.living} sqm</span></li>}
@@ -33,6 +34,5 @@ const homes = s.homes.length ? s.homes.map((h) => [h.type, h.beds ?? 0, h.price]
   .card-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .card-badge { z-index: 1; }
   .dv-name { font-size: 1.35rem; }
-  .card-price small { font-family: var(--font-body); font-size: .85rem; color: var(--muted); }
   .dv-units { margin: 4px 0 0; font-size: .85rem; font-weight: 600; color: var(--accent-dark); }
 </style>

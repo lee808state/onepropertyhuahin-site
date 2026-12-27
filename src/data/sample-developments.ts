@@ -13,7 +13,8 @@ export interface Development {
   completion?: string;
   buildTime?: string;
   ownership?: string;
-  priceFrom?: number;      // only used while no home in the project is listed
+  priceFrom?: number;      // both prices are only used while no home in the project is listed
+  priceTo?: number;
   developer?: string;
   aboutDeveloper?: string;
   description: string;

@@ -3,13 +3,14 @@
 // Page-specific sections go in the default slot; full-width blocks below the columns go in the "after" slot.
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
+import Price from './Price.astro';
 import ListingContact from './ListingContact.astro';
 import { icon } from '../lib/card-facts';
 
 export interface Fact { i: string; v?: string | number; sqm?: number; extra?: string; k: string }
 interface Props {
   metaTitle: string; metaDesc: string; crumbs: { label: string; href?: string }[]; back: { href: string; label: string; results?: boolean };
-  title: string; sub: string; badge?: string; price?: number; previousPrice?: number; from?: boolean; rent?: boolean; chip?: string;
+  title: string; sub: string; badge?: string; price?: number; priceTo?: number; previousPrice?: number; from?: boolean; rent?: boolean; chip?: string;
   photos: number; gallery?: { url: string; alt: string }[]; facts: Fact[]; aboutTitle: string; description: string;
   ref: string; url: string; typeName: string; areaName: string; saveRef?: string;
 }
@@ -39,8 +40,7 @@ const g = [0, 1, 2].map((i) => p.gallery?.[i] && { src: `${p.gallery[i].url}?w=$
             <p class="lp-sub">{p.sub}</p>
           </div>
           {p.price && <div class="lp-price">
-            {p.from && <p class="lp-from">Prices from</p>}
-            <p class="lp-amount"><span data-thb={p.price} data-suffix={suffix}>฿ {p.price.toLocaleString('en-US')}{suffix}</span></p>
+            <p class="lp-amount"><Price price={p.price} to={p.priceTo} from={p.from} suffix={suffix} /></p>
             {p.previousPrice && <p class="lp-was">Was <s data-thb={p.previousPrice}>฿ {p.previousPrice.toLocaleString('en-US')}</s></p>}
             {p.chip && <span class="chip">{p.chip}</span>}
           </div>}
@@ -70,7 +70,7 @@ const g = [0, 1, 2].map((i) => p.gallery?.[i] && { src: `${p.gallery[i].url}?w=$
       </div>
 
       <aside class="lp-side">
-        <ListingContact title={p.title} ref={p.ref} url={p.url} price={p.price} from={p.from} rent={p.rent} typeName={p.typeName} areaName={p.areaName} photo={g[0] || undefined} />
+        <ListingContact title={p.title} ref={p.ref} url={p.url} price={p.price} priceTo={p.priceTo} from={p.from} rent={p.rent} typeName={p.typeName} areaName={p.areaName} photo={g[0] || undefined} />
         <div class="agent-foot">{p.saveRef && <button type="button" data-save={p.saveRef} aria-pressed="false">♡ Save</button>}<button type="button" class="js-share">Share</button><button type="button" onclick="window.print()">Print</button></div>
       </aside>
     </div>
@@ -127,7 +127,6 @@ const g = [0, 1, 2].map((i) => p.gallery?.[i] && { src: `${p.gallery[i].url}?w=$
   .lp-sub { color: var(--muted); font-size: .9rem; margin: 0; }
   .lp-price { text-align: right; flex-shrink: 0; }
   .lp-amount { font-family: var(--font-head); font-size: 2rem; margin: 0 0 4px; }
-  .lp-from { margin: 0; font-size: .85rem; color: var(--muted); }
   .lp-was { margin: 0; font-size: .85rem; color: var(--muted); }
   /* One slim panel, icon beside each fact (Lee, 26 Dec 2026) */
   .facts { list-style: none; margin: 0 0 12px; padding: 18px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 18px 12px; background: var(--sand-bg); border-radius: 14px; }

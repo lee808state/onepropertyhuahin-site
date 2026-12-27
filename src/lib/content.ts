@@ -21,15 +21,17 @@ export const allDevelopments = () => developments;
 export const developmentUrl = (d: Development) => `/developments/${d.slug}/`;
 export const developmentBySlug = (s?: string) => developments.find((d) => d.slug === s);
 export const homesIn = (d: Development) => listings.filter((l) => l.development === d.slug).sort((a, b) => a.price - b.price);
-// "From" figures come from the homes themselves, so a project page can never disagree with its listings.
+// Prices and "from" sizes come from the homes themselves, so a project page can never disagree with its listings.
 export function developmentSummary(d: Development) {
   const homes = homesIn(d);
   const low = (k: 'price' | 'living' | 'land') => Math.min(...homes.map((h) => h[k] ?? Infinity));
   const known = (n: number) => (Number.isFinite(n) ? n : undefined);
+  const priceFrom = known(low('price')) ?? d.priceFrom;
+  const priceTo = homes.length ? homes.at(-1)!.price : d.priceTo; // homesIn sorts by price
   const beds = homes.flatMap((h) => h.beds ?? []);
   const [min, max] = [Math.min(...beds), Math.max(...beds)];
   return {
-    homes, priceFrom: known(low('price')) ?? d.priceFrom, living: known(low('living')), land: known(low('land')),
+    homes, priceFrom, priceTo: priceFrom && priceTo && priceTo > priceFrom ? priceTo : undefined, fromOnly: !homes.length && !d.priceTo, living: known(low('living')), land: known(low('land')),
     beds: !beds.length ? undefined : min === max ? String(min) : `${min} to ${max}`,
   };
 }

@@ -72,8 +72,8 @@ const groups = [
     const type = fd.get('type'), area = fd.get('area'), beds = Number(fd.get('beds')), min = Number(fd.get('minPrice'));
     const max = Number(fd.get('maxPrice')) % priceSteps.at(-1)! || Infinity; // "Any" and the top "+" step have no upper limit
     // A project matches when one of its homes fits every choice.
-    const fits = (c: HTMLElement) => (JSON.parse(c.dataset.homes!) as [string, number, number][])
-      .some(([t, b, p]) => (!type || t === type) && b >= beds && p >= min && (max === Infinity || (p > 0 && p <= max)));
+    const fits = (c: HTMLElement) => (JSON.parse(c.dataset.homes!) as [string, number, number, number][])
+      .some(([t, b, low, high]) => (!type || t === type) && b >= beds && high >= min && (max === Infinity || (low > 0 && low <= max)));
     let shown = 0;
     for (const c of cards.sort(orders[sort.dataset.sort!])) {
       c.hidden = !((!area || c.dataset.area === area) && fits(c));
