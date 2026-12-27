@@ -82,8 +82,6 @@ const from = s.priceFrom ? ` from ฿${s.priceFrom.toLocaleString('en-US')}` : '
     <dl class="details">{details.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
   </section>
 
-  {d.aboutDeveloper && <section class="lp-sec"><h2>About the developer</h2><p>{d.aboutDeveloper}</p></section>}
-
   <section class="lp-sec" id="location">
     <h2>Location</h2>
     <p class="addr"><span>{d.name}, {area.name}</span></p>

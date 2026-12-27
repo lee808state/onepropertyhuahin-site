@@ -72,7 +72,7 @@ export async function fetchSanityListings(): Promise<Listing[] | null> {
 
 const DEVELOPMENTS = `*[_type == "development" && defined(slug.current) && defined(area)]{
   "ref": refId, "slug": slug.current, name, "area": area->slug.current, "type": homeType, plots, status, completion, buildTime,
-  ownership, priceFrom, priceTo, developer, aboutDeveloper, "description": pt::text(description), features, featured,
+  ownership, priceFrom, priceTo, developer, "description": pt::text(description), features, featured,
   "listed": _createdAt, "photos": count(images),
   "gallery": images[0...3]{"url": asset->url, "alt": coalesce(alt, ^.name + ", " + ^.area->name)}
 }`;
