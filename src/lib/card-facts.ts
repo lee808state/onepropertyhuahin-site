@@ -17,7 +17,7 @@ export const icon = (n: string, size = 16) => `<svg width="${size}" height="${si
 const hidden = (t: string) => `<span class="visually-hidden">${t}</span>`;
 const item = (n: string, html: string) => `<li>${icon(n)}${html}</li>`;
 const plural = (n: number, one: string) => `${n}${hidden(` ${one}${n === 1 ? '' : 's'}`)}`;
-const area = (label: string, sqm: number) => `${hidden(label + ' ')}<span data-sqm="${sqm}">${sqm.toLocaleString('en-US')} sqm</span>`;
+const area = (sqm: number, after: string) => `<span data-sqm="${sqm}">${sqm.toLocaleString('en-US')} sqm</span>${after}`;
 
 const TYPE: Record<string, [string, string]> = {
   villas: ['house', 'Villa'], townhouses: ['house', 'Townhouse'], condos: ['building', 'Condo'], land: ['plot', 'Land'],
@@ -30,12 +30,12 @@ export function factsHtml(l: Facts) {
   const row1 = [item(ic, label)];
   let row2 = '';
   if (l.type === 'land') {
-    if (l.land) row1.push(item('land', `${area('Land area', l.land)}<span>(${raiNganWah(l.land)})</span>`));
+    if (l.land) row1.push(item('land', area(l.land, `<span>(${raiNganWah(l.land)})</span>`)));
   } else {
     if (l.beds != null) row1.push(item('bed', l.beds === 0 ? 'Studio' : plural(l.beds, 'bedroom')));
     if (l.baths) row1.push(item('bath', plural(l.baths, 'bathroom')));
-    if (l.living) row1.push(item('living', area('Living area', l.living)));
-    if (l.type !== 'condos' && l.land) row2 = `<ul class="card-facts">${item('land', area('Land area', l.land))}</ul>`;
+    if (l.living) row1.push(item('living', area(l.living, ' living')));
+    if (l.type !== 'condos' && l.land) row2 = `<ul class="card-facts">${item('land', area(l.land, ' land'))}</ul>`;
   }
   return `<ul class="card-facts">${row1.join('')}</ul>${row2}`;
 }
