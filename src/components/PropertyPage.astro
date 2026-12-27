@@ -3,11 +3,12 @@
 // Page-specific sections go in the default slot; full-width blocks below the columns go in the "after" slot.
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
+import { areaText } from '../lib/units';
 import Price from './Price.astro';
 import ListingContact from './ListingContact.astro';
 import { icon } from '../lib/card-facts';
 
-export interface Fact { i: string; v?: string | number; sqm?: number; extra?: string; k: string }
+export interface Fact { i: string; v?: string | number; sqm?: number; sqmTo?: number; extra?: string; k: string }
 interface Props {
   metaTitle: string; metaDesc: string; crumbs: { label: string; href?: string }[]; back: { href: string; label: string; results?: boolean };
   title: string; sub: string; badge?: string; price?: number; priceTo?: number; previousPrice?: number; from?: boolean; rent?: boolean; chip?: string;
@@ -55,8 +56,8 @@ const g = [0, 1, 2].map((i) => p.gallery?.[i] && { src: `${p.gallery[i].url}?w=$
           <div class="g-side photo-ph" data-label="PHOTO 3">{g[2] && <img src={g[2].src} alt={g[2].alt} loading="lazy" />}<span class="badge g-all">View all photos</span></div>
         </div>
 
-        <ul class="facts">{p.facts.map((f) => (
-          <li><Fragment set:html={icon(f.i, 26)} /><div><strong>{f.sqm ? <><span data-sqm={f.sqm}>{f.sqm.toLocaleString('en-US')} sqm</span> {f.extra}</> : f.v}</strong><span>{f.k}</span></div></li>
+        <ul class:list={['facts', { 'facts--range': p.facts.some((f) => f.sqmTo) }]}>{p.facts.map((f) => (
+          <li><Fragment set:html={icon(f.i, 26)} /><div><strong>{f.sqm ? <><span data-sqm={f.sqm} data-sqm-to={f.sqmTo}>{areaText(f.sqm, f.sqmTo)}</span> {f.extra}</> : f.v}</strong><span>{f.k}</span></div></li>
         ))}</ul>
         <slot name="facts" />
 
@@ -164,6 +165,7 @@ const g = [0, 1, 2].map((i) => p.gallery?.[i] && { src: `${p.gallery[i].url}?w=$
     .lp :global(.details) { grid-template-columns: 1fr; }
     /* Smaller facts on phones, three to a row (Lee, 26 Dec 2026) */
     .facts { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 12px 8px; padding: 12px 14px; }
+    .facts--range { grid-template-columns: repeat(2, 1fr); } /* size ranges need more room */
     .facts li { gap: 7px; }
     .facts :global(svg) { width: 19px; height: 19px; }
     .facts strong { font-size: .88rem; line-height: 1.2; }

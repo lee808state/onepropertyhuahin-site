@@ -21,18 +21,20 @@ export const allDevelopments = () => developments;
 export const developmentUrl = (d: Development) => `/developments/${d.slug}/`;
 export const developmentBySlug = (s?: string) => developments.find((d) => d.slug === s);
 export const homesIn = (d: Development) => listings.filter((l) => l.development === d.slug).sort((a, b) => a.price - b.price);
-// Prices and "from" sizes come from the homes themselves, so a project page can never disagree with its listings.
+// Prices and sizes come from the homes themselves, so a project page can never disagree with its listings.
 export function developmentSummary(d: Development) {
   const homes = homesIn(d);
-  const low = (k: 'price' | 'living' | 'land') => Math.min(...homes.map((h) => h[k] ?? Infinity));
-  const known = (n: number) => (Number.isFinite(n) ? n : undefined);
-  const priceFrom = known(low('price')) ?? d.priceFrom;
-  const priceTo = homes.length ? homes.at(-1)!.price : d.priceTo; // homesIn sorts by price
-  const beds = homes.flatMap((h) => h.beds ?? []);
-  const [min, max] = [Math.min(...beds), Math.max(...beds)];
+  // Lowest and highest of a figure; no "to" when they are the same.
+  const range = (k: 'price' | 'living' | 'land' | 'beds') => {
+    const all = homes.flatMap((h) => h[k] ?? []);
+    const [from, to] = [Math.min(...all), Math.max(...all)];
+    return all.length ? { from, to: to > from ? to : undefined } : undefined;
+  };
+  const price = range('price') ?? { from: d.priceFrom, to: d.priceTo };
+  const beds = range('beds');
   return {
-    homes, priceFrom, priceTo: priceFrom && priceTo && priceTo > priceFrom ? priceTo : undefined, fromOnly: !homes.length && !d.priceTo, living: known(low('living')), land: known(low('land')),
-    beds: !beds.length ? undefined : min === max ? String(min) : `${min} to ${max}`,
+    homes, priceFrom: price.from, priceTo: price.to, fromOnly: !homes.length && !d.priceTo, living: range('living'), land: range('land'),
+    beds: beds && `${beds.from}${beds.to ? ` to ${beds.to}` : ''}`,
   };
 }
 export const listingUrl = (l: Listing) => `/property/${l.slug}-${l.ref.toLowerCase()}/`;

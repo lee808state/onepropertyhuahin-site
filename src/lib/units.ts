@@ -5,3 +5,9 @@ export function raiNganWah(sqm: number) {
   const wah = Math.round((sqm % 400) / 4);
   return [rai && `${rai} rai`, ngan && `${ngan} ngan`, wah && `${wah} wah`].filter(Boolean).join(' ');
 }
+
+// "645 sqm", or "645 to 790 sqm" for a range. Also used by the sqm/sqft switch.
+export function areaText(sqm: number, to?: number, unit = 'sqm') {
+  const n = (v: number) => Math.round(unit === 'sqft' ? v * 10.7639 : v).toLocaleString('en-US');
+  return `${n(sqm)}${to ? ` to ${n(to)}` : ''} ${unit}`;
+}

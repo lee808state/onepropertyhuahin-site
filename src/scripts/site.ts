@@ -1,5 +1,6 @@
 // Small browser scripts shared by every page: currency, saved favourites,
 // mobile menu and the contact panel. No login: favourites live in this browser only.
+import { areaText } from '../lib/units';
 
 // --- Currency switcher (rates are placeholders until a rate source is chosen) ---
 const RATES: Record<string, { rate: number; symbol: string }> = {
@@ -33,8 +34,7 @@ document.querySelectorAll<HTMLSelectElement>('.js-currency').forEach((s) =>
 export function applyUnits() {
   const unit = localStorage.getItem('oph-unit') || 'sqm';
   document.querySelectorAll<HTMLElement>('[data-sqm]').forEach((el) => {
-    const sqm = Number(el.dataset.sqm);
-    el.textContent = unit === 'sqft' ? `${Math.round(sqm * 10.7639).toLocaleString('en-US')} sqft` : `${sqm.toLocaleString('en-US')} sqm`;
+    el.textContent = areaText(Number(el.dataset.sqm), Number(el.dataset.sqmTo), unit);
   });
   document.querySelectorAll<HTMLSelectElement>('.js-unit').forEach((s) => (s.value = unit));
 }

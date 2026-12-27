@@ -1,7 +1,8 @@
 ---
-// One development project: photo, "from" price, key figures and contact buttons (Lee, 26 Dec 2026).
+// One development project: photo, price range, key figures and contact buttons (Lee, 26 Dec 2026).
 import { developmentSummary, developmentUrl, type Development } from '../lib/content';
 import Price from './Price.astro';
+import { areaText } from '../lib/units';
 import { icon } from '../lib/card-facts';
 import { contactHtml } from '../lib/card-contact';
 import { areaBySlug } from '../data/taxonomy';
@@ -23,8 +24,8 @@ const homes = s.homes.length ? s.homes.map((h) => [h.type, h.beds ?? 0, h.price,
     {s.priceFrom && <p class="card-price"><Price price={s.priceFrom} to={s.priceTo} from={s.fromOnly} /></p>}
     <ul class="card-facts">
       {s.beds && <li><Fragment set:html={icon('bed')} />{s.beds} bedrooms</li>}
-      {s.living && <li><Fragment set:html={icon('living')} />living area from <span data-sqm={s.living}>{s.living} sqm</span></li>}
-      {s.land && d.type !== 'condos' && <li><Fragment set:html={icon('land')} />land from <span data-sqm={s.land}>{s.land} sqm</span></li>}
+      {s.living && <li><Fragment set:html={icon('living')} /><span class="visually-hidden">Living area</span><span data-sqm={s.living.from} data-sqm-to={s.living.to}>{areaText(s.living.from, s.living.to)}</span></li>}
+      {s.land && d.type !== 'condos' && <li><Fragment set:html={icon('land')} /><span class="visually-hidden">Land area</span><span data-sqm={s.land.from} data-sqm-to={s.land.to}>{areaText(s.land.from, s.land.to)}</span></li>}
     </ul>
     {d.plots && <p class="dv-units">{d.plots} units</p>}
     <Fragment set:html={contactHtml({ title: d.name, ref: d.ref, url: developmentUrl(d) })} />

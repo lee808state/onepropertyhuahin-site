@@ -17,8 +17,8 @@ const s = developmentSummary(d);
 const facts = [
   d.plots && { i: 'plot', v: d.plots, k: 'Units in total' },
   s.beds && { i: 'bed', v: s.beds, k: 'Bedrooms' },
-  s.living && { i: 'living', sqm: s.living, k: 'Living from' },
-  s.land && d.type !== 'condos' && { i: 'land', sqm: s.land, k: 'Land from' },
+  s.living && { i: 'living', sqm: s.living.from, sqmTo: s.living.to, k: 'Living area' },
+  s.land && d.type !== 'condos' && { i: 'land', sqm: s.land.from, sqmTo: s.land.to, k: 'Land area' },
 ].filter(Boolean) as Fact[];
 const details = [
   ['Developer', d.developer], ['Type of homes', type.name], ['Ownership', d.ownership], ['Status', d.status],
